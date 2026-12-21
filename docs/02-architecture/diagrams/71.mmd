@@ -1,0 +1,10 @@
+flowchart TD
+  A["Member chooses Leave trip"] --> B{"Owner?"}
+  B -- yes --> C["Prompt: transfer ownership first"]
+  B -- no --> D["Confirm leave"]
+  D --> E["Access revoked, local copy purged at next sync"]
+  F["Settings, Delete account"] --> G{"Owns shared trips?"}
+  G -- yes --> H["Blocked: transfer or delete those trips"]
+  G -- no --> I["Re-authenticate, 14-day grace starts"]
+  I --> J["Cancel any time, otherwise data erased"]
+  K["Settings, Export data"] --> L["Export prepared, notification with link"]

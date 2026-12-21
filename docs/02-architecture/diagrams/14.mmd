@@ -1,0 +1,78 @@
+erDiagram
+  users |o--o{ audit_events : "actor_user_id"
+  trips |o--o{ audit_events : "trip_id"
+  users |o--o{ invitations : "accepted_by"
+  trip_members |o--o{ invitations : "claim_member_id"
+  users ||--o{ invitations : "invited_by"
+  trips ||--o{ invitations : "trip_id"
+  trips ||--o{ trip_members : "trip_id"
+  users |o--o{ trip_members : "user_id"
+  users ||--o{ trips : "created_by"
+  users {
+    uuid id PK
+    citext email UK
+  }
+  trips {
+    uuid id PK
+    text title
+    text description
+    text destination_name
+    float8 destination_lat
+    float8 destination_lng
+    text cover_image_url
+    date start_date
+    date end_date
+    text timezone
+    char(3) base_currency
+    timestamptz archived_at
+    bigint change_seq
+    bigint compacted_through_seq
+    integer version
+    jsonb field_clocks
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  trip_members {
+    uuid id PK
+    uuid trip_id FK
+    text kind
+    uuid user_id FK
+    text display_name
+    text role
+    text color_token
+    timestamptz joined_at
+    integer version
+    jsonb field_clocks
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  invitations {
+    uuid id PK
+    uuid trip_id FK
+    text kind
+    citext email
+    text role
+    bytea token_hash UK
+    text status
+    integer max_uses
+    integer use_count
+    timestamptz expires_at
+    uuid invited_by FK
+    uuid accepted_by FK
+    timestamptz accepted_at
+    uuid claim_member_id FK
+    timestamptz created_at
+  }
+  audit_events {
+    uuid id PK
+    uuid trip_id FK
+    uuid actor_user_id FK
+    text action
+    text entity_type
+    uuid entity_id
+    jsonb metadata
+    text ip_hash
+    timestamptz created_at
+  }

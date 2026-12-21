@@ -1,0 +1,8 @@
+flowchart LR
+  A["Throw domain error or provider error"] --> B["Application layer maps to ApplicationError(code)"]
+  B --> C["Global exception filter"]
+  C --> D{"Known code?"}
+  D -- yes --> E["problem+json with status from catalogue"]
+  D -- no --> F["Log with stack, return INTERNAL 500 + requestId"]
+  E --> G["Metrics: errors_total{code}"]
+  F --> G

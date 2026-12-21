@@ -1,0 +1,21 @@
+sequenceDiagram
+  actor Editor
+  actor Payee
+  participant System as Voyage
+  Editor->>System: getFxRate(JPY, USD, date)
+  System-->>Editor: FxRate (suggestion)
+  Editor->>System: createExpense(amount, currency, fxRate, payer, splitMethod, splits)
+  alt split sum mismatch
+    System-->>Editor: 422 SPLIT_SUM_MISMATCH
+  else ok
+    System-->>Editor: 201 Expense(splits, baseAmount)
+  end
+  Editor->>System: getBalances(tripId)
+  System-->>Editor: BalancesResponse(sum of nets = 0)
+  Editor->>System: getSettlementSuggestions(tripId)
+  System-->>Editor: transfers
+  Editor->>System: createSettlement(from, to, amount)
+  System-->>Editor: Settlement(status=pending)
+  System-->>Payee: notification settlement_requested
+  Payee->>System: confirmSettlement(settlementId) with If-Match
+  System-->>Payee: Settlement(status=confirmed)

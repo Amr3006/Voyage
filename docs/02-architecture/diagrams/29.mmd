@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant App as Sync engine
+  participant L as Local SQLite
+  participant API as Sync controller
+  participant MS as MutationService
+  participant DB as PostgreSQL
+  App->>L: read outbox, coalesce, order
+  App->>API: POST /sync/push (deviceId, operations)
+  loop each operation in order
+    API->>MS: apply(op)
+    alt entity dependency failed earlier
+      MS-->>API: skipped
+    else normal
+      MS->>DB: transaction as in write path
+      MS-->>API: applied, merged, conflict, rejected or duplicate
+    end
+  end
+  API-->>App: results
+  App->>L: BEGIN, update outbox and entity versions, COMMIT
+  App->>API: POST /sync/pull (cursors per trip)
+  API->>DB: membership check per trip
+  API->>DB: change_log WHERE seq greater than cursor, coalesce by entity, load current rows
+  API-->>App: changes, newCursor, hasMore, resyncRequired, revoked
+  App->>L: BEGIN, upsert entities and tombstones, advance cursors, COMMIT
+  opt hasMore
+    App->>API: pull again
+  end

@@ -1,0 +1,17 @@
+flowchart TD
+  A["Add expense"] --> B["Amount and currency"]
+  B --> C{"Currency differs from base?"}
+  C -- yes --> D["Confirm FX rate: suggested or manual"]
+  C -- no --> E["Pick payer and participants"]
+  D --> E
+  E --> F["Choose split method, see live shares"]
+  F --> G{"Valid?"}
+  G -- no --> H["Show remaining or mismatch"]
+  H --> F
+  G -- yes --> I["Save (local first)"]
+  I --> J["Balances update"]
+  J --> K["Settle up: suggestions"]
+  K --> L["Record payment"]
+  L --> M{"Recorded by payee?"}
+  M -- yes --> N["Confirmed immediately"]
+  M -- no --> O["Pending: payee confirms or rejects"]

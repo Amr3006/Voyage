@@ -1,0 +1,14 @@
+$ openapi-spec-validator --version
+exit status: 0
+stdout (29 bytes):
+openapi-spec-validator 0.9.0
+
+stderr (0 bytes):
+
+$ openapi-spec-validator docs/03-api/openapi.yaml
+exit status: 0
+stdout (29 bytes):
+docs/03-api/openapi.yaml: OK
+
+stderr (0 bytes):
+

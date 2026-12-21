@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> pending: created by owner
+  pending --> accepted: accept (valid, uses left)
+  pending --> pending: accept on link invite while uses remain
+  pending --> declined: invitee declines
+  pending --> revoked: owner revokes
+  pending --> expired: expiry time passes or max uses reached
+  accepted --> [*]
+  declined --> [*]
+  revoked --> [*]
+  expired --> [*]

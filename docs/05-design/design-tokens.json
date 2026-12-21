@@ -1,0 +1,160 @@
+{
+  "$comment": "Voyage design tokens (Phase 1). Contrast pairs were computed with the WCAG 2.x formula; see Design_System.md section 1.6.",
+  "color": {
+    "light": {
+      "background": "#F7F4ED",
+      "surface": "#FFFCF6",
+      "surface2": "#E8DFD0",
+      "primary": "#254B40",
+      "primaryHover": "#1C3A31",
+      "onPrimary": "#F7F4ED",
+      "accent": "#C77B58",
+      "onAccent": "#1A211F",
+      "clayText": "#A3532F",
+      "text": "#242C29",
+      "textMuted": "#68746D",
+      "textMutedStrong": "#55615A",
+      "border": "#DDD6C9",
+      "borderStrong": "#7F8982",
+      "disabled": "#7F8982",
+      "focusRing": "#254B40",
+      "semantic": {
+        "success": {
+          "text": "#2E6B47",
+          "tint": "#E2EEE4"
+        },
+        "warning": {
+          "text": "#8A5A00",
+          "tint": "#F5E8CC"
+        },
+        "danger": {
+          "text": "#B03A2E",
+          "tint": "#F6DDD7"
+        },
+        "info": {
+          "text": "#2B6485",
+          "tint": "#DCE9F1"
+        }
+      }
+    },
+    "dark": {
+      "background": "#151E1B",
+      "surface": "#222E29",
+      "surface2": "#2C3933",
+      "primary": "#8FB7A0",
+      "primaryHover": "#A3C7B3",
+      "onPrimary": "#151E1B",
+      "accent": "#D99A76",
+      "onAccent": "#151E1B",
+      "clayText": "#D99A76",
+      "text": "#F1ECE3",
+      "textMuted": "#A3B0A8",
+      "textMutedStrong": "#A3B0A8",
+      "border": "#36463E",
+      "borderStrong": "#6F8278",
+      "disabled": "#6F8278",
+      "focusRing": "#8FB7A0",
+      "semantic": {
+        "success": {
+          "text": "#7CC49A",
+          "tint": "#1F3A2C"
+        },
+        "warning": {
+          "text": "#E2B25A",
+          "tint": "#40331A"
+        },
+        "danger": {
+          "text": "#F08C7C",
+          "tint": "#44241F"
+        },
+        "info": {
+          "text": "#7DB4D8",
+          "tint": "#1E3544"
+        }
+      }
+    }
+  },
+  "member": {
+    "light": [
+      "#C9DDD0",
+      "#F0D3C2",
+      "#D5D9EC",
+      "#EBDDA8",
+      "#E5C9D6",
+      "#BFD9DD",
+      "#D9D2BF",
+      "#CFE0B8"
+    ],
+    "dark": [
+      "#35574A",
+      "#6A4A38",
+      "#3D4766",
+      "#66592A",
+      "#66405A",
+      "#2F5A62",
+      "#55503A",
+      "#4A6130"
+    ]
+  },
+  "category": {
+    "light": {
+      "activity": "#B3623F",
+      "meal": "#8F6B12",
+      "transport": "#3F7494",
+      "lodging": "#254B40",
+      "note": "#6E5F8F",
+      "other": "#6F7A73"
+    },
+    "dark": {
+      "activity": "#D99A76",
+      "meal": "#D9B45A",
+      "transport": "#7DB4D8",
+      "lodging": "#8FB7A0",
+      "note": "#B7A6DB",
+      "other": "#A3B0A8"
+    }
+  },
+  "font": {
+    "display": "Fraunces",
+    "body": "Manrope",
+    "mono": "IBM Plex Mono"
+  },
+  "space": [
+    2,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    56,
+    80
+  ],
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 16,
+    "xl": 24,
+    "full": 9999
+  },
+  "motion": {
+    "instant": 80,
+    "fast": 160,
+    "base": 260,
+    "slow": 420,
+    "easeStandard": [
+      0.2,
+      0,
+      0,
+      1
+    ],
+    "easeExit": [
+      0.3,
+      0,
+      0.8,
+      0.15
+    ]
+  }
+}

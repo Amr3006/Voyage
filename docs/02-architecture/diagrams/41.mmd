@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> active: login issues token 1
+  active --> active: refresh rotates to next token
+  active --> revoked: logout, logout-all, password change or reset
+  active --> revoked: reuse of rotated token detected
+  active --> expired: 30 days without use
+  revoked --> [*]
+  expired --> [*]

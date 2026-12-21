@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor Member
+  participant App as Mobile app (local)
+  participant System as Voyage server
+  Member->>App: edit while offline
+  App-->>Member: instant UI with pending marker
+  Note over App,System: connectivity returns
+  App->>System: syncPush(operations)
+  System-->>App: results(applied, merged, conflict, rejected, duplicate)
+  App->>System: syncPull(cursors)
+  System-->>App: changes per trip, newCursor, flags
+  opt conflict
+    Member->>App: open conflict inbox
+    App->>System: resolveConflict(conflictId, resolution)
+    System-->>App: SyncOpResult
+  end

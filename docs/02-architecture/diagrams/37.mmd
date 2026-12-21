@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> pending: recorded by payer
+  [*] --> confirmed: recorded by payee
+  pending --> confirmed: payee confirms
+  pending --> rejected: payee rejects
+  pending --> cancelled: payer or owner cancels
+  confirmed --> [*]
+  rejected --> [*]
+  cancelled --> [*]

@@ -1,0 +1,11 @@
+flowchart LR
+  A["REST controller"] --> M["MutationService.apply"]
+  B["Sync push"] --> M
+  C["AI proposal approval"] --> M
+  M --> P["Authorise via AccessPolicy"]
+  P --> I{"opId already processed?"}
+  I -- yes --> R1["Return stored result: duplicate"]
+  I -- no --> H["EntityHandler: validate, 3-way merge,<br/>domain rules"]
+  H --> T["Transaction: lock trip seq, write entity,<br/>change_log, outbox, processed_operations"]
+  T --> R2["Result: applied / merged / conflict / rejected"]
+  T --> O["Outbox relay: realtime hint,<br/>notifications, embeddings"]

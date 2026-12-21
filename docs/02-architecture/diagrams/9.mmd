@@ -1,0 +1,5 @@
+flowchart LR
+  PRES["Presentation<br/>controllers, gateways, DTO schemas, SSE"] --> APPL["Application<br/>use cases, ports, unit of work"]
+  INFRA["Infrastructure<br/>Prisma repos, provider adapters, mail, push, storage"] --> APPL
+  APPL --> DOM["Domain<br/>entities, value objects, policies, domain services"]
+  INFRA -. "implements ports" .-> APPL

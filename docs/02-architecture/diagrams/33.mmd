@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant U as Editor
+  participant API as AI controller
+  participant J as Job runner
+  participant S as Object storage
+  participant P as AiProvider vision
+  participant PR as Proposal store
+  participant RT as Realtime
+  U->>API: POST documents/D/extract target=expense
+  API->>API: check kind not sensitive, quota, AI enabled
+  API->>PR: create proposal status generating
+  API-->>U: 202 proposal id
+  API->>J: enqueue extraction job
+  J->>S: get file via signed URL
+  J->>P: generateObject(image, ExtractedReceipt schema)
+  P-->>J: structured result
+  J->>J: validate totals, currency, date window, confidence
+  J->>PR: set status pending with draft expense operation
+  J->>RT: ai.proposal.ready
+  RT-->>U: event

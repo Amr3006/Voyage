@@ -1,0 +1,7 @@
+flowchart LR
+  DS["Datasets<br/>versioned JSONL"] --> RUN["Eval runner<br/>fake provider (fixtures) or live provider"]
+  RUN --> SC["Scorers<br/>schema, grounding, exact/fuzzy match,<br/>LLM-as-judge with rubric, human labels"]
+  SC --> REP["Report<br/>metrics, deltas vs baseline, cost"]
+  REP --> GATE{"Thresholds met?"}
+  GATE -- yes --> OK["CI pass"]
+  GATE -- no --> FAIL["CI fail with diff"]

@@ -1,0 +1,26 @@
+classDiagram
+  class GeocodingProvider {
+    <<interface>>
+  }
+  class RoutingProvider {
+    <<interface>>
+  }
+  class ObjectStorage {
+    <<interface>>
+  }
+  class MailPort {
+    <<interface>>
+  }
+  class PushPort {
+    <<interface>>
+  }
+  class PhotonGeocoder
+  class HostedRoutingAdapter
+  class S3Storage
+  class SmtpMailAdapter
+  class ExpoPushAdapter
+  GeocodingProvider <|.. PhotonGeocoder
+  RoutingProvider <|.. HostedRoutingAdapter
+  ObjectStorage <|.. S3Storage
+  MailPort <|.. SmtpMailAdapter
+  PushPort <|.. ExpoPushAdapter

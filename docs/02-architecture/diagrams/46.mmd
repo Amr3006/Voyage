@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph People
+    U["Traveller<br/>(Owner / Editor / Viewer)"]
+    G["Guest / Invitee"]
+    OP["Platform operator"]
+  end
+  V["Voyage platform<br/>mobile + web + API"]
+  subgraph External
+    OA["Google / Apple<br/>OIDC"]
+    MP["Map tiles, geocoding,<br/>routing providers"]
+    FX["FX rate provider"]
+    ML["E-mail service"]
+    PS["Expo Push / APNs / FCM"]
+    OS["S3-compatible<br/>object storage"]
+    LLM["LLM and embedding<br/>providers"]
+  end
+  U --> V
+  G --> V
+  OP --> V
+  V --> OA
+  V --> MP
+  V --> FX
+  V --> ML
+  V --> PS
+  V --> OS
+  V --> LLM

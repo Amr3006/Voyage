@@ -1,0 +1,52 @@
+T01 expect OK   : placeholder member (viewer, no user)
+T02 expect FAIL : second active owner
+ERROR:  duplicate key value violates unique constraint "trip_members_one_owner_uq"
+T03 expect FAIL : duplicate active membership of same user
+ERROR:  duplicate key value violates unique constraint "trip_members_one_user_uq"
+T04 expect FAIL : placeholder with editor role
+ERROR:  new row for relation "trip_members" violates check constraint "trip_members_check1"
+T05 expect FAIL : trip longer than 180 days
+ERROR:  new row for relation "trips" violates check constraint "trips_check1"
+T06 expect FAIL : lowercase currency code
+ERROR:  new row for relation "trips" violates check constraint "trips_base_currency_check"
+T07 expect OK   : expense 100.00 split 33.34/33.33/33.33 committed atomically
+T08 expect FAIL : expense whose splits do not sum to the amount (rejected at COMMIT)
+ERROR:  expense 30000000-0000-0000-0000-000000000002 split sum 4999 <> amount 5000
+SQL statement "SELECT check_expense_ledger(NEW.id)"
+PL/pgSQL function expenses_ledger_trg() line 2 at PERFORM
+T09 expect FAIL : expense with no splits (rejected at COMMIT)
+ERROR:  expense 30000000-0000-0000-0000-000000000003 has no splits
+SQL statement "SELECT check_expense_ledger(NEW.id)"
+PL/pgSQL function expenses_ledger_trg() line 2 at PERFORM
+T10 expect FAIL : changing amount without re-splitting
+ERROR:  expense 30000000-0000-0000-0000-000000000001 split sum 10000 <> amount 12000
+SQL statement "SELECT check_expense_ledger(NEW.id)"
+PL/pgSQL function expenses_ledger_trg() line 2 at PERFORM
+T11 expect OK   : JPY 12000 at 0.0067 -> base USD 80.40 = 8040 cents; splits sum in both currencies
+T12 expect FAIL : settlement to self
+ERROR:  new row for relation "settlements" violates check constraint "settlements_check"
+T13 expect OK   : pending settlement
+T14 expect FAIL : confirmed settlement without confirmed_at
+ERROR:  new row for relation "settlements" violates check constraint "settlements_check1"
+T15 expect FAIL : passport document not flagged sensitive
+ERROR:  new row for relation "documents" violates check constraint "documents_check"
+T16 expect OK   : passport document flagged sensitive, excluded from AI
+T17 expect FAIL : document over 20 MiB
+ERROR:  new row for relation "documents" violates check constraint "documents_size_bytes_check"
+T18 expect FAIL : itinerary item with lat but no lng
+ERROR:  new row for relation "itinerary_items" violates check constraint "itinerary_items_check1"
+T19 expect OK   : itinerary item with fractional position key
+T20 expect FAIL : unique budget line per category
+ERROR:  duplicate key value violates unique constraint "budget_lines_category_uq"
+T21 expect OK   : 768-dim embedding insert + cosine query
+ nearest 
+---------
+       1
+(1 row)
+T22 expect OK   : derived net balances (base cents): Amr +10000-3334-4020=2646, Sara +8040-3333-4020=687, Dad -3333
+ display_name | net_minor 
+--------------+-----------
+ Amr          |      2646
+ Dad          |     -3333
+ Sara         |       687
+(3 rows)

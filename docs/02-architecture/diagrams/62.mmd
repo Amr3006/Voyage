@@ -1,0 +1,13 @@
+flowchart TD
+  A["Open app or landing page"] --> B["Choose Google, Apple or e-mail"]
+  B --> C{"E-mail path?"}
+  C -- yes --> D["Create account, see verify prompt"]
+  C -- no --> E["Provider sign-in"]
+  D --> F["Trips home: empty state"]
+  E --> F
+  F --> G["New trip: destination, dates, currency, name"]
+  G --> H["Trip overview with first-stop checklist"]
+  H --> I["Add first stop from search"]
+  I --> J["Day view shows item on timeline and map"]
+  D -.-> V["Verify e-mail later: banner until verified"]
+  B -.-> L["Existing e-mail on provider: link-required explanation"]

@@ -1,0 +1,25 @@
+# Local working notes and private originals
+/HANDOFF.md
+/AGENTS.md
+/CLAUDE.md
+/.local/
+/.agents/
+/.codex/
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.zip
+__pycache__/
+*.pyc
+node_modules/
+.next/
+.expo/
+.turbo/
+dist/
+coverage/

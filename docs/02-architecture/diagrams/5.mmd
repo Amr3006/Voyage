@@ -1,0 +1,13 @@
+flowchart TD
+  A["Open Settle up"] --> B["Load balances and suggestions"]
+  B --> C{"All nets zero?"}
+  C -- yes --> D["Show All settled"]
+  C -- no --> E["Pick a suggested transfer"]
+  E --> F{"Who records?"}
+  F -- payee --> G["Settlement created confirmed"]
+  F -- payer --> H["Settlement pending, notify payee"]
+  H --> I{"Payee decision"}
+  I -- confirm --> G
+  I -- reject --> J["Status rejected, no balance change"]
+  I -- "payer or owner cancels" --> K["Status cancelled"]
+  G --> L["Balances recomputed, notify both"]

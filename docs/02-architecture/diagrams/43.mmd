@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> pending: record created, presigned URL issued
+  pending --> uploaded: complete verified (size, magic bytes)
+  pending --> removed: stale after 24 h or verification fails
+  uploaded --> queued: extraction requested
+  queued --> processing: job picked up
+  processing --> review: draft proposal created
+  processing --> failed: provider or validation failure
+  review --> confirmed: user approves draft
+  review --> uploaded: user rejects draft
+  failed --> queued: retry
+  confirmed --> [*]
+  removed --> [*]

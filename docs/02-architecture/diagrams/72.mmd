@@ -1,0 +1,15 @@
+flowchart TD
+  A["R1 · Online collaboration · 32 stories<br/>S0–S2 · Foundations, identity and trips<br/>S3–S4 · Invitations, live planning and maps"]
+  B["R2 · Offline mobile and ledger · 16 more<br/>S5–S6 · Local edits, sync and recovery<br/>S7–S8 · Expenses and settlements"]
+  C["MVP pilot · 48 stories<br/>Test accounts only"]
+  D["R3 · Flagship · 16 more<br/>S9–S10 · Privacy, routes, notes and FX<br/>S11–S13 · AI planning and evaluation"]
+  E["Public release candidate · 64 stories"]
+  F["R4+ · 48 retained improvements<br/>Unscheduled"]
+  A --> B --> C --> D --> E
+  E -. Review pilot feedback .-> F
+  classDef gate fill:#254B40,color:#FFFCF6,stroke:#254B40
+  classDef stage fill:#F7F4ED,color:#242C29,stroke:#254B40
+  classDef later fill:#E8DFD0,color:#242C29,stroke:#A3532F
+  class A,B,D stage
+  class C,E gate
+  class F later

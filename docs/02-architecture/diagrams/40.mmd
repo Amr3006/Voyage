@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> synced
+  synced --> pending: local write queued
+  pending --> syncing: online and engine running
+  syncing --> synced: outbox empty and pull complete
+  syncing --> pending: partial progress, more queued
+  syncing --> error: auth failure or repeated server error
+  pending --> offline: connectivity lost
+  synced --> offline: connectivity lost
+  offline --> pending: connectivity regained with queue
+  offline --> synced: connectivity regained, nothing queued
+  error --> syncing: user retry or token refreshed
+  syncing --> resyncing: RESYNC_REQUIRED
+  resyncing --> synced: snapshot rebuilt

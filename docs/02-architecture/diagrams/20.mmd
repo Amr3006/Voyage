@@ -1,0 +1,11 @@
+sequenceDiagram
+  actor User
+  participant System as Voyage
+  User->>System: createTrip(title, destination, dates, timezone, baseCurrency)
+  alt invalid dates or currency
+    System-->>User: 422 VALIDATION_FAILED(errors)
+  else valid
+    System-->>User: 201 Trip(myRole=owner)
+    User->>System: getTripSummary(tripId)
+    System-->>User: TripSummary
+  end

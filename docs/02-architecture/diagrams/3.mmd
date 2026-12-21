@@ -1,0 +1,26 @@
+flowchart TD
+  A["User edits item"] --> B["BEGIN SQLite transaction"]
+  B --> C["Apply change to local row, bump local version"]
+  C --> D["Insert outbox op with opId and baseVersion"]
+  D --> E["COMMIT"]
+  E --> F["UI updates instantly with pending marker"]
+  F --> G{"Online and token valid?"}
+  G -- no --> H["Wait: connectivity, foreground, timer, hint"]
+  H --> G
+  G -- yes --> I["Coalesce outbox, send batch up to 100 ops"]
+  I --> J{"HTTP result"}
+  J -- "network error" --> K["Backoff with jitter"]
+  K --> G
+  J -- "200" --> L["Process per-op results"]
+  L --> M{"Status"}
+  M -- "applied or merged or duplicate" --> N["Mark done, store server version and seq"]
+  M -- conflict --> O["Move to conflict inbox"]
+  M -- rejected --> P["Move to dead letter with reason"]
+  N --> Q["Pull since per-trip cursors"]
+  O --> Q
+  P --> Q
+  Q --> R{"resyncRequired or revoked?"}
+  R -- resync --> S["Fetch snapshot, rebuild, replay outbox"]
+  R -- revoked --> T["Purge local trip data"]
+  R -- no --> U["Apply changes in one transaction, advance cursor"]
+  U --> V["Status: synced"]

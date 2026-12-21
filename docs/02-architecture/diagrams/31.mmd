@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant D1 as Device 1
+  participant D2 as Device 2
+  participant S as Server
+  participant DB as PostgreSQL
+  Note over D1,D2: both hold expense E at version 2
+  D1->>S: push update E amount=13000 baseVersion=2
+  S->>DB: apply, version 3, field_clocks.amount=3
+  S-->>D1: applied version 3
+  D2->>S: push update E amount=12500 baseVersion=2
+  S->>DB: amount clock 3 is greater than base 2 and policy is manual
+  S->>DB: INSERT sync_conflicts open
+  S-->>D2: conflict(conflictId, serverState, conflictingFields=amount)
+  D2->>D2: show conflict inbox, user chooses merged value
+  D2->>S: resolveConflict(keep_mine or merged)
+  S->>DB: apply as new mutation baseVersion=3, mark conflict resolved
+  S-->>D2: applied version 4

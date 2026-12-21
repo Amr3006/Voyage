@@ -1,0 +1,14 @@
+sequenceDiagram
+  actor Editor
+  participant System as Voyage
+  participant Store as Object storage
+  Editor->>System: requestDocumentUpload(kind, fileName, mimeType, size)
+  System-->>Editor: uploadUrl, headers
+  Editor->>Store: PUT file
+  Editor->>System: completeDocumentUpload(documentId)
+  System-->>Editor: Document(uploaded)
+  Editor->>System: extractFromDocument(documentId, target=expense)
+  System-->>Editor: 202 AiProposal(generating)
+  System-->>Editor: realtime ai.proposal.ready
+  Editor->>System: approveProposal(proposalId, opIds)
+  System-->>Editor: Expense created

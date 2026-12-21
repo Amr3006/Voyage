@@ -1,0 +1,15 @@
+stateDiagram-v2
+  [*] --> queued: local write committed
+  queued --> inflight: batch sent
+  inflight --> queued: network error or timeout (retry with backoff)
+  inflight --> done: applied, merged or duplicate
+  inflight --> conflicted: server returned conflict
+  inflight --> deadletter: rejected (permission, validation, archived)
+  queued --> skipped: dependency rejected
+  conflicted --> queued: resolved with keep mine or merged
+  conflicted --> done: resolved with keep theirs
+  deadletter --> queued: user fixes and retries
+  deadletter --> discarded: user discards
+  skipped --> queued: dependency resolved
+  done --> [*]
+  discarded --> [*]

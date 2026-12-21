@@ -1,0 +1,23 @@
+flowchart TD
+  subgraph Client
+    A["User submits credentials"] --> B["Store tokens: SecureStore or cookie"]
+    B --> C["Call API with access token"]
+    C --> D{"401 TOKEN_EXPIRED?"}
+    D -- no --> Z["Continue"]
+    D -- yes --> E["POST /auth/refresh once"]
+  end
+  subgraph Server
+    A --> S1{"Throttle ok?"}
+    S1 -- no --> S2["429 Retry-After"]
+    S1 -- yes --> S3{"Password valid?"}
+    S3 -- no --> S4["401 INVALID_CREDENTIALS"]
+    S3 -- yes --> S5["Issue access JWT and refresh token"]
+    E --> R1{"Token hash known?"}
+    R1 -- no --> R2["401"]
+    R1 -- yes --> R3{"Already rotated?"}
+    R3 -- yes --> R4["Revoke whole family and 401"]
+    R3 -- no --> R5["Rotate and issue new pair"]
+  end
+  S5 --> B
+  R5 --> C
+  R4 --> X["Client signs user out"]

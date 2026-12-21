@@ -1,0 +1,14 @@
+flowchart TD
+  A["Upload receipt image"] --> B{"Kind sensitive?"}
+  B -- yes --> C["Refuse extraction"]
+  B -- no --> D{"AI enabled and quota ok?"}
+  D -- no --> E["Manual entry form"]
+  D -- yes --> F["Queue job, status processing"]
+  F --> G["Multimodal model with extraction schema"]
+  G --> H["Validate schema, currency, date range, total consistency"]
+  H --> I{"Valid?"}
+  I -- no --> J["One repair retry, then failed"]
+  J --> E
+  I -- yes --> K["Draft expense proposal with confidence per field"]
+  K --> L["User edits and confirms"]
+  L --> M["Create expense through normal command"]

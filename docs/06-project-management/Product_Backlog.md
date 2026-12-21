@@ -1,0 +1,223 @@
+# Product Backlog
+
+> 48 MVP stories (32 in R1 and 16 in R2), 16 flagship additions in R3 and 48 unscheduled improvements in R4+. All 112 stories retain their IDs and acceptance criteria. Sprint assignments are planning targets. Record changes in [Agile_Logbook.md](Agile_Logbook.md).
+
+## Release overview
+
+| Release | Sprints | Stories | Outcome |
+|---|---|---|---|
+| R1 | S0–S4 | 32 | Online collaboration |
+| R2 | S5–S8 | 16 | Offline mobile and shared ledger, MVP pilot |
+| R3 | S9–S13 | 16 | Flagship release |
+| R4+ | — | 48 | Post-MVP improvements, unscheduled |
+
+R1 delivers a collaborative web planner with email authentication, verified email invitations, role management, itinerary editing, map selection and saved places. R2 adds the offline mobile client, base-currency expenses, balances and settlements. R2 is a controlled pilot. Use test accounts until the privacy review and deletion workflow are ready for public use.
+
+R3 adds Google sign-in and linking, account deletion, audit history, notes, checklists, in-app notifications, routes, FX and opt-in AI generation, chat and approved edits. R4+ retains all other improvements, including Apple login, budgets, bookings, documents, extraction, recommendations, semantic search, offline map regions and web caching.
+
+Release labels indicate the earliest available capability. Shared endpoints and views expose only the fields and actions needed by active stories. Include basic expense and saved-place lists with their creation flows, and verification, reset and invitation emails with identity and invitation flows. Advanced filters, analytics, organisation and digests stay in R4+. All split methods in EXP-002 remain together to preserve the tested allocation rules. Enforce access control, data isolation, accessibility, privacy, idempotency and balance invariants from first use.
+
+## S0 — Foundation and readiness (R1)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-OPS-001 | Health and readiness probes | S | MVP | FR-OPS-001 |
+
+## S1 — Email identity, sessions and profile (R1)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-AUTH-001 | Email registration | M | MVP | FR-AUTH-001 |
+| US-AUTH-002 | Email sign-in with throttling | M | MVP | FR-AUTH-002 |
+| US-AUTH-006 | Email verification | S | MVP | FR-AUTH-006 |
+| US-AUTH-007 | Password reset | M | MVP | FR-AUTH-007 |
+| US-AUTH-008 | Sessions and token rotation | L | MVP | FR-AUTH-008 |
+| US-USR-001 | Profile management | M | MVP | FR-USR-001 |
+
+## S2 — Trip lifecycle and accessible shell (R1)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-TRP-001 | Create a trip | M | MVP | FR-TRP-001 |
+| US-TRP-002 | Trip list and search | M | MVP | FR-TRP-002 |
+| US-TRP-003 | Edit trip details | M | MVP | FR-TRP-003 |
+| US-TRP-004 | Archive and delete trips | M | MVP | FR-TRP-004 |
+| US-MEM-001 | Role-based access control | L | MVP | FR-MEM-001 |
+| US-MEM-002 | View members | S | MVP | FR-MEM-002 |
+| US-A11Y-001 | Accessibility conformance | L | MVP | FR-A11Y-001 |
+
+## S3 — Email invitations, roles and live updates (R1)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-MEM-003 | Change role, remove, leave | M | MVP | FR-MEM-003 |
+| US-MEM-004 | Transfer ownership | M | MVP | FR-MEM-004 |
+| US-MEM-006 | History retention after removal | M | MVP | FR-MEM-006 |
+| US-INV-001 | Email invitations | M | MVP | FR-INV-001 |
+| US-INV-003 | Preview, accept, decline | M | MVP | FR-INV-003 |
+| US-INV-004 | Manage invitations | S | MVP | FR-INV-004 |
+| US-INV-005 | Email-bound invitations | M | MVP | FR-INV-005 |
+| US-RT-001 | Realtime change propagation | L | MVP | FR-RT-001 |
+| US-RT-003 | Realtime authorisation | M | MVP | FR-RT-003 |
+
+## S4 — Day planner, map selection and saved places (R1)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-ITN-001 | Day-by-day itinerary | M | MVP | FR-ITN-001 |
+| US-ITN-002 | Itinerary item CRUD | M | MVP | FR-ITN-002 |
+| US-ITN-003 | Drag-and-drop reordering | L | MVP | FR-ITN-003 |
+| US-ITN-004 | Times, durations and overlap warnings | M | MVP | FR-ITN-004 |
+| US-ITN-006 | Undo and restore deletes | M | MVP | FR-ITN-006 |
+| US-MAP-001 | Interactive map | L | MVP | FR-MAP-001 |
+| US-MAP-002 | Place search | M | MVP | FR-MAP-002 |
+| US-MAP-005 | Linked map and list selection | M | MVP | FR-MAP-005 |
+| US-PLC-001 | Save places | M | MVP | FR-PLC-001 |
+
+## S5 — SQLite, durable writes and sync status (R2)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-OFF-001 | Offline reading | L | MVP | FR-OFF-001 |
+| US-OFF-002 | Offline writing and outbox | L | MVP | FR-OFF-002 |
+| US-OFF-007 | Sync status visibility | M | MVP | FR-OFF-007 |
+
+## S6 — Replay, conflicts, recovery and revocation (R2)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-OFF-003 | Automatic synchronisation | L | MVP | FR-OFF-003 |
+| US-OFF-004 | Idempotent operations | M | MVP | FR-OFF-004 |
+| US-OFF-005 | Conflict policies | XL | MVP | FR-OFF-005 |
+| US-OFF-006 | Tombstones and delete-vs-edit | L | MVP | FR-OFF-006 |
+| US-OFF-008 | Resync recovery | L | MVP | FR-OFF-008 |
+| US-OFF-009 | Access revocation propagates | M | MVP | FR-OFF-009 |
+
+## S7 — Base-currency expenses and balances (R2)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-EXP-001 | Record an expense | M | MVP | FR-EXP-001 |
+| US-EXP-002 | Split methods | L | MVP | FR-EXP-002 |
+| US-EXP-004 | Edit, delete, restore expenses | M | MVP | FR-EXP-004 |
+| US-EXP-005 | Balances | M | MVP | FR-EXP-005 |
+
+## S8 — Settlement lifecycle and MVP verification (R2)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-SET-001 | Settlement suggestions | L | MVP | FR-SET-001 |
+| US-SET-002 | Record a settlement | M | MVP | FR-SET-002 |
+| US-SET-003 | Confirm, reject, cancel | M | MVP | FR-SET-003 |
+
+## S9 — Google linking, privacy and audit (R3)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-AUTH-003 | Google sign-in | M | Flagship | FR-AUTH-003 |
+| US-AUTH-005 | Account linking without takeover | M | Flagship | FR-AUTH-005 |
+| US-USR-004 | Account deletion | L | Flagship | FR-USR-004 |
+| US-AUD-001 | Audit trail | M | Flagship | FR-AUD-001 |
+
+## S10 — Notes, lists, routing, notifications and FX (R3)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-NOT-001 | Trip notes | S | Flagship | FR-NOT-001 |
+| US-CHK-001 | Checklists | M | Flagship | FR-CHK-001 |
+| US-MAP-003 | Day route polyline | M | Flagship | FR-MAP-003 |
+| US-NTF-001 | Notification centre | M | Flagship | FR-NTF-001 |
+| US-EXP-003 | Multi-currency expenses | M | Flagship | FR-EXP-003 |
+
+## S11 — AI consent, budgets and context protection (R3)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-AI-001 | AI opt-in and graceful absence | M | Flagship | FR-AI-001 |
+| US-AI-011 | Quotas, fallback and kill switch | M | Flagship | FR-AI-011 |
+| US-AI-012 | Prompt-injection and data protection | L | Flagship | FR-AI-012 |
+
+## S12 — Grounded assistant and approved edits (R3)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-AI-003 | Trip-aware assistant | L | Flagship | FR-AI-003 |
+| US-AI-004 | Natural-language editing | XL | Flagship | FR-AI-004 |
+| US-AI-005 | Proposal approval and staleness | L | Flagship | FR-AI-005 |
+
+## S13 — Itinerary generation and flagship evaluation (R3)
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-AI-002 | AI itinerary generation | L | Flagship | FR-AI-002 |
+
+## Post-MVP backlog — later improvements (R4+)
+
+Review after R3 using pilot feedback, effort and dependencies. Deliver private file handling before receipt or booking extraction, device registration before push, and consent before personalisation. No delivery date is implied.
+
+| Story | Title | Size | Priority | Requirement |
+|---|---|---|---|---|
+| US-I18N-001 | Internationalisation foundations | M | Improvement | FR-I18N-001 |
+| US-AUTH-009 | Change password | S | Improvement | FR-AUTH-009 |
+| US-USR-002 | Travel and app preferences | M | Improvement | FR-USR-002 |
+| US-INV-002 | Shareable invite links | M | Improvement | FR-INV-002 |
+| US-TRP-006 | Trip overview | M | Improvement | FR-TRP-006 |
+| US-ITN-005 | Link items to places and bookings | M | Improvement | FR-ITN-005 |
+| US-CHK-002 | Reorder and progress | S | Improvement | FR-CHK-002 |
+| US-SRC-001 | Keyword search | M | Improvement | FR-SRC-001 |
+| US-PLC-002 | Organise places | M | Improvement | FR-PLC-002 |
+| US-PLC-003 | De-duplicate places | S | Improvement | FR-PLC-003 |
+| US-RT-002 | Presence | M | Improvement | FR-RT-002 |
+| US-LND-001 | Public landing page | L | Improvement | FR-LND-001 |
+| US-EXP-006 | Expense list and analytics | M | Improvement | FR-EXP-006 |
+| US-EXP-008 | Receipt attachment | M | Improvement | FR-EXP-008 |
+| US-BUD-001 | Trip budget | M | Improvement | FR-BUD-001 |
+| US-BUD-002 | Spend versus budget | M | Improvement | FR-BUD-002 |
+| US-BKG-001 | Bookings | M | Improvement | FR-BKG-001 |
+| US-BKG-002 | Bookings on timeline and map | M | Improvement | FR-BKG-002 |
+| US-BKG-003 | Confirmation codes at hand | S | Improvement | FR-BKG-003 |
+| US-DOC-001 | Document upload | L | Improvement | FR-DOC-001 |
+| US-DOC-002 | Document access control | M | Improvement | FR-DOC-002 |
+| US-DOC-003 | Documents offline | M | Improvement | FR-DOC-003 |
+| US-ITN-009 | Travel time between items | M | Improvement | FR-ITN-009 |
+| US-MEM-005 | Placeholder participants | M | Improvement | FR-MEM-005 |
+| US-NTF-002 | Push notifications | M | Improvement | FR-NTF-002 |
+| US-NTF-003 | Email notifications | M | Improvement | FR-NTF-003 |
+| US-USR-003 | Notification preferences | S | Improvement | FR-USR-003 |
+| US-USR-005 | Personal data export | M | Improvement | FR-USR-005 |
+| US-USR-006 | Device registration | S | Improvement | FR-USR-006 |
+| US-AUTH-004 | Apple sign-in | M | Improvement | FR-AUTH-004 |
+| US-AI-006 | Receipt extraction | L | Improvement | FR-AI-006 |
+| US-AI-007 | Booking extraction | M | Improvement | FR-AI-007 |
+| US-ITN-007 | Deterministic day-route optimisation | L | Improvement | FR-ITN-007 |
+| US-AI-008 | Explained optimisation | S | Improvement | FR-AI-008 |
+| US-AI-009 | Personalised recommendations | L | Improvement | FR-AI-009 |
+| US-AI-010 | Semantic search | L | Improvement | FR-AI-010 |
+| US-ITN-008 | Calendar export | M | Improvement | FR-ITN-008 |
+| US-EXP-007 | CSV export | S | Improvement | FR-EXP-007 |
+| US-TRP-005 | Duplicate trip as template | M | Improvement | FR-TRP-005 |
+| US-TRP-007 | Custom cover photo | S | Improvement | FR-TRP-007 |
+| US-MAP-004 | Offline map regions | L | Improvement | FR-MAP-004 |
+| US-OFF-010 | Web read cache | M | Improvement | FR-OFF-010 |
+| US-RT-004 | Editing indicators | S | Improvement | FR-RT-004 |
+| US-NTF-004 | Trip reminders | M | Improvement | FR-NTF-004 |
+| US-SET-004 | Settlement reminders | S | Improvement | FR-SET-004 |
+| US-AUTH-010 | TOTP multi-factor authentication | M | Improvement | FR-AUTH-010 |
+| US-AI-013 | AI packing suggestions | M | Improvement | FR-AI-013 |
+| US-I18N-002 | Arabic and additional languages | M | Improvement | FR-I18N-002 |
+
+## Technical enablers (not user stories)
+
+| ID | Enabler | Needed by |
+|---|---|---|
+| TE-01 | Turborepo/pnpm monorepo, shared tsconfig/eslint, dependency-cruiser rules | S0 |
+| TE-02 | CI pipeline (lint, typecheck, unit, integration with Testcontainers, OpenAPI diff, gitleaks, OSV) | S0 basic checks, expand with each feature |
+| TE-03 | Design tokens package (colour, type, spacing, motion) with contrast unit tests | S2 |
+| TE-04 | Prisma baseline migration + hand-written SQL migrations for CHECKs/partial indexes/triggers; drift check in CI | S2 |
+| TE-05 | OpenTelemetry bootstrap, pino logging with redaction, request-id propagation | S1 |
+| TE-06 | `@voyage/money` package with golden vectors and property tests | S7 |
+| TE-07 | `@voyage/sync-protocol` package (operation types, merge function, fractional index) | S2 contract, S5–S6 replay |
+| TE-08 | `@voyage/permissions` policy package | S2 |
+| TE-09 | Provider integration spikes | S1 email, S4 maps, S10 routing, S11 AI, R4+ push and embeddings |
+| TE-10 | Seed/demo data generator and Maestro/Playwright fixtures | S3 |
+| TE-11 | Nightly logical backup job to object storage + restore drill script | S8 |

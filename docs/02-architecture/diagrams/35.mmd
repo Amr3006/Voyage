@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant U as User
+  participant API as Users controller
+  participant J as Job runner
+  participant DB as PostgreSQL
+  participant S as Object storage
+  U->>API: POST /users/me/deletion
+  API->>DB: check owned trips with other members
+  alt blocked
+    API-->>U: 409 ACCOUNT_DELETION_BLOCKED
+  else allowed
+    API->>DB: status pending_deletion, schedule job in 14 days
+    API-->>U: 202 scheduledFor
+  end
+  Note over J: grace period elapses
+  J->>DB: re-check still pending
+  loop each trip
+    J->>DB: transaction: anonymise authored rows, remove membership, bump seq
+  end
+  J->>S: delete user documents and exports
+  J->>DB: delete tokens, devices, preferences, identities, user

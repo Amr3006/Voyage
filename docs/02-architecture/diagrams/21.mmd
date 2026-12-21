@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor Owner
+  actor Invitee
+  participant System as Voyage
+  Owner->>System: createInvitation(tripId, kind, role, expiry)
+  System-->>Owner: Invitation(inviteUrl)
+  Owner-->>Invitee: shares link (out of band)
+  Invitee->>System: previewInvitation(token)
+  System-->>Invitee: InvitationPreview
+  Invitee->>System: acceptInvitation(token)
+  alt expired, revoked or mismatched email
+    System-->>Invitee: 410 or 403 problem
+  else accepted
+    System-->>Invitee: Trip and Member
+    System-->>Owner: notification member_joined
+  end

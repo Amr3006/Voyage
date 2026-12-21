@@ -1,0 +1,11 @@
+flowchart TD
+  A["Open Day 3"] --> B["Search or long-press map for a place"]
+  B --> C["Save place"]
+  C --> D["Add to day: quick sheet"]
+  D --> E["Item appears at end with travel chip"]
+  E --> F["Drag to reorder or Move to day menu"]
+  F --> G["Map markers renumber, route redraws"]
+  G --> H{"Overlap or long travel?"}
+  H -- yes --> I["Inline warning chip with suggestion"]
+  H -- no --> J["Done"]
+  I --> J

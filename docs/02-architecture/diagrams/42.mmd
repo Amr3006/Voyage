@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> upcoming: created, today before start
+  upcoming --> ongoing: start date reached
+  ongoing --> past: end date passed
+  upcoming --> archived: owner archives
+  ongoing --> archived: owner archives
+  past --> archived: owner archives
+  archived --> upcoming: unarchive and dates in future
+  archived --> past: unarchive and dates passed
+  upcoming --> deleted: owner deletes
+  ongoing --> deleted: owner deletes
+  past --> deleted: owner deletes
+  archived --> deleted: owner deletes
+  deleted --> [*]: purged after 30 days

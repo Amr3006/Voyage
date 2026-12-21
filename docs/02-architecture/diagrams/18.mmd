@@ -1,0 +1,84 @@
+erDiagram
+  users |o--o{ change_log : "actor_user_id"
+  trips ||--o{ change_log : "trip_id"
+  users ||--o{ idempotency_keys : "user_id"
+  trips |o--o{ notifications : "trip_id"
+  users ||--o{ notifications : "user_id"
+  trips |o--o{ processed_operations : "trip_id"
+  users ||--o{ processed_operations : "user_id"
+  trips ||--o{ sync_conflicts : "trip_id"
+  users ||--o{ sync_conflicts : "user_id"
+  users ||--o{ trips : "created_by"
+  trips {
+    uuid id PK
+    uuid created_by FK
+  }
+  users {
+    uuid id PK
+    citext email UK
+  }
+  change_log {
+    uuid trip_id PK,FK
+    bigint seq PK
+    text entity_type
+    uuid entity_id
+    text op
+    uuid actor_user_id FK
+    uuid device_id
+    timestamptz created_at
+  }
+  processed_operations {
+    uuid op_id PK
+    uuid user_id FK
+    uuid device_id
+    uuid trip_id FK
+    text status
+    jsonb result
+    timestamptz created_at
+  }
+  sync_conflicts {
+    uuid id PK
+    uuid trip_id FK
+    text entity_type
+    uuid entity_id
+    uuid op_id
+    uuid user_id FK
+    integer base_version
+    integer server_version
+    jsonb client_patch
+    text[] conflicting_fields
+    text status
+    text resolution
+    timestamptz created_at
+    timestamptz resolved_at
+  }
+  notifications {
+    uuid id PK
+    uuid user_id FK
+    uuid trip_id FK
+    text type
+    jsonb payload
+    timestamptz read_at
+    timestamptz push_sent_at
+    timestamptz created_at
+  }
+  outbox_events {
+    bigint id PK
+    text aggregate_type
+    uuid aggregate_id
+    text event_type
+    jsonb payload
+    timestamptz created_at
+    timestamptz processed_at
+    integer attempts
+  }
+  idempotency_keys {
+    uuid user_id PK,FK
+    text key PK
+    text method
+    text path
+    char(64) request_hash
+    integer response_status
+    jsonb response_body
+    timestamptz created_at
+  }

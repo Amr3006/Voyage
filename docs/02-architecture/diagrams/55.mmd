@@ -1,0 +1,38 @@
+classDiagram
+  class Mutation {
+    +UUID opId
+    +UUID tripId
+    +EntityType entityType
+    +UUID entityId
+    +Action action
+    +Int baseVersion
+    +Json patch
+    +Actor actor
+  }
+  class MutationService {
+    +apply(mutation) MutationResult
+    +applyBatch(mutations) MutationResult[]
+  }
+  class EntityHandler {
+    <<interface>>
+    +entityType EntityType
+    +validate(mutation, current)
+    +mergePolicy() FieldPolicy
+    +apply(tx, mutation, merged) Entity
+  }
+  class MergeEngine {
+    +merge(current, fieldClocks, patch, baseVersion, policy) MergeOutcome
+  }
+  class ChangeLog {
+    +append(tx, tripId, seq, entity)
+    +since(tripId, seq, limit) Change[]
+  }
+  class ProcessedOperations {
+    +find(opId) MutationResult
+    +store(opId, result)
+  }
+  MutationService --> EntityHandler : dispatches
+  MutationService --> MergeEngine
+  MutationService --> ChangeLog
+  MutationService --> ProcessedOperations
+  MutationService ..> AccessPolicy

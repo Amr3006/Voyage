@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant C as Client
+  participant API as Controller
+  participant MS as MutationService
+  participant AP as AccessPolicy
+  participant H as EntityHandler
+  participant DB as PostgreSQL
+  participant OB as Outbox relay
+  participant RT as Realtime gateway
+  C->>API: PATCH /trips/T/itinerary-items/I (If-Match: 3, Idempotency-Key)
+  API->>MS: apply(Mutation baseVersion=3, actor)
+  MS->>AP: can(actor, itinerary.update, trip T)
+  AP-->>MS: allowed
+  MS->>DB: BEGIN
+  MS->>DB: SELECT processed_operations WHERE op_id
+  DB-->>MS: none
+  MS->>DB: UPDATE trips SET change_seq = change_seq + 1 RETURNING (row lock)
+  MS->>DB: SELECT item FOR UPDATE
+  MS->>H: validate and merge(patch, fieldClocks, baseVersion)
+  H-->>MS: merged patch, mergedFields
+  MS->>DB: UPDATE item (version+1, field_clocks)
+  MS->>DB: INSERT change_log, outbox_events, processed_operations
+  MS->>DB: COMMIT
+  MS-->>API: result applied (version 4, seq 129)
+  API-->>C: 200 item with ETag 4
+  OB->>DB: poll unprocessed outbox events
+  OB->>RT: emit trip.changed hint to room trip T

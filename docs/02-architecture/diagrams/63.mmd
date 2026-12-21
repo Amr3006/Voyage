@@ -1,0 +1,13 @@
+flowchart TD
+  O1["Owner: People, Invite"] --> O2["Choose e-mail or link, role, expiry"]
+  O2 --> O3["Copy or share link"]
+  O3 --> I1["Invitee opens link"]
+  I1 --> I2["Preview: trip, inviter, role"]
+  I2 --> I3{"Signed in?"}
+  I3 -- no --> I4["Sign in or register, return to link"]
+  I3 -- yes --> I5["Accept"]
+  I4 --> I5
+  I5 --> I6{"Outcome"}
+  I6 -- ok --> I7["Trip opens, owner notified"]
+  I6 -- "expired or revoked" --> I8["Explain and suggest asking the owner"]
+  I6 -- "e-mail mismatch" --> I9["Explain which e-mail was invited, offer to switch account"]

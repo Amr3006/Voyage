@@ -1,0 +1,26 @@
+classDiagram
+  class Note {
+    +String title
+    +String body
+    +Boolean pinned
+  }
+  class Checklist {
+    +String title
+    +ChecklistKind kind
+    +progress() Progress
+  }
+  class ChecklistItem {
+    +String text
+    +Boolean isChecked
+    +UUID assigneeMemberId
+  }
+  class Document {
+    +DocumentKind kind
+    +String storageKey
+    +Boolean isSensitive
+    +Boolean aiContextAllowed
+    +ExtractionStatus extractionStatus
+  }
+  Checklist "1" *-- "0..*" ChecklistItem
+  Booking "1" o-- "0..*" Document
+  Expense "0..1" --> "0..1" Document : receipt

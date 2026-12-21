@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> disconnected
+  disconnected --> connecting: app foreground or token available
+  connecting --> authenticating: transport open
+  authenticating --> joined: auth ok and rooms joined
+  authenticating --> disconnected: auth failed
+  joined --> reconnecting: transport lost
+  reconnecting --> connecting: backoff timer
+  joined --> disconnected: sign-out or revoked
+  joined --> joined: heartbeat and hints

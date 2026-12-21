@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant A as Client A
+  participant B as Client B
+  participant GW as Gateway
+  participant TR as Trips facade
+  participant OB as Outbox relay
+  A->>GW: connect (auth token)
+  GW->>GW: verify JWT
+  A->>GW: trip:join tripId
+  GW->>TR: isActiveMember(user, trip)
+  TR-->>GW: yes
+  GW-->>A: joined and presence snapshot
+  B->>GW: connect and join
+  GW-->>A: presence update
+  OB->>GW: change event (tripId, seq)
+  GW-->>A: trip.changed hint
+  GW-->>B: trip.changed hint
+  A->>A: pull authoritative changes
+  Note over GW,TR: owner removes member B
+  TR->>GW: membership.revoked(B, trip)
+  GW->>B: disconnect from room, emit access.revoked

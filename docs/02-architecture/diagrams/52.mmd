@@ -1,0 +1,41 @@
+classDiagram
+  class ItineraryItem {
+    +UUID id
+    +Date dayDate
+    +String position
+    +ItemType itemType
+    +String title
+    +LocalTime startTime
+    +LocalTime endTime
+    +LatLng location
+    +Int version
+    +moveTo(day, between)
+    +overlapsWith(other) Boolean
+  }
+  class SavedPlace {
+    +UUID id
+    +String name
+    +LatLng location
+    +String providerPlaceId
+    +String[] tags
+  }
+  class Booking {
+    +UUID id
+    +BookingType type
+    +Instant startsAt
+    +Timezone startsTz
+    +Json details
+  }
+  class FractionalIndex {
+    +between(a, b) String
+    +rebalance(keys) String[]
+  }
+  class RouteEstimate {
+    +Int distanceMeters
+    +Int durationSeconds
+    +Boolean cached
+  }
+  ItineraryItem "0..*" --> "0..1" SavedPlace : links
+  ItineraryItem "0..*" --> "0..1" Booking : links
+  ItineraryItem ..> FractionalIndex : orders with
+  ItineraryItem ..> RouteEstimate : travel time to next

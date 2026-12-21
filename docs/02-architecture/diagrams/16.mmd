@@ -1,0 +1,130 @@
+erDiagram
+  trips ||--o{ budget_lines : "trip_id"
+  trips ||--o{ documents : "trip_id"
+  expenses ||--o{ expense_splits : "expense_id"
+  trip_members ||--o{ expense_splits : "member_id"
+  itinerary_items |o--o{ expenses : "itinerary_item_id"
+  trip_members ||--o{ expenses : "paid_by_member_id"
+  documents |o--o{ expenses : "receipt_document_id"
+  trips ||--o{ expenses : "trip_id"
+  trips ||--o{ itinerary_items : "trip_id"
+  trip_members ||--o{ settlements : "from_member_id"
+  trip_members ||--o{ settlements : "to_member_id"
+  trips ||--o{ settlements : "trip_id"
+  trips ||--o{ trip_members : "trip_id"
+  trips {
+    uuid id PK
+    uuid created_by FK
+  }
+  trip_members {
+    uuid id PK
+    uuid trip_id FK
+    uuid user_id FK
+  }
+  itinerary_items {
+    uuid id PK
+    uuid trip_id FK
+    date day_date
+    text position
+    text item_type
+    text title
+    text notes
+    time_without_time_zone start_time
+    time_without_time_zone end_time
+    integer duration_minutes
+    uuid saved_place_id FK
+    text location_name
+    float8 lat
+    float8 lng
+    uuid booking_id FK
+    bigint cost_estimate_minor
+    char(3) cost_currency
+    integer version
+    jsonb field_clocks
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  documents {
+    uuid id PK
+    uuid trip_id FK
+    uuid booking_id FK
+    text kind
+    text file_name
+    text mime_type
+    bigint size_bytes
+    text storage_key UK
+    char(64) sha256
+    text upload_status
+    boolean is_sensitive
+    boolean ai_context_allowed
+    text extraction_status
+    uuid uploaded_by FK
+    integer version
+    jsonb field_clocks
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  budget_lines {
+    uuid id PK
+    uuid trip_id FK
+    text category
+    bigint limit_minor
+    integer version
+    jsonb field_clocks
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  expenses {
+    uuid id PK
+    uuid trip_id FK
+    text title
+    text category
+    bigint amount_minor
+    char(3) currency
+    numeric fx_rate
+    bigint base_amount_minor
+    uuid paid_by_member_id FK
+    date expense_date
+    text split_method
+    text notes
+    uuid itinerary_item_id FK
+    uuid receipt_document_id FK
+    integer version
+    jsonb field_clocks
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  expense_splits {
+    uuid expense_id PK,FK
+    uuid member_id PK,FK
+    bigint share_minor
+    bigint base_share_minor
+    bigint weight
+  }
+  settlements {
+    uuid id PK
+    uuid trip_id FK
+    uuid from_member_id FK
+    uuid to_member_id FK
+    bigint amount_minor
+    char(3) currency
+    text status
+    text method
+    text note
+    date settled_on
+    uuid confirmed_by FK
+    timestamptz confirmed_at
+    integer version
+    jsonb field_clocks
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }

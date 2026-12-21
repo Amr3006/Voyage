@@ -1,0 +1,39 @@
+classDiagram
+  class AiProvider {
+    <<interface>>
+    +generateObject(req) Result
+    +streamText(req) Stream
+    +embed(texts) Embedding[]
+  }
+  class AssistantOrchestrator {
+    +run(conversation, message) Stream
+  }
+  class ToolRegistry {
+    +readTools(role) Tool[]
+    +writeTools(role) Tool[]
+  }
+  class ContextBuilder {
+    +build(trip, scope) Context
+    +excludeSensitive()
+  }
+  class Proposal {
+    +Status status
+    +Operation[] operations
+    +DateTime expiresAt
+    +approve(opIds, approver)
+    +reject()
+  }
+  class GroundingValidator {
+    +validate(operations, trip) Violations
+  }
+  class QuotaService {
+    +check(user)
+    +record(usage)
+  }
+  AssistantOrchestrator --> AiProvider
+  AssistantOrchestrator --> ToolRegistry
+  AssistantOrchestrator --> ContextBuilder
+  AssistantOrchestrator --> QuotaService
+  ToolRegistry ..> Proposal : write tools append to
+  Proposal ..> GroundingValidator
+  Proposal ..> MutationService : approved ops

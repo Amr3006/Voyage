@@ -1,0 +1,8 @@
+flowchart TD
+  A["Add expense, Scan receipt"] --> B["Capture photo"]
+  B --> C{"Online and AI enabled?"}
+  C -- no --> D["Save image, manual form, extraction queued if AI enabled"]
+  C -- yes --> E["Processing"]
+  E --> F["Prefilled form, low-confidence fields marked"]
+  F --> G["User edits and confirms"]
+  G --> H["Expense created through normal flow"]

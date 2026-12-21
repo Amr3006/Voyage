@@ -1,0 +1,10 @@
+flowchart TD
+  A["Notification or badge: Needs your decision"] --> B["Open Sync details, Conflicts"]
+  B --> C["Diff: Mine vs Theirs, changed fields marked"]
+  C --> D{"Decision"}
+  D -- "Keep mine" --> E["Re-send based on latest version"]
+  D -- "Keep theirs" --> F["Discard my change"]
+  D -- Merge --> G["Edit merged values"]
+  G --> E
+  E --> H["Confirmation toast with Undo where possible"]
+  F --> H

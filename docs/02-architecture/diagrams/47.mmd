@@ -1,0 +1,38 @@
+flowchart TB
+  subgraph Mobile["Mobile app (Expo / React Native)"]
+    UIm["Screens (Expo Router)"]
+    QM["TanStack Query<br/>local-first adapter"]
+    ZM["Zustand<br/>UI + session state"]
+    DB["SQLite + Drizzle<br/>source of truth"]
+    OBX["Outbox + Sync engine"]
+    MAPm["MapLibre RN"]
+  end
+  subgraph Web["Web app (Next.js)"]
+    UIw["Pages and components<br/>Tailwind + shadcn/ui"]
+    QW["TanStack Query<br/>server cache"]
+    MAPw["MapLibre GL JS"]
+  end
+  subgraph API["API (NestJS modular monolith)"]
+    REST["REST controllers<br/>OpenAPI /v1"]
+    WS["Socket.IO gateway<br/>/realtime"]
+    APP["Modules: identity, trips, itinerary,<br/>ledger, travel-docs, planner,<br/>geo, sync, notifications, ai, search"]
+    JOBS["Job runner<br/>pg-boss in-process worker"]
+  end
+  PG[("PostgreSQL 16<br/>+ pgvector")]
+  OBJ[("Object storage")]
+  EXT["External providers<br/>via ports"]
+  UIm --> QM --> DB
+  QM --> ZM
+  DB <--> OBX
+  OBX -- "push / pull (HTTPS)" --> REST
+  OBX -. "hints" .- WS
+  UIw --> QW -- "REST (same-site proxy)" --> REST
+  QW -. "hints" .- WS
+  MAPm --> EXT
+  MAPw --> EXT
+  REST --> APP
+  WS --> APP
+  JOBS --> APP
+  APP --> PG
+  APP --> OBJ
+  APP --> EXT

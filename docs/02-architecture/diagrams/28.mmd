@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant U as User
+  participant App as Mobile app
+  participant G as Google
+  participant API as Auth module
+  participant DB as PostgreSQL
+  U->>App: Continue with Google
+  App->>G: native sign-in with nonce
+  G-->>App: ID token
+  App->>API: POST /auth/oauth/google (idToken, nonce, deviceId)
+  API->>G: fetch JWKS (cached)
+  API->>API: verify signature, iss, aud, exp, nonce
+  API->>DB: find identity by provider and subject
+  alt identity exists
+    API->>DB: load user
+  else email matches existing password account
+    API-->>App: 409 link required
+  else new user
+    API->>DB: create user, identity, preferences
+  end
+  API->>DB: create refresh token family
+  API-->>App: accessToken, refreshToken, user
+  App->>App: store refresh token in SecureStore

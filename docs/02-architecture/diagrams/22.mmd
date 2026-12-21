@@ -1,0 +1,15 @@
+sequenceDiagram
+  actor Editor
+  participant System as Voyage
+  Editor->>System: createItineraryItem(tripId, dayDate, title, times)
+  System-->>Editor: 201 ItineraryItem(position, version)
+  Editor->>System: moveItineraryItem(itemId, dayDate, afterItemId) with If-Match
+  alt stale version
+    System-->>Editor: 409 VERSION_CONFLICT(current item)
+  else ok
+    System-->>Editor: 200 ItineraryItem(version+1)
+  end
+  Editor->>System: deleteItineraryItem(itemId) with If-Match
+  System-->>Editor: 204
+  Editor->>System: restoreItineraryItem(itemId)
+  System-->>Editor: 200 ItineraryItem

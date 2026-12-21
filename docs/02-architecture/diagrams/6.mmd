@@ -1,0 +1,17 @@
+flowchart TD
+  A["User asks for an edit"] --> B["Assistant runs bounded tool loop"]
+  B --> C["Write tools append operations to proposal"]
+  C --> D["Validate args with Zod and grounding checks"]
+  D --> E{"Valid?"}
+  E -- no --> F["Drop invalid operations, tell user"]
+  E -- yes --> G["Store proposal pending, expires in 24 h"]
+  F --> G
+  G --> H["User reviews diff per operation"]
+  H --> I{"Decision"}
+  I -- reject --> J["Proposal rejected"]
+  I -- approve --> K["For each approved op: authorise approver, check baseVersion"]
+  K --> L{"Target unchanged?"}
+  L -- no --> M["Operation stale, skipped, reported"]
+  L -- yes --> N["Apply via MutationService"]
+  N --> O["Proposal applied or partially applied"]
+  M --> O

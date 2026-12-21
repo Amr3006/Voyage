@@ -1,0 +1,31 @@
+sequenceDiagram
+  participant U as Editor
+  participant API as AI controller
+  participant OR as AssistantOrchestrator
+  participant Q as QuotaService
+  participant CB as ContextBuilder
+  participant P as AiProvider
+  participant TL as ToolRegistry
+  participant PR as Proposal store
+  participant MS as MutationService
+  U->>API: POST message (SSE)
+  API->>Q: check quota and AI enabled
+  API->>OR: run(conversation, message)
+  OR->>CB: build minimal context (no sensitive docs)
+  loop at most 6 steps
+    OR->>P: streamText(messages, tools)
+    P-->>OR: tool call get_day or propose_move_item
+    alt read tool
+      OR->>TL: execute with caller permissions
+      TL-->>OR: result as data
+    else write tool
+      OR->>TL: validate args and grounding
+      TL->>PR: append operation with baseVersion
+      TL-->>OR: operation accepted
+    end
+  end
+  OR-->>U: stream answer and proposal id
+  U->>API: POST /ai/proposals/id/approve (opIds)
+  API->>MS: apply each approved operation as approver
+  MS-->>API: per-operation results
+  API-->>U: ProposalApplyResult

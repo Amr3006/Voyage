@@ -1,0 +1,68 @@
+erDiagram
+  trips ||--o{ ai_conversations : "trip_id"
+  users ||--o{ ai_conversations : "user_id"
+  ai_conversations ||--o{ ai_messages : "conversation_id"
+  ai_conversations |o--o{ ai_proposals : "conversation_id"
+  users ||--o{ ai_proposals : "created_for_user_id"
+  trips ||--o{ ai_proposals : "trip_id"
+  users ||--o{ ai_usage_daily : "user_id"
+  trips ||--o{ search_embeddings : "trip_id"
+  users ||--o{ trips : "created_by"
+  users {
+    uuid id PK
+    citext email UK
+  }
+  trips {
+    uuid id PK
+    uuid created_by FK
+  }
+  ai_conversations {
+    uuid id PK
+    uuid user_id FK
+    uuid trip_id FK
+    text title
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz archived_at
+  }
+  ai_messages {
+    uuid id PK
+    uuid conversation_id FK
+    text role
+    jsonb content
+    text model
+    integer input_tokens
+    integer output_tokens
+    timestamptz created_at
+  }
+  ai_proposals {
+    uuid id PK
+    uuid trip_id FK
+    uuid conversation_id FK
+    uuid created_for_user_id FK
+    text source
+    text summary
+    jsonb operations
+    text status
+    timestamptz expires_at
+    timestamptz decided_at
+    jsonb applied_result
+    timestamptz created_at
+  }
+  ai_usage_daily {
+    uuid user_id PK,FK
+    date usage_date PK
+    integer requests
+    bigint input_tokens
+    bigint output_tokens
+  }
+  search_embeddings {
+    uuid id PK
+    uuid trip_id FK
+    text entity_type
+    uuid entity_id
+    char(64) content_hash
+    vector(768) embedding
+    text model
+    timestamptz created_at
+  }

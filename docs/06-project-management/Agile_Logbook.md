@@ -1,0 +1,57 @@
+# Agile Logbook
+
+> **Living document.** Append entries; do not rewrite history. Only record things that actually happened. Velocity and burndown stay empty until real sprints complete.
+
+## Format
+
+```text
+## <date> — <Sprint n | Phase 1 | Spike | Decision>
+Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: …  Risks changed: …  Next: …
+```
+
+## Status board (updated each entry)
+
+| Item | Value |
+|---|---|
+| Current phase | Phase 1 — documentation, revised release plan |
+| Current sprint | None started (Sprint 0 not started) |
+| Measured velocity | **None yet** |
+| Open risks | See Risk_Register.md |
+| Open questions | See HANDOFF.md §Open questions |
+
+## Entries
+
+## 2026-12-19/20 — Phase 1 (documentation)
+
+**Done**
+- Analysed the 27 supplied design references (12 mobile, 15 web) and packaged them unchanged under `design reference/` (SHA-256 verified identical to the upload).
+- Authored the requirements set (112 functional requirements, 43 non-functional, 26 use cases, 42 business rules, edge cases), the architecture set (system, stack, clean architecture, ERD, schema, UML, activity, sequence, state, deployment diagrams, 10 ADRs), the API set (128 operations in `openapi.yaml`, 14 contracts, standards, WebSocket contract), engineering set (sync, conflict, concurrency, money, auth, threat model, AI ×3, errors, privacy), design set, project-management set, QA set and delivery set.
+- Executed the PostgreSQL schema on PostgreSQL 16.16 + pgvector and ran 22 invariant tests.
+- Property-checked the money and settlement algorithms with a throwaway script and exported golden vectors.
+- Computed WCAG contrast for the palette and all derived tokens.
+- Validated `openapi.yaml` (OpenAPI 3.1) and rendered all Mermaid diagrams with `mmdc`.
+
+**Surprises and defects found during Phase 1 (all fixed in the documents)**
+- The first DDL test run exposed a defect in my shared ledger trigger function (it referenced a column absent on one of the two tables). Fixed; all 22 tests re-run.
+- The supplied light-mode muted text (`#68746D` on Ivory) is 4.44:1 and Clay text is ≈ 3:1 — both below AA; corrective tokens were defined.
+- npm registry check: `prisma`'s `latest` tag is a release candidate; `nestjs-zod` peers exclude NestJS 12; TypeScript `latest` is 7.1.2 → ADR-001 deviations.
+- A faulty string replacement of mine truncated one row of the delete-vs-edit table in Conflict_Resolution.md; found during a user review of the interim zip and repaired.
+- Purged-trip handling for devices offline 31–89 days was under-specified; rule added (BR-TRP-04, BR-SYNC-06, FR-OFF-009 test, E-S13).
+
+**Not done / carried over**: everything in Sprint 0 onward; no application code exists.
+**Decisions**: see ADR-001…010 (status: proposed pending owner approval).
+**Next**: owner reviews the blueprint, answers open questions in HANDOFF.md, then Sprint 0.
+
+*(Further entries go below.)*
+
+## 2026-12-22 — Phase 1 verification amendment
+
+The earlier entry reports rendering with `mmdc`. No render manifest survives to establish its scope. The current set contains 72 Mermaid blocks, all syntax-checked. Browser startup failed during the rendering recheck. See the [audit log](../07-quality-assurance/QA_Audit_Log.md) for evidence and limitations. No implementation sprint has started.
+
+## 2026-12-22 — Scope revision before S0
+
+Reduced the MVP from 87 to 48 stories. R3 adds 16 flagship stories. All 48 remaining stories stay in the unscheduled post-MVP backlog, including the three previously marked future. The original 19-sprint estimate is superseded. No delivery velocity or completed sprint is implied. Review capacity after S1 and choose later work only after validation.
+
+## 2026-12-22 — Phase 1 stabilization
+
+Reconciled the 48-story MVP across the rollout plan and diagram 72. Preserved the original database evidence and captured the PostgreSQL 18.7 run. Corrected three JSON examples, clarified payee confirmation and mobile navigation, and aligned deployment ordering. The QA audit records the checks. No sprint has started.

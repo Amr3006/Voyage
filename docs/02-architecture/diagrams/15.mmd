@@ -1,0 +1,89 @@
+erDiagram
+  trips ||--o{ bookings : "trip_id"
+  bookings |o--o{ itinerary_items : "booking_id"
+  saved_places |o--o{ itinerary_items : "saved_place_id"
+  trips ||--o{ itinerary_items : "trip_id"
+  trips ||--o{ saved_places : "trip_id"
+  trips ||--o{ trip_members : "trip_id"
+  trips {
+    uuid id PK
+    uuid created_by FK
+  }
+  trip_members {
+    uuid id PK
+    uuid trip_id FK
+    uuid user_id FK
+  }
+  saved_places {
+    uuid id PK
+    uuid trip_id FK
+    text provider
+    text provider_place_id
+    text name
+    text category
+    text address
+    float8 lat
+    float8 lng
+    text website
+    text phone
+    text opening_hours
+    text note
+    text[] tags
+    uuid added_by FK
+    integer version
+    jsonb field_clocks
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  itinerary_items {
+    uuid id PK
+    uuid trip_id FK
+    date day_date
+    text position
+    text item_type
+    text title
+    text notes
+    time_without_time_zone start_time
+    time_without_time_zone end_time
+    integer duration_minutes
+    uuid saved_place_id FK
+    text location_name
+    float8 lat
+    float8 lng
+    uuid booking_id FK
+    bigint cost_estimate_minor
+    char(3) cost_currency
+    integer version
+    jsonb field_clocks
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  bookings {
+    uuid id PK
+    uuid trip_id FK
+    text booking_type
+    text title
+    text provider_name
+    text confirmation_code
+    text status
+    timestamptz starts_at
+    text starts_tz
+    timestamptz ends_at
+    text ends_tz
+    text location_name
+    float8 lat
+    float8 lng
+    jsonb details
+    bigint cost_minor
+    char(3) cost_currency
+    text notes
+    integer version
+    jsonb field_clocks
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }

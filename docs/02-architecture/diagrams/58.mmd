@@ -1,0 +1,17 @@
+flowchart TB
+  UI["Client: assistant, generate, extract, recommend"] --> CT["AI controllers (SSE / REST)"]
+  CT --> GATE["Gate: AI enabled? quota? kill switch? role?"]
+  GATE --> ORCH["AssistantOrchestrator / Generators / Extractors"]
+  ORCH --> CTX["ContextBuilder<br/>minimal, sanitised, no sensitive docs"]
+  ORCH --> TOOLS["ToolRegistry<br/>read tools + write(proposal) tools"]
+  ORCH --> PORT["AiProvider port"]
+  PORT --> ADP["AI SDK adapter"]
+  ADP --> LLM["LLM / embedding / vision providers"]
+  TOOLS --> FAC["Module facades<br/>trips, itinerary, ledger, travel-docs, search, geo"]
+  TOOLS --> PROP["Proposal store"]
+  PROP --> VAL["Validators: Zod, grounding, referential, plausibility"]
+  PROP -- "user approval" --> MS["MutationService (same write path)"]
+  ORCH --> OBS["Telemetry: tokens, latency, tool calls (no raw prompts)"]
+  EMB["Embedding jobs (outbox-driven)"] --> PORT
+  EMB --> VEC[("search_embeddings pgvector")]
+  TOOLS --> VEC

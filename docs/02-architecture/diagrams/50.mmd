@@ -1,0 +1,39 @@
+classDiagram
+  class User {
+    +UUID id
+    +Email email
+    +String displayName
+    +Boolean emailVerified
+    +verifyEmail()
+    +changePassword(old, new)
+    +requestDeletion()
+  }
+  class Preferences {
+    +Currency homeCurrency
+    +Boolean aiEnabled
+    +Boolean aiPersonalization
+  }
+  class AuthIdentity {
+    +Provider provider
+    +String providerUserId
+  }
+  class Device {
+    +UUID id
+    +Platform platform
+    +String pushToken
+  }
+  class RefreshTokenFamily {
+    +UUID familyId
+    +rotate() RefreshToken
+    +revoke()
+  }
+  class RefreshToken {
+    +Bytes tokenHash
+    +DateTime expiresAt
+    +DateTime rotatedAt
+  }
+  User "1" --> "1" Preferences
+  User "1" --> "0..*" AuthIdentity
+  User "1" --> "0..*" Device
+  User "1" --> "0..*" RefreshTokenFamily
+  RefreshTokenFamily "1" --> "1..*" RefreshToken

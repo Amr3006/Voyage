@@ -1,0 +1,38 @@
+classDiagram
+  class Trip {
+    +UUID id
+    +String title
+    +Date startDate
+    +Date endDate
+    +Timezone timezone
+    +Currency baseCurrency
+    +Int changeSeq
+    +Int version
+    +addPlaceholder(name) TripMember
+    +changeRole(memberId, role)
+    +transferOwnership(toMemberId)
+    +archive()
+    +nextSeq() Int
+  }
+  class TripMember {
+    +UUID id
+    +MemberKind kind
+    +Role role
+    +String displayName
+  }
+  class Invitation {
+    +UUID id
+    +InviteKind kind
+    +Role role
+    +Int maxUses
+    +Int useCount
+    +accept(user) TripMember
+    +revoke()
+  }
+  class AccessPolicy {
+    +can(actor, action, resource) Boolean
+  }
+  Trip "1" *-- "1..30" TripMember
+  Trip "1" *-- "0..*" Invitation
+  AccessPolicy ..> Trip : reads membership
+  AccessPolicy ..> TripMember : reads role

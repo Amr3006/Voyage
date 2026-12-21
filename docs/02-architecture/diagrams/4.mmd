@@ -1,0 +1,22 @@
+flowchart TD
+  A["Enter title, amount, currency, payer, date"] --> B{"Currency equals base?"}
+  B -- no --> C["Suggest FX rate, user confirms or edits"]
+  B -- yes --> D["Rate = 1"]
+  C --> E["Choose participants and method"]
+  D --> E
+  E --> F{"Method"}
+  F -- equal --> G["Weights = 1 each"]
+  F -- shares --> H["Weights = integers"]
+  F -- percent --> I["Weights = basis points, sum 10000"]
+  F -- exact --> J["Amounts must sum to total"]
+  G --> K["Preview shares: largest remainder"]
+  H --> K
+  I --> K
+  J --> K
+  K --> L["Save locally and queue op"]
+  L --> M["Server recomputes authoritative shares"]
+  M --> N{"Invariants hold?"}
+  N -- no --> O["422 and dead letter with reason"]
+  N -- yes --> P["Transaction: expense, splits, seq, outbox"]
+  P --> Q["Deferred triggers verify sums at COMMIT"]
+  Q --> R["Notify members, balances recomputed on read"]

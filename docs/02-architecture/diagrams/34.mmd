@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant U as Invitee
+  participant API as Invitations controller
+  participant UC as AcceptInvitation use case
+  participant DB as PostgreSQL
+  participant OB as Outbox
+  U->>API: POST /invitations/token/accept
+  API->>UC: execute(user, token)
+  UC->>DB: BEGIN
+  UC->>DB: SELECT invitation WHERE token_hash FOR UPDATE
+  UC->>UC: check status, expiry, uses, email binding
+  UC->>DB: INSERT trip_members
+  UC->>DB: UPDATE invitations use_count + 1
+  UC->>DB: UPDATE trips change_seq + 1, INSERT change_log for member
+  UC->>OB: INSERT event member_joined
+  UC->>DB: COMMIT
+  UC-->>API: trip and member
+  API-->>U: 200

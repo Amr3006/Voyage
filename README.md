@@ -1,0 +1,90 @@
+# Voyage — Engineering Blueprint (Phase 1)
+
+> **An AI-powered, offline-first, collaborative travel-planning platform for mobile and web.**
+> This repository folder is the **documentation baseline** for Voyage. **No application code exists yet** — Phase 1 produced requirements, architecture, API contracts, database schema, design system, plans and quality strategy, and verified what could be verified without an implementation.
+
+## What Voyage is
+
+Plan a trip day by day on a real map, split costs exactly, keep tickets and documents available offline, collaborate with roles and live updates, and (optionally) let AI propose itinerary changes that you approve. The product is fully functional without AI. Visual identity: **Editorial Cartography** — travel-journal typography, contour lines, warm paper, forest and clay.
+
+| Area | Choice (see ADRs for reasoning and deviations) |
+|---|---|
+| Mobile | React Native + Expo SDK 58 + Expo Router; SQLite (Drizzle) as source of truth with a persistent outbox |
+| Web | Next.js + Tailwind v4 + shadcn/ui |
+| Backend | NestJS modular monolith (pragmatic Clean Architecture), PostgreSQL 16 + pgvector via Prisma 7.10.x |
+| Realtime | Socket.IO **hints** + pull; correctness never depends on sockets |
+| Sync | Server-ordered operations, per-trip gap-free sequence, field-level clocks, idempotent `opId`s, tombstones |
+| Money | Integer minor units, largest-remainder splits, round-half-even FX, derived balances, DB-enforced invariants |
+| AI | Provider-independent port over the AI SDK; read tools + proposal-only writes; human approval |
+| Maps | MapLibre; provider ports for tiles/geocoding/routing (no public OSM endpoints in production) |
+| Tooling | pnpm + Turborepo, Zod, OpenAPI, Jest/Supertest/Playwright/Maestro, Docker, GitHub Actions, OpenTelemetry |
+
+## Release scope
+
+48 MVP stories (32 in R1 and 16 in R2), 16 flagship additions in R3 and 48 unscheduled improvements in R4+. All 112 stories retain their IDs and acceptance criteria.
+
+R1 delivers a collaborative web planner with email authentication, verified email invitations, role management, itinerary editing, map selection and saved places. R2 adds the offline mobile client, base-currency expenses, balances and settlements. R2 is a controlled pilot. Use test accounts until the privacy review and deletion workflow are ready for public use.
+
+R3 adds Google sign-in and linking, account deletion, audit history, notes, checklists, in-app notifications, routes, FX and opt-in AI generation, chat and approved edits. R4+ retains all other improvements, including Apple login, budgets, bookings, documents, extraction, recommendations, semantic search, offline map regions and web caching.
+
+Release labels indicate the earliest available capability. Shared endpoints and views expose only the fields and actions needed by active stories. Include basic expense and saved-place lists with their creation flows, and verification, reset and invitation emails with identity and invitation flows. Advanced filters, analytics, organisation and digests stay in R4+. All split methods in EXP-002 remain together to preserve the tested allocation rules. Enforce access control, data isolation, accessibility, privacy, idempotency and balance invariants from first use.
+
+## Start here
+
+1. **[Product vision](docs/01-requirements/Product_Vision.md)** — who Voyage serves and what the MVP covers.
+2. **[docs/INDEX.md](docs/INDEX.md)** — map of every document.
+3. Design inspiration: [design reference/](<design reference/>) (27 original images, unchanged) analysed in [docs/05-design/Design_References.md](docs/05-design/Design_References.md).
+
+## Phase 1 by the numbers (full product inventory)
+
+| Item | Count |
+|---|---|
+| Functional requirements | 112 (48 MVP, 16 flagship additions, 48 later improvements) |
+| Non-functional requirements | 43 |
+| Use cases / business rules | 26 / 42 |
+| API operations (OpenAPI 3.1) | 128 |
+| Database tables | 32 |
+| Defined test cases | 280 requirement-derived + 20 cross-cutting + 43 non-functional + 22 executed database tests |
+| ADRs | 10 |
+| Planned sprints | 14 planning targets (MVP through S8) |
+
+## What was actually verified in Phase 1 (and what was not)
+
+| Verified by execution | Result |
+|---|---|
+| PostgreSQL schema | Original baseline on 16.16 with pgvector 0.6.0. Revised schema on 18.7 with pgvector 1.0.0. Both runs matched 22 expected outcomes across 32 tables. Six additional integrity assertions passed on 18.7. |
+| Money/settlement algorithms | Property-checked (20,000 + 20,000 + 2,000 randomised cases); golden vectors exported |
+| `openapi.yaml` | Valid OpenAPI 3.1 (`openapi-spec-validator`). All 149 JSON examples passed schema checks. |
+| Mermaid diagrams | 72/72 parsed. 72/72 SVGs rendered. See [audit log](docs/07-quality-assurance/QA_Audit_Log.md) |
+| Design tokens | All 57 WCAG contrast pairs computed and passing; two palette issues found and corrected |
+| Package versions | Read from the npm registry on 2026-12-19/20 |
+| Design images | SHA-256 identical to the upload |
+
+**Not verified (no code exists):** application behaviour, sync convergence, performance, provider free-tier limits, toolchain compatibility (TypeScript 7, Expo+MapLibre development build), AI quality, accessibility audits, store policies. These are tracked as spikes and risks.
+
+## Repository layout of this blueprint
+
+```text
+voyage/
+├── README.md
+├── design reference/{mobile,web}/        original reference images (unchanged)
+├── tools/verification/                  documentation checks
+└── docs/
+    ├── INDEX.md
+    ├── 01-requirements/      vision, SRS, actors, use cases, stories, NFRs, RTM, edge cases, glossary
+    ├── 02-architecture/      system, stack, clean architecture, ERD, schema (+ schema.sql, ddl-verification), UML, activity, SSD, sequence, state, deployment, ADR/
+    ├── 03-api/               standards, 14 contracts, WebSocket contract, openapi.yaml
+    ├── 04-engineering/       sync, conflicts, concurrency, money, auth, threat model, AI (3), errors, privacy, reference-vectors/
+    ├── 05-design/            direction, system, references, screen specs, flows, accessibility, responsive, design-tokens.json
+    ├── 06-project-management/ roadmap, backlog, sprints, logbook, risks
+    ├── 07-quality-assurance/ strategy, test cases, acceptance criteria, QA audit log, performance, security
+    └── 08-delivery/          CI/CD, deployment, observability, setup, Preliminary_Report.pdf
+```
+
+## Conventions
+
+IDs: `FR-*`, `NFR-*`, `UC-*`, `BR-*`, `US-*`, `TC-*`, `ADR-*`, `R-*` (risks), `MS-*`/`WP-*` (screens). Diagrams are Mermaid. The SRS owns behaviour and release scope. The backlog owns sprint assignments. OpenAPI owns HTTP shapes, schema.sql owns the proposed database and design-tokens.json owns visual values. Maintain the companion tables manually in the same change. The original registry generator is unavailable. Run `python3 tools/verification/check_documentation.py`, `openapi-spec-validator docs/03-api/openapi.yaml` and `python3 tools/verification/check_api_examples.py` before merging. The example checker requires PyYAML and jsonschema.
+
+## Status and ownership
+
+Owner: Amr · Phase 1 complete when this baseline is approved · Next: Phase 2 (Sprint 0). Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).

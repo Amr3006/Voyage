@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> planned
+  planned --> confirmed: confirmation code or user marks confirmed
+  confirmed --> planned: user reverts
+  planned --> cancelled
+  confirmed --> cancelled
+  cancelled --> planned: user reinstates

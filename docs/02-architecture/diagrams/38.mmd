@@ -1,0 +1,16 @@
+stateDiagram-v2
+  [*] --> generating: async job started
+  [*] --> pending: created synchronously by assistant tools
+  generating --> pending: output validated
+  generating --> failed: provider error or invalid output
+  pending --> applied: all approved operations applied
+  pending --> partially_applied: some stale or failed
+  pending --> rejected: user rejects
+  pending --> expired: 24 h elapsed
+  pending --> stale: every operation target changed
+  applied --> [*]
+  partially_applied --> [*]
+  rejected --> [*]
+  expired --> [*]
+  stale --> [*]
+  failed --> [*]

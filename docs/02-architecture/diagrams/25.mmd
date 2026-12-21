@@ -1,0 +1,13 @@
+sequenceDiagram
+  actor Editor
+  participant System as Voyage
+  Editor->>System: sendAiMessage(conversationId, "Move the museum to Tuesday morning")
+  System-->>Editor: stream: tokens, tool_status, proposal(proposalId)
+  Editor->>System: getProposal(proposalId)
+  System-->>Editor: AiProposal(operations with rationale)
+  Editor->>System: approveProposal(proposalId, approvedOpIds)
+  alt target changed or proposal expired
+    System-->>Editor: results with stale or 410 PROPOSAL_EXPIRED
+  else ok
+    System-->>Editor: ProposalApplyResult(applied operations)
+  end

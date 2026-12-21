@@ -1,0 +1,19 @@
+flowchart TD
+  A["Open invite link"] --> B["GET preview"]
+  B --> C{"Valid and not expired?"}
+  C -- no --> D["Show expired or invalid"]
+  C -- yes --> E{"Signed in?"}
+  E -- no --> F["Sign in or register, return to link"]
+  E -- yes --> G["POST accept"]
+  F --> G
+  G --> H["Lock invitation row"]
+  H --> I{"Email-bound?"}
+  I -- yes --> J{"Verified email equals invited email?"}
+  J -- no --> K["403 INVITATION_EMAIL_MISMATCH"]
+  J -- yes --> L{"Already a member?"}
+  I -- no --> L
+  L -- yes --> M["409 ALREADY_MEMBER"]
+  L -- no --> N{"Uses left?"}
+  N -- no --> D
+  N -- yes --> O["Create membership, use_count plus 1, audit, outbox"]
+  O --> P["Notify owner, open trip"]

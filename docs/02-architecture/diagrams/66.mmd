@@ -1,0 +1,10 @@
+flowchart TD
+  A["Before flight: app synced, documents pinned, map region downloaded"] --> B["Airplane mode"]
+  B --> C["Open trip: all screens render from local data"]
+  C --> D["Edit notes, check packing items, add expense"]
+  D --> E["Pending dots and N pending in header"]
+  E --> F["Land and reconnect"]
+  F --> G["Auto sync: push then pull"]
+  G --> H{"Any conflicts or rejects?"}
+  H -- no --> I["Synced"]
+  H -- yes --> J["Banner: 2 need attention, open Sync details"]

@@ -1,0 +1,9 @@
+flowchart TD
+  A["Settings: enable AI after reading disclosure"] --> B["Plan with AI: describe wishes and constraints"]
+  B --> C["Generating (async) with progress"]
+  C --> D["Proposal review: diff by day"]
+  D --> E{"Decision"}
+  E -- "Approve selected" --> F["Operations applied as normal edits"]
+  E -- Reject --> G["Nothing changes"]
+  F --> H["Undo available per item for 30 days"]
+  C -.-> X["Provider down or quota: clear message, manual planning continues"]

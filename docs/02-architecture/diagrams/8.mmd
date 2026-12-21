@@ -1,0 +1,14 @@
+flowchart TD
+  A["Drag item between neighbours L and R"] --> B["Compute key = between(L.position, R.position)"]
+  B --> C["Optimistic local reorder"]
+  C --> D["Queue move op with baseVersion"]
+  D --> E["Server: lock trip seq, load neighbours by ids"]
+  E --> F{"Neighbours still adjacent?"}
+  F -- yes --> G["Use client key"]
+  F -- no --> H["Recompute key between current neighbours"]
+  G --> I{"Key length over 32?"}
+  H --> I
+  I -- yes --> J["Rebalance day keys as versioned updates"]
+  I -- no --> K["Persist, bump version, change_log"]
+  J --> K
+  K --> L["Hint to other members"]

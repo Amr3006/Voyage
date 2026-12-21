@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph TB1["Untrusted: user devices and networks"]
+    APPM["Mobile app"]
+    APPW["Browser"]
+  end
+  subgraph TB2["Voyage-operated"]
+    WEBH["Next.js edge"]
+    API["NestJS API"]
+    DB[("PostgreSQL")]
+    OBJ[("Object storage")]
+  end
+  subgraph TB3["Third parties"]
+    IDP["OIDC providers"]
+    LLM["LLM provider"]
+    GEO["Geo providers"]
+    MAIL["E-mail / Push"]
+  end
+  APPM -- "TLS, bearer" --> API
+  APPW -- "TLS, cookie+CSRF" --> WEBH
+  WEBH -- "TLS proxy" --> API
+  API --> DB
+  API -- "presigned URLs" --> OBJ
+  APPM -- "presigned PUT/GET" --> OBJ
+  API --> IDP
+  API --> LLM
+  API --> GEO
+  API --> MAIL

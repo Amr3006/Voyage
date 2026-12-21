@@ -1,0 +1,58 @@
+classDiagram
+  class Money {
+    +Int amountMinor
+    +Currency currency
+    +add(other) Money
+    +negate() Money
+  }
+  class Expense {
+    +UUID id
+    +Money amount
+    +Decimal fxRate
+    +Money baseAmount
+    +UUID paidByMemberId
+    +SplitMethod splitMethod
+    +Int version
+    +resplit(inputs)
+    +assertBalanced()
+  }
+  class ExpenseSplit {
+    +UUID memberId
+    +Int shareMinor
+    +Int baseShareMinor
+  }
+  class Settlement {
+    +UUID id
+    +UUID fromMemberId
+    +UUID toMemberId
+    +Money amount
+    +SettlementStatus status
+    +confirm(by)
+    +reject(by)
+    +cancel(by)
+  }
+  class BudgetLine {
+    +Category category
+    +Money limit
+  }
+  class SplitAllocator {
+    +allocate(amount, weights, ids) Map
+  }
+  class FxConverter {
+    +toBase(amount, rate, base) Int
+  }
+  class BalanceCalculator {
+    +balances(expenses, settlements) Map
+  }
+  class SettlementPlanner {
+    +suggest(net) Transfer[]
+  }
+  Expense "1" *-- "1..*" ExpenseSplit
+  Expense ..> SplitAllocator
+  Expense ..> FxConverter
+  BalanceCalculator ..> Expense
+  BalanceCalculator ..> Settlement
+  SettlementPlanner ..> BalanceCalculator
+  Expense --> Money
+  Settlement --> Money
+  BudgetLine --> Money

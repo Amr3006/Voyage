@@ -1,0 +1,387 @@
+{
+ "allocate": [
+  {
+   "amount": 10000,
+   "weights": [
+    1,
+    1,
+    1
+   ],
+   "ids": [
+    "a",
+    "b",
+    "c"
+   ],
+   "expected": {
+    "a": 3334,
+    "b": 3333,
+    "c": 3333
+   }
+  },
+  {
+   "amount": 10001,
+   "weights": [
+    1,
+    1,
+    1
+   ],
+   "ids": [
+    "a",
+    "b",
+    "c"
+   ],
+   "expected": {
+    "a": 3334,
+    "b": 3334,
+    "c": 3333
+   }
+  },
+  {
+   "amount": 100,
+   "weights": [
+    1,
+    1,
+    1
+   ],
+   "ids": [
+    "a",
+    "b",
+    "c"
+   ],
+   "expected": {
+    "a": 34,
+    "b": 33,
+    "c": 33
+   }
+  },
+  {
+   "amount": 10000,
+   "weights": [
+    3333,
+    3333,
+    3334
+   ],
+   "ids": [
+    "a",
+    "b",
+    "c"
+   ],
+   "expected": {
+    "a": 3333,
+    "b": 3333,
+    "c": 3334
+   }
+  },
+  {
+   "amount": 1,
+   "weights": [
+    1,
+    1
+   ],
+   "ids": [
+    "a",
+    "b"
+   ],
+   "expected": {
+    "a": 1,
+    "b": 0
+   }
+  },
+  {
+   "amount": 0,
+   "weights": [
+    1,
+    1
+   ],
+   "ids": [
+    "a",
+    "b"
+   ],
+   "expected": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  {
+   "amount": 10000,
+   "weights": [
+    1,
+    2,
+    3
+   ],
+   "ids": [
+    "a",
+    "b",
+    "c"
+   ],
+   "expected": {
+    "a": 1667,
+    "b": 3333,
+    "c": 5000
+   }
+  },
+  {
+   "amount": 999,
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ids": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "expected": {
+    "a": 250,
+    "b": 250,
+    "c": 250,
+    "d": 249
+   }
+  }
+ ],
+ "fx": [
+  {
+   "amountMinor": 12000,
+   "currency": "JPY",
+   "rateScaled1e8": 670000,
+   "baseCurrency": "USD",
+   "expectedBaseMinor": 8040
+  },
+  {
+   "amountMinor": 1005,
+   "currency": "USD",
+   "rateScaled1e8": 50000000,
+   "baseCurrency": "USD",
+   "expectedBaseMinor": 502
+  },
+  {
+   "amountMinor": 1007,
+   "currency": "USD",
+   "rateScaled1e8": 50000000,
+   "baseCurrency": "USD",
+   "expectedBaseMinor": 504
+  },
+  {
+   "amountMinor": 1000,
+   "currency": "USD",
+   "rateScaled1e8": 15500000000,
+   "baseCurrency": "JPY",
+   "expectedBaseMinor": 1550
+  },
+  {
+   "amountMinor": 10000,
+   "currency": "KWD",
+   "rateScaled1e8": 325000000,
+   "baseCurrency": "USD",
+   "expectedBaseMinor": 3250
+  },
+  {
+   "amountMinor": 1,
+   "currency": "JPY",
+   "rateScaled1e8": 670000,
+   "baseCurrency": "USD",
+   "expectedBaseMinor": 1
+  }
+ ],
+ "settle": [
+  {
+   "net": {
+    "a": 500,
+    "b": -500
+   },
+   "greedy": [
+    [
+     "b",
+     "a",
+     500
+    ]
+   ],
+   "optimal": [
+    [
+     "b",
+     "a",
+     500
+    ]
+   ]
+  },
+  {
+   "net": {
+    "a": 300,
+    "b": 200,
+    "c": -250,
+    "d": -250
+   },
+   "greedy": [
+    [
+     "c",
+     "a",
+     250
+    ],
+    [
+     "d",
+     "b",
+     200
+    ],
+    [
+     "d",
+     "a",
+     50
+    ]
+   ],
+   "optimal": [
+    [
+     "c",
+     "a",
+     250
+    ],
+    [
+     "d",
+     "b",
+     200
+    ],
+    [
+     "d",
+     "a",
+     50
+    ]
+   ]
+  },
+  {
+   "net": {
+    "a": 100,
+    "b": -30,
+    "c": -70,
+    "d": 60,
+    "e": -60
+   },
+   "greedy": [
+    [
+     "c",
+     "a",
+     70
+    ],
+    [
+     "e",
+     "d",
+     60
+    ],
+    [
+     "b",
+     "a",
+     30
+    ]
+   ],
+   "optimal": [
+    [
+     "c",
+     "a",
+     70
+    ],
+    [
+     "b",
+     "a",
+     30
+    ],
+    [
+     "e",
+     "d",
+     60
+    ]
+   ]
+  },
+  {
+   "net": {
+    "a": 1,
+    "b": 1,
+    "c": -2
+   },
+   "greedy": [
+    [
+     "c",
+     "a",
+     1
+    ],
+    [
+     "c",
+     "b",
+     1
+    ]
+   ],
+   "optimal": [
+    [
+     "c",
+     "a",
+     1
+    ],
+    [
+     "c",
+     "b",
+     1
+    ]
+   ]
+  }
+ ],
+ "scenario": {
+  "expense1": {
+   "shares": {
+    "c1": 3334,
+    "c2": 3333,
+    "c3": 3333
+   },
+   "baseAmount": 10000,
+   "baseShares": {
+    "c1": 3334,
+    "c2": 3333,
+    "c3": 3333
+   }
+  },
+  "expense2": {
+   "shares": {
+    "c1": 6000,
+    "c2": 6000
+   },
+   "baseAmount": 8040,
+   "baseShares": {
+    "c1": 4020,
+    "c2": 4020
+   }
+  },
+  "net": {
+   "c1": 2646,
+   "c2": 687,
+   "c3": -3333
+  },
+  "greedy": [
+   [
+    "c3",
+    "c1",
+    2646
+   ],
+   [
+    "c3",
+    "c2",
+    687
+   ]
+  ],
+  "optimal": [
+   [
+    "c3",
+    "c1",
+    2646
+   ],
+   [
+    "c3",
+    "c2",
+    687
+   ]
+  ],
+  "afterSettlement": {
+   "c1": 0,
+   "c2": 687,
+   "c3": -687
+  }
+ }
+}

@@ -1,0 +1,37 @@
+flowchart TB
+  PLAT["platform kernel<br/>config, db, uow, events/outbox, errors,<br/>telemetry, mutation registry, storage, mail, push"]
+  ID["identity"]
+  TR["trips<br/>members, invitations, access policy"]
+  IT["itinerary<br/>items, saved places"]
+  LG["ledger<br/>expenses, budget, settlements"]
+  TD["travel-docs<br/>bookings, documents"]
+  PL["planner<br/>notes, checklists"]
+  GEO["geo<br/>search, routing, fx ports"]
+  SY["sync"]
+  RT["realtime"]
+  NT["notifications"]
+  SR["search"]
+  AI["ai"]
+  ID --> PLAT
+  TR --> PLAT
+  IT --> TR
+  LG --> TR
+  TD --> TR
+  PL --> TR
+  IT --> GEO
+  LG --> GEO
+  SY --> PLAT
+  SY --> TR
+  RT --> TR
+  NT --> PLAT
+  SR --> TR
+  AI --> TR
+  AI --> IT
+  AI --> LG
+  AI --> TD
+  AI --> SR
+  AI --> GEO
+  IT --> PLAT
+  LG --> PLAT
+  TD --> PLAT
+  PL --> PLAT
