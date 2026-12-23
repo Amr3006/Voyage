@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { Atlas } from "./atlas";
+import { Avatar } from "./avatar";
 import { Brand } from "./brand";
 import { Workspace } from "./workspace";
 const modes = {
@@ -238,6 +239,7 @@ export default function Account() {
         key={session.user.id}
         token={session.accessToken}
         name={session.user.displayName}
+        avatarUrl={session.user.avatarUrl}
         profile={() => openProfile(true)}
       />
     );
@@ -252,7 +254,12 @@ export default function Account() {
             </button>
           )}
           <h1>{title}</h1>
-          <p>{account?.email || subtitle}</p>
+          <p className={account ? "identity" : undefined}>
+            {account && (
+              <Avatar name={account.displayName} url={account.avatarUrl} />
+            )}
+            {account?.email || subtitle}
+          </p>
           {error && <p role="alert">{error}</p>}
           {notice && <p role="status">{notice}</p>}
           <form key={mode} onSubmit={submit}>

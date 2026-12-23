@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { Avatar } from "./avatar";
 import { Brand } from "./brand";
 import { Postcard } from "./postcard";
 import { Editor } from "./trip-editor";
@@ -21,6 +22,7 @@ export type Trip = {
 type Member = {
   id: string;
   displayName: string;
+  avatarUrl: string | null;
   role: string;
   kind: string;
   joinedAt: string;
@@ -97,10 +99,12 @@ async function api<T>(
 }
 export function Workspace({
   name,
+  avatarUrl,
   token,
   profile,
 }: {
   name: string;
+  avatarUrl: string | null;
   token: string;
   profile: () => void;
 }) {
@@ -277,7 +281,7 @@ export function Workspace({
         <div className="bar">
           <Brand />
           <button className="user" onClick={profile} aria-label="Your profile">
-            <span>{name.slice(0, 1)}</span>
+            <Avatar name={name} url={avatarUrl} />
             {name}
           </button>
         </div>
@@ -368,9 +372,11 @@ export function Workspace({
                 <ul>
                   {view.members.map((m) => (
                     <li className="person" key={m.id}>
-                      <span data-color={m.colorToken}>
-                        {m.displayName.slice(0, 1)}
-                      </span>
+                      <Avatar
+                        name={m.displayName}
+                        url={m.avatarUrl}
+                        color={m.colorToken}
+                      />
                       <div>
                         {m.displayName}
                         {m.kind === "placeholder" ? " (placeholder)" : ""}

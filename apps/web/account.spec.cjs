@@ -87,6 +87,21 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
     await expect(page.getByText("My trips", { exact: true })).toBeVisible();
     await audit();
     await page.screenshot({ path: "test-results/empty.png" });
+    await page.route("https://example.test/**", (route) =>
+      route.request().url().endsWith("missing.jpg")
+        ? route.fulfill({ status: 404 })
+        : route.fulfill({
+            contentType: "image/svg+xml",
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="red"/></svg>',
+          }),
+    );
+    await button("Your profile");
+    await fill("Avatar URL", "https://example.test/first.jpg");
+    await button("Save changes");
+    const photo = page.locator(".identity .avatar img");
+    await expect(photo).toBeVisible();
+    await button("← My trips");
+    await expect(page.locator(".user .avatar img")).toBeVisible();
     await button("＋ New trip");
     await fill("Destination", "Kyoto, Japan");
     await fill("Start date", "2090-04-03");
@@ -103,6 +118,7 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
     await expect(heading("Kyoto, Japan")).toBeVisible();
     await expect(page.getByText(/3 Apr 2090/)).toBeVisible();
     await expect(heading("Members (1)")).toBeVisible();
+    await expect(page.locator(".person .avatar img")).toBeVisible();
     await audit();
     await button("Edit trip");
     await fill("End date", "2090-04-09");
@@ -144,6 +160,8 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
     await fill("Time zone", "Africa/Cairo");
     await button("Save changes");
     await expect(page.getByText("Profile saved.")).toBeVisible();
+    await expect(photo).toHaveAttribute("src", "https://example.test/sam.jpg");
+    await expect(photo).toBeVisible();
     // Saving a profile must not postpone renewal of the original token.
     const renewed = page.waitForResponse(
       (r) => r.url().endsWith("/api/auth/refresh"),
@@ -158,6 +176,20 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
     await expect(page.getByLabel("Locale")).toHaveValue("en-GB");
     await expect(page.getByLabel("Time zone")).toHaveValue("Africa/Cairo");
     await expect(page.getByLabel("Display name")).toHaveValue("Samuel");
+    await expect(photo).toBeVisible();
+    await fill("Avatar URL", "https://example.test/missing.jpg");
+    await button("Save changes");
+    await expect(photo).toHaveCount(0);
+    await expect(page.locator(".identity .avatar")).toHaveText("S");
+    await fill("Avatar URL", "https://example.test/sam.jpg");
+    await button("Save changes");
+    await expect(photo).toBeVisible();
+    await fill("Avatar URL", "");
+    await button("Save changes");
+    await expect(photo).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByLabel("Avatar URL")).toHaveValue("");
+    await expect(page.locator(".identity .avatar")).toHaveText("S");
     await audit();
     await button("Sign out");
     await page.setViewportSize({ width: 375, height: 812 });
@@ -177,6 +209,9 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
     await button("Sign in");
     await button("Your profile");
     await expect(page.getByLabel("Display name")).toHaveValue("Samuel");
+    await expect(photo).toHaveCount(0);
+    await expect(page.getByLabel("Avatar URL")).toHaveValue("");
+    await expect(page.locator(".identity .avatar")).toHaveText("S");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(375);
