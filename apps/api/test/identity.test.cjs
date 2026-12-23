@@ -254,6 +254,30 @@ test(
       await call("auth/logout-all", 204, {}, d.accessToken);
       await me(d, 401);
       await pool.query("TRUNCATE identity_limits");
+      if (process.env.AUDIT_TIMING === "1") {
+        // Compare equivalent first attempts with no enrollment or throttle state changes between pairs.
+        const sample = [[], []];
+        for (let i = 0; i < 14; i++) {
+          for (const kind of [i % 2, 1 - (i % 2)]) {
+            const start = performance.now();
+            await call("auth/login", 401, {
+              ...creds,
+              email: kind ? creds.email : "absent@example.test",
+              password: "incorrect",
+            });
+            if (i >= 2) sample[kind].push(performance.now() - start);
+          }
+          await pool.query("TRUNCATE identity_limits");
+        }
+        for (const [index, values] of sample.entries()) {
+          values.sort((a, b) => a - b);
+          t.diagnostic(
+            (index ? "Known" : "Unknown") +
+              " email first failure, n=12 median ms " +
+              ((values[5] + values[6]) / 2).toFixed(1),
+          );
+        }
+      }
       const unknown = await call("auth/login", 401, {
         ...creds,
         email: "absent@example.test",
@@ -267,6 +291,15 @@ test(
         assert.equal(wrong.code, unknown.code);
       }
       await call("auth/login", 429, creds);
+      await pool.query(
+        "UPDATE identity_limits SET until_at=now()-interval '1 minute'",
+      );
+      const recovered = await sign();
+      await pool.query(
+        "UPDATE refresh_tokens SET expires_at=now()-interval '1 minute'",
+      );
+      await me(recovered, 401);
+      await refresh(recovered.refreshToken, 401);
       for (const secret of [
         reg.email,
         reg.password,

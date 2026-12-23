@@ -35,6 +35,19 @@ import {
 import { Sessions } from "./sessions";
 import { Delivery, Mailpit, MailPort } from "./mail";
 
+function unavailable(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  const code = "code" in error ? String(error.code) : "";
+  return (
+    /^(08[0-9A-Z]{3}|57P0[123]|53300|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ENOTFOUND|EAI_AGAIN)$/.test(
+      code,
+    ) ||
+    /^(Connection terminated unexpectedly|Connection terminated due to connection timeout|timeout exceeded when trying to connect)$/.test(
+      error.message,
+    )
+  );
+}
+
 @Catch()
 class Errors {
   catch(error: unknown, host: ArgumentsHost) {
@@ -44,7 +57,9 @@ class Errors {
         ? error
         : error instanceof z.ZodError
           ? invalid()
-          : new Problem("INTERNAL");
+          : unavailable(error)
+            ? new Problem("SERVICE_UNAVAILABLE", 30)
+            : new Problem("INTERNAL");
     if (problem.retry) res.set("Retry-After", String(problem.retry));
     res
       .status(problem.status)

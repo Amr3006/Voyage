@@ -4,6 +4,8 @@
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).
 
+All S1 operations return `503 SERVICE_UNAVAILABLE` with `Retry-After` when identity storage is unreachable.
+
 ## Operations summary
 
 | operationId | Method | Path | Min access | Release |

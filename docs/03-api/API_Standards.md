@@ -110,6 +110,7 @@ All errors use RFC 9457 (`application/problem+json`) with fields `type`, `title`
 | `AI_OUTPUT_INVALID` | 502 | AI output invalid | Model output failed schema or grounding validation after retries. |
 | `PROPOSAL_STALE` | 409 | Proposal stale | Entities changed since the proposal was created. |
 | `PROPOSAL_EXPIRED` | 410 | Proposal expired | Proposal is past its expiry. |
+| `SERVICE_UNAVAILABLE` | 503 | Service temporarily unavailable | Identity storage unavailable. Observe Retry-After. |
 | `PROVIDER_UNAVAILABLE` | 503 | Provider unavailable | Geocoding, routing or FX provider is unavailable. |
 | `ACCOUNT_DELETION_BLOCKED` | 409 | Account deletion blocked | User still owns trips with other members. |
 | `INTERNAL` | 500 | Internal error | Unexpected server error; include requestId when reporting. |
