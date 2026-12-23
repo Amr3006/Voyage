@@ -17,16 +17,18 @@ This verifies a temporary test installation. The later release plan below covers
 ### 2. Prepare an empty staging database
 
 1. Create a dedicated PostgreSQL 16+ database in [Neon](https://neon.com/docs/get-started/connect-neon) or an equivalent host. In the SQL editor for that empty database, run [001_identity.sql](../../apps/api/sql/001_identity.sql) once as its owner. This script creates tables. Skip it if the database is already migrated.
-2. Create a separate login named `voyage_app` in the provider dashboard, without owner or admin privileges. Grant just the runtime access below as the database owner. Use the same schema as the migration.
+2. In the same Neon SQL Editor as the migration owner, run [neon_runtime_role.sql](../../apps/api/sql/neon_runtime_role.sql) once. It generates a disposable password internally and creates a restricted role with login disabled. If the role already exists, stop and check its privileges. Neon console-created roles inherit administrator privileges by default. See [Neon role management](https://neon.com/docs/manage/roles).
+3. On the same branch open **Postgres database → Roles → voyage_app → … → Reset password**. Reset it and save the generated password in a password manager. Never paste the real password in SQL, screenshots, Git or chat.
+4. In SQL Editor as the migration owner run `ALTER ROLE voyage_app LOGIN;` after the reset. Check access with the query below. Expect true, false, true.
 
 ```sql
-GRANT USAGE ON SCHEMA public TO voyage_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON
-  public.users, public.devices, public.refresh_tokens,
-  public.auth_tokens, public.identity_limits TO voyage_app;
+SELECT rolcanlogin AS login_enabled,
+       pg_has_role('voyage_app','neon_superuser','MEMBER') AS admin_member,
+       has_table_privilege('voyage_app','public.users','SELECT') AS can_read_users
+FROM pg_roles WHERE rolname='voyage_app';
 ```
 
-3. Select the runtime login and copy its TLS connection URL into the API service's secret settings as `DATABASE_URL`. Never commit the URL. Confirm the app can access the tables.
+5. Click **Connect** on the same branch, select the migrated database and role **voyage_app**, enable pooling and copy the full TLS connection string. Store it as `DATABASE_URL` in the Render API service environment only. Never put the owner URL in the application. Rotate exposed credentials and replace affected service secrets.
 
 ### 3. Deploy the two services
 
