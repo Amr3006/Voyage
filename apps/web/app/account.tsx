@@ -30,6 +30,7 @@ const modes = {
 };
 type Mode = keyof typeof modes;
 type User = {
+  id: string;
   displayName: string;
   email: string;
   emailVerified: boolean;
@@ -106,14 +107,22 @@ export default function Account() {
     }, 0);
     return () => clearTimeout(timer);
   }, []);
+  // Profile edits change the user object but do not extend JWT lifetime.
+  const accessToken = session?.accessToken;
+  const userId = session?.user.id;
   useEffect(() => {
-    if (!session) return;
+    if (!accessToken) return;
     let active = true;
     const timer = setTimeout(
       async () => {
         try {
           const renewed = await refresh();
-          if (active) setSession(renewed);
+          if (active) {
+            if (renewed.user.id !== userId) {
+              setSession(null);
+              go("login", "The active account changed. Please sign in again.");
+            } else setSession(renewed);
+          }
         } catch {
           if (active) {
             setSession(null);
@@ -127,7 +136,7 @@ export default function Account() {
       active = false;
       clearTimeout(timer);
     };
-  }, [session]);
+  }, [accessToken, userId]);
   async function run(task: () => Promise<void>) {
     setBusy(true);
     setError("");
@@ -182,7 +191,9 @@ export default function Account() {
           session.accessToken,
           "PATCH",
         );
-        setSession({ ...session, user });
+        setSession((current) =>
+          current && current.user.id === user.id ? { ...current, user } : current,
+        );
         setNotice("Profile saved.");
       }
     });

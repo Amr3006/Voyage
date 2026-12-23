@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { SMTPServer } = require("smtp-server");
-const { simpleParser } = require("mailparser");
+const PostalMime = require("postal-mime");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { randomUUID } = require("node:crypto");
 
@@ -11,10 +11,13 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
   const smtp = new SMTPServer({
     disabledCommands: ["AUTH", "STARTTLS"],
     onData(stream, _, done) {
-      simpleParser(stream).then((mail) => {
-        messages.push(mail);
-        done();
-      }, done);
+      PostalMime.parse(require("node:stream").Readable.toWeb(stream)).then(
+        (mail) => {
+          messages.push(mail);
+          done();
+        },
+        done,
+      );
     },
   });
   await new Promise((resolve) => smtp.listen(3312, "127.0.0.1", resolve));
@@ -35,20 +38,37 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
   }
   async function openMail() {
     await expect
-      .poll(() => messages.some((m) => m.to.text.includes(email)), {
-        timeout: 10000,
-      })
+      .poll(
+        () =>
+          messages.some((m) =>
+            m.to.some((recipient) => recipient.address === email),
+          ),
+        {
+          timeout: 10000,
+        },
+      )
       .toBeTruthy();
     const mail = messages.splice(
-      messages.findIndex((m) => m.to.text.includes(email)),
+      messages.findIndex((m) =>
+        m.to.some((recipient) => recipient.address === email),
+      ),
       1,
     )[0];
     await page.goto("about:blank");
     await page.goto(mail.text.trim());
   }
   try {
+    await page.clock.install();
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel("Email address")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: "Forgot password?" }),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel("Password", { exact: true })).toBeFocused();
     await page.screenshot({ path: "test-results/login.png" });
     await audit();
     await button("Create an account");
@@ -59,14 +79,23 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     await button("Create account");
     await expect(page.getByText("Your profile")).toBeVisible();
     await openMail();
+    await audit();
     await button("Verify email");
     await expect(page.getByText("Email verified.")).toBeVisible();
+    await page.clock.fastForward(10 * 60000);
     await fill("Display name", "Samuel");
     await fill("Avatar URL", "https://example.test/sam.jpg");
     await fill("Locale", "en-GB");
     await fill("Time zone", "Africa/Cairo");
     await button("Save changes");
     await expect(page.getByText("Profile saved.")).toBeVisible();
+    // Saving a profile must not postpone renewal of the original token.
+    const renewed = page.waitForResponse(
+      (r) => r.url().endsWith("/api/auth/refresh"),
+      { timeout: 3000 },
+    );
+    await page.clock.fastForward(4 * 60000 + 1000);
+    expect((await renewed).status()).toBe(200);
     await page.reload();
     await expect(page.getByLabel("Avatar URL")).toHaveValue(
       "https://example.test/sam.jpg",
@@ -78,10 +107,12 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     await button("Sign out");
     await page.setViewportSize({ width: 375, height: 812 });
     await button("Forgot password?");
+    await audit();
     await fill("Email address", email);
     await button("Send reset link");
     await expect(page.getByRole("status")).toBeVisible();
     await openMail();
+    await audit();
     await fill("New password", "New blue canoe 496");
     await button("Reset password");
     await expect(page.getByRole("status")).toContainText("Password updated");
