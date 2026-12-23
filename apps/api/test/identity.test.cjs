@@ -39,6 +39,7 @@ test(
     const app = await NestFactory.create(AppModule, { logger: false });
     const pool = app.get(Database).pool;
     await pool.query(readFileSync("sql/001_identity.sql", "utf8"));
+    await pool.query(readFileSync("sql/002_trips.sql", "utf8"));
     const messages = [];
     app.get(MailPort).send = async (to, action, token) =>
       messages.push({ to, action, token });

@@ -49,7 +49,7 @@ function unavailable(error: unknown) {
 }
 
 @Catch()
-class Errors {
+export class Errors {
   catch(error: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse<Response>();
     const problem =
@@ -70,6 +70,7 @@ class Errors {
         status: problem.status,
         code: problem.code,
         requestId: res.get("X-Request-Id"),
+        current: problem.current,
         retryAfterSeconds: problem.retry,
         errors:
           error instanceof z.ZodError
@@ -83,7 +84,7 @@ class Errors {
   }
 }
 @Injectable()
-class Limits {
+export class Limits {
   constructor(private database: Database) {}
   async canActivate(context: ExecutionContext) {
     const http = context.switchToHttp();
@@ -266,6 +267,7 @@ class IdentityController {
 
 @Module({
   controllers: [IdentityController],
+  exports: [Sessions, Limits, Database],
   providers: [
     Database,
     Sessions,

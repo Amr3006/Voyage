@@ -91,7 +91,14 @@ const catalogue = {
   UNAUTHENTICATED: [401, "Please sign in again."],
   EMAIL_TAKEN: [409, "This email is already registered."],
   RATE_LIMITED: [429, "Too many requests. Please try again later."],
-  NOT_FOUND: [404, "Session not found."],
+  NOT_FOUND: [404, "Resource not found."],
+  TRIP_ARCHIVED: [409, "Restore the archived trip before editing."],
+  VERSION_CONFLICT: [
+    409,
+    "This trip changed. Reload the latest details before saving.",
+  ],
+  PRECONDITION_REQUIRED: [428, "Include the trip version."],
+  IDEMPOTENCY_KEY_REUSED: [422, "Use a new request key for different details."],
   FORBIDDEN: [403, "Request rejected."],
   INTERNAL: [500, "The request could not be completed."],
   SERVICE_UNAVAILABLE: [503, "Service temporarily unavailable."],
@@ -100,6 +107,7 @@ export class Problem extends Error {
   constructor(
     readonly code: keyof typeof catalogue,
     readonly retry?: number,
+    readonly current?: unknown,
   ) {
     super(catalogue[code][1]);
   }

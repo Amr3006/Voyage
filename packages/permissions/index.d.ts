@@ -1,0 +1,10 @@
+export type Role = "viewer" | "editor" | "owner";
+export type Action =
+  | "trip.read"
+  | "summary"
+  | "members.list"
+  | "trip.update"
+  | "trip.archive"
+  | "trip.unarchive"
+  | "trip.delete";
+export function can(role: Role, action: Action): boolean;

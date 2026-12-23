@@ -1,0 +1,108 @@
+import {
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  Module,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  Res,
+  UseFilters,
+  UseGuards,
+} from "@nestjs/common";
+import { z } from "zod";
+import type { Request, Response } from "express";
+import { Errors, IdentityModule, Limits } from "../identity/identity";
+import { Sessions } from "../identity/sessions";
+import { MutationService, Retention } from "./mutations";
+import { list, members, read, summary } from "./store";
+
+@Controller("v1/trips")
+@UseFilters(Errors)
+@UseGuards(Limits)
+class TripsController {
+  constructor(
+    private sessions: Sessions,
+    private mutations: MutationService,
+  ) {}
+  @Get()
+  index(@Headers("authorization") auth: string, @Query() query: unknown) {
+    return this.sessions.authorized(auth, (db, user) => list(db, user, query));
+  }
+  @Get(":id")
+  async get(
+    @Headers("authorization") auth: string,
+    @Param("id") id: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const trip = await this.sessions.authorized(auth, (db, user) =>
+      read(db, user, z.uuid().parse(id)),
+    );
+    res.set("ETag", '"' + trip.version + '"');
+    return trip;
+  }
+  @Get(":id/summary")
+  details(@Headers("authorization") auth: string, @Param("id") id: string) {
+    return this.sessions.authorized(auth, (db, user) =>
+      summary(db, user, z.uuid().parse(id)),
+    );
+  }
+  @Get(":id/members")
+  people(@Headers("authorization") auth: string, @Param("id") id: string) {
+    return this.sessions.authorized(auth, (db, user) =>
+      members(db, user, z.uuid().parse(id)),
+    );
+  }
+  private async apply(
+    req: Request,
+    res: Response,
+    action: "create" | "update" | "delete" | "archive" | "unarchive",
+  ) {
+    const result = await this.sessions.authorized(
+      req.headers.authorization,
+      (db, user) =>
+        this.mutations.apply(
+          db,
+          user,
+          action === "create"
+            ? { action, body: req.body, key: req.get("Idempotency-Key") }
+            : {
+                action,
+                id: String(req.params.id),
+                etag: req.get("If-Match"),
+                body: req.body,
+                undo: req.get("X-Voyage-Undo-Dates") === "1",
+              },
+        ),
+    );
+    if (result.replay) res.set("Idempotency-Replayed", "true");
+    if (result.moved) res.set("X-Voyage-Moved", String(result.moved));
+    if (!result.trip) return res.status(204).end();
+    res.set("ETag", '"' + result.trip.version + '"');
+    res.status(result.status).json(result.trip);
+  }
+  @Post() create(@Req() req: Request, @Res() res: Response) {
+    return this.apply(req, res, "create");
+  }
+  @Patch(":id") update(@Req() req: Request, @Res() res: Response) {
+    return this.apply(req, res, "update");
+  }
+  @Delete(":id") remove(@Req() req: Request, @Res() res: Response) {
+    return this.apply(req, res, "delete");
+  }
+  @Post(":id/archive") archive(@Req() req: Request, @Res() res: Response) {
+    return this.apply(req, res, "archive");
+  }
+  @Post(":id/unarchive") restore(@Req() req: Request, @Res() res: Response) {
+    return this.apply(req, res, "unarchive");
+  }
+}
+@Module({
+  imports: [IdentityModule],
+  controllers: [TripsController],
+  providers: [MutationService, Retention],
+})
+export class TripsModule {}

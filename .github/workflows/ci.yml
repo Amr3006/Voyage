@@ -36,6 +36,7 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:voyage_ci@127.0.0.1:5432/postgres
         run: |
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/001_identity.sql
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/002_trips.sql
           cd apps/web
           pnpm exec playwright install --with-deps chromium
           pnpm exec playwright test

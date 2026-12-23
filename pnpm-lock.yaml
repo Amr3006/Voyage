@@ -227,6 +227,9 @@ importers:
       '@types/nodemailer':
         specifier: ^8.0.2
         version: 8.0.2
+      '@voyage/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@zxcvbn-ts/language-common':
         specifier: ^4.2.0
         version: 4.2.0
@@ -291,6 +294,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      uuid:
+        specifier: ^14.0.3
+        version: 14.0.3
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4
@@ -316,6 +322,8 @@ importers:
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
+
+  packages/permissions: {}
 
 packages:
 

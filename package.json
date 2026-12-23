@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "lint": "eslint apps && depcruise apps/api/src",
+    "lint": "eslint apps packages && depcruise apps/api/src",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "start": "pnpm --filter @voyage/api start",

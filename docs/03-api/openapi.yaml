@@ -777,6 +777,8 @@ paths:
                       $ref: '#/components/schemas/Trip'
                   page:
                     $ref: '#/components/schemas/PageMeta'
+        '422':
+          $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
@@ -794,6 +796,15 @@ paths:
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       responses:
+        '200':
+          description: Replay a client-generated trip id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
         '201':
           description: Create a trip
           content:
@@ -4998,6 +5009,9 @@ components:
       type: object
       description: RFC 9457 problem+json error envelope used for every non-2xx response.
       properties:
+        current:
+          description: Current trip when a conditional trip mutation conflicts.
+          $ref: '#/components/schemas/Trip'
         type:
           type: string
           description: URI reference identifying the problem type
