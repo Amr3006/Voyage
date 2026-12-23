@@ -14,7 +14,7 @@ Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: … 
 | Item | Value |
 |---|---|
 | Current phase | Phase 2 — implementation |
-| Current sprint | S1 — local implementation and verification |
+| Current sprint | S2 — trip lifecycle and accessible shell |
 | Measured velocity | **None yet** |
 | Open risks | See Risk_Register.md |
 | Open questions | See HANDOFF.md §Open questions |
@@ -78,3 +78,9 @@ Fixed refresh scheduling after profile edits, temporary database failure respons
 ## 2026-12-23 — Hosted checks
 
 The review branch passed GitHub Actions on cea90c0. Registration and reset now require 12 characters. A staging smoke script and setup steps are available. Hosted staging is still pending. No merge or release was performed.
+
+## 2026-12-23 — S2 planning
+
+Scope is TRP-001 (M), TRP-002 (M), TRP-003 (M), TRP-004 (M), MEM-001 (L), MEM-002 (S) and A11Y-001. Capacity remains unmeasured. Address R-06 and R-14 with a local stack and R-10 with shared access checks. The owner selected local-only operation, including PostgreSQL and email. No staging required. Render verification is deferred because even the free account requires an authorization the owner cannot fund. No payment or new hosted service is authorized.
+
+Test trip creation, replay, bucket search, stale writes, date changes, roles, soft deletion and keyboard navigation. Update setup, migration, API and QA documentation. Demo by registering locally, creating and editing a trip, inspecting its members, then archiving and restoring it.

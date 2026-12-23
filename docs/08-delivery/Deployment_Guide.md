@@ -1,4 +1,8 @@
-# Deployment Guide
+# Local portfolio project
+
+Use the [local setup guide](Setup_Guide.md). Hosting and staging are out of scope. The provider instructions below are historical reference only.
+
+# Archived deployment guide
 
 > R1 is a web preview and R2 is a restricted test-account pilot. R3 is the first public release candidate. Provision provider credentials only for enabled integrations. Private upload storage, Apple login and push delivery remain R4+ work.
 

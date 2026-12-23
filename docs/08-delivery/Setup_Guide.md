@@ -1,67 +1,25 @@
-# Setup Guide (Developer Onboarding)
+# Local development
 
-> S0 and S1 are implemented locally. Later milestones below remain proposals. No schema or migrations are needed for the probes.
+On macOS install Node 24+ and Homebrew, then run the following from the repository root. Dependencies need network access once. Skip the first two commands on the existing development Mac when dependencies are already installed.
 
-Export `DATABASE_URL` for PostgreSQL before starting the API. Missing or unreachable PostgreSQL makes readiness return 503. Configure `STORAGE_HEALTH_URL` when object storage is enabled. Its GET must return 2xx. The API uses `PORT` (default 3000) and `APP_VERSION` (default 0.1.0). Both `/health` and `/health/ready` also work under `/v1`.
-
-For the full integration suite, export `TEST_DATABASE_URL` pointing to a disposable PostgreSQL instance. Without it the recovery and identity integration tests skip. The CI workflow supplies PostgreSQL 16. Documentation checks require Python with openapi-spec-validator, PyYAML and jsonschema.
-
-## 1. Prerequisites
-
-| Tool | Version guidance |
-|---|---|
-| Node.js | 24.24.0 tested |
-| pnpm | 12.x (pin via `packageManager` and Corepack) |
-| Docker + Compose | For PostgreSQL+pgvector, MinIO, Mailpit, Grafana LGTM |
-| Xcode (macOS) | For iOS simulator and development builds |
-| Android Studio | Emulator and SDK |
-| Maestro CLI | Mobile e2e (local) |
-| Git, GitHub CLI | |
-
-## 2. Bootstrap sequence by milestone
-
-Start from the existing Voyage root. Only the first group is part of S0. Use an existing pnpm 12.30.1 installation or install it as shown.
-
-```bash
-# S0 — minimal workspace, API and health probes
-npm install --global pnpm@12.30.1
-pnpm install --frozen-lockfile
-pnpm lint
-pnpm typecheck
-pnpm build
-pnpm test
-# S1 — create the local database and keys once from the repository root.
-# Assumes the current PostgreSQL role can create databases and install citext.
-createdb voyage_dev
-export DATABASE_URL=postgresql:///voyage_dev
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f apps/api/sql/001_identity.sql
-node tools/dev-identity.mjs
-
-# Start Mailpit locally on SMTP 1025 and HTTP 8025 in another terminal.
-# Start the API from the repository root with DATABASE_URL exported.
-node --env-file=.env.identity apps/api/dist/main.js
-
-# In another terminal from the same directory
-pnpm --filter @voyage/web exec next start -p 3001
+```sh
+brew install postgresql@18 mailpit
+npx --yes pnpm@12.30.1 install --frozen-lockfile
+npm run dev
 ```
 
-Open `http://localhost:3001` and read captured mail at `http://localhost:8025`. Use localhost or HTTPS for Secure cookies. Set `WEB_ORIGIN` consistently in both processes if changing the browser origin. The web server uses `API_ORIGIN` (default `http://127.0.0.1:3000`). Local SMTP uses `SMTP_HOST` and `SMTP_PORT`. Supply a PostgreSQL connection URL with a host and credentials if the local role requires them. The identity migration creates tables once. S2 must extend these tables without recreating them.
+The launcher creates a private PostgreSQL cluster, applies pending numbered SQL files in order, creates signing keys once, compiles the API and starts all four processes. PostgreSQL listens only on a private Unix socket. Set `PG_BIN` to your PostgreSQL bin directory if necessary. Keep the same major version for this cluster. Neither the root .env nor the old Render file is needed. No external database receives local changes.
 
-Keep `.env.identity` private. The generator refuses to overwrite it. For a managed environment inject `JWT_PRIVATE_KEY` (base64 of an Ed25519 PKCS8 PEM), a unique `JWT_KID` and an independent random `MAIL_TOKEN_KEY`. During key changes supply `JWT_PREVIOUS_KID`, `JWT_PREVIOUS_PUBLIC_KEY` (base64 SPKI PEM) and `JWT_PREVIOUS_UNTIL` (UTC timestamp 24 hours after the switch). Changing the mail key invalidates links awaiting delivery.
+- Visit http://localhost:3001 to register using a fictional address. Keep this hostname for cookie and origin checks.
+- Open http://127.0.0.1:8025 for Mailpit. Messages are temporary. Request a fresh verification email after a restart if needed.
+- Check http://127.0.0.1:3000/health/ready for database readiness.
+- Press Ctrl+C to stop. Restart after backend or migration edits. The web interface reloads during development. The database persists in .local/postgres. Keep .local and .env.identity private.
 
-For automated checks use a separate, empty test database. The browser suite starts its own API, web and SMTP servers on ports 3310–3312. It leaves test accounts in that disposable database.
+## Verification
 
-```bash
-createdb voyage_test
-export TEST_DATABASE_URL=postgresql:///voyage_test
-pnpm test
-psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f apps/api/sql/001_identity.sql
-cd apps/web
-pnpm exec playwright install chromium
-pnpm exec playwright test
-```
+Use a disposable local PostgreSQL database for TEST_DATABASE_URL. Run pnpm lint, pnpm typecheck, pnpm build and pnpm test. For browser checks, apply the numbered migrations to an empty test database, install Chromium with pnpm exec playwright install chromium from apps/web and run pnpm exec playwright test there. Do not point tests at your personal development data.
 
-### Future milestones
+## Future milestones (inactive proposals)
 
 ```bash
 # S2 — trip write boundary after DDL verification

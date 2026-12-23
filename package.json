@@ -10,7 +10,8 @@
     "lint": "eslint apps && depcruise apps/api/src",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "start": "pnpm --filter @voyage/api start"
+    "start": "pnpm --filter @voyage/api start",
+    "dev": "node tools/dev.mjs"
   },
   "devDependencies": {
     "dependency-cruiser": "^17",

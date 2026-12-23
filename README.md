@@ -1,9 +1,8 @@
-# Voyage — Sprint 1
+# Voyage — local travel planner
 
-> **An AI-powered, offline-first, collaborative travel-planning platform for mobile and web.**
-> Sprint 1 adds email accounts, sessions and profiles. Follow the [identity setup guide](docs/08-delivery/Setup_Guide.md) to run the API and web app with PostgreSQL and Mailpit. The product description below covers the planned platform.
+Run `npm run dev` from the repository root after [one-time setup](docs/08-delivery/Setup_Guide.md). Open [Voyage](http://localhost:3001) and [Mailpit](http://127.0.0.1:8025) to read verification and reset emails. Press Ctrl+C to stop. Data stays on your Mac under `.local/postgres`. No payment, external database or email account required.
 
-With Node 24 and pnpm 12.30.1, run `pnpm install --frozen-lockfile`, `pnpm build` and `pnpm start`. Visit `http://localhost:3000/health`. Readiness returns 503 until PostgreSQL is configured. See the [setup guide](docs/08-delivery/Setup_Guide.md) for configuration and tests.
+The sections below describe the wider product roadmap. The current implementation covers email accounts and the S2 trip workspace.
 
 ## What Voyage is
 
@@ -89,4 +88,4 @@ IDs: `FR-*`, `NFR-*`, `UC-*`, `BR-*`, `US-*`, `TC-*`, `ADR-*`, `R-*` (risks), `M
 
 ## Status and ownership
 
-Owner: Amr · Phase 2 · Sprint 1 in progress. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).
+Owner: Amr · Phase 2 · Sprint 2. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).
