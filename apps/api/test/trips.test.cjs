@@ -106,7 +106,8 @@ test(
             ? spec.components.schemas.Problem
             : spec.paths[route][method.toLowerCase()].responses[status]
                 ?.content?.["application/json"].schema;
-        assert.ok(shape,route); if (shape) {
+        assert.ok(shape, route);
+        if (shape) {
           const check = ajv.compile({ ...shape, components: spec.components });
           assert.ok(check(value), JSON.stringify(check.errors));
         }

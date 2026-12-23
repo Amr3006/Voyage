@@ -8,7 +8,7 @@ npx --yes pnpm@12.30.1 install --frozen-lockfile
 npm run dev
 ```
 
-The launcher creates a private PostgreSQL cluster, applies pending numbered SQL files in order, creates signing keys once, compiles the API and starts all four processes. PostgreSQL listens only on a private Unix socket. Set `PG_BIN` to your PostgreSQL bin directory if necessary. Keep the same major version for this cluster. Neither the root .env nor the old Render file is needed. No external database receives local changes.
+The launcher creates a private PostgreSQL cluster, applies pending numbered SQL files in order, creates signing keys once, compiles the API and starts all four processes. PostgreSQL listens only on a private Unix socket. Set `PG_BIN` to your PostgreSQL bin directory if necessary. Keep the same major version for this cluster. Neither the root .env nor the old Render file is needed. No external database receives local changes. Keep Neon staging separate for a future deployment. Local migrations and data stay on this machine.
 
 - Visit http://localhost:3001 to register using a fictional address. Keep this hostname for cookie and origin checks.
 - Open http://127.0.0.1:8025 for Mailpit. Messages are temporary. Request a fresh verification email after a restart if needed.

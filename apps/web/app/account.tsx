@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { Atlas } from "./atlas";
+import { Brand } from "./brand";
+import { Workspace } from "./workspace";
 const modes = {
   login: [
     "Welcome back",
@@ -75,6 +78,13 @@ export default function Account() {
     [visible, setVisible] = useState(false);
   const [title, subtitle, label] = modes[mode];
   const account = session?.user;
+  const [profile, setProfile] = useState(false);
+  function openProfile(value: boolean) {
+    history.replaceState(null, "", value ? "/profile" : "/");
+    setProfile(value);
+    setNotice("");
+    setError("");
+  }
   function go(next: Mode, message = "") {
     setMode(next);
     setError("");
@@ -99,6 +109,7 @@ export default function Account() {
       } else
         try {
           setSession(await refresh());
+          setProfile(page === "profile");
           go("profile");
         } catch {
           go("login");
@@ -169,7 +180,7 @@ export default function Account() {
         setSession(
           await request("auth/" + mode, { ...fields, platform: "web" }),
         );
-        history.replaceState(null, "", "/");
+        openProfile(false);
         go("profile");
       } else if (mode === "forgot") {
         await request("auth/password/forgot", fields);
@@ -191,6 +202,7 @@ export default function Account() {
         setToken("");
         const current = await refresh().catch(() => null);
         setSession(current);
+        if (current) openProfile(true);
         go(current ? "profile" : "login", "Email verified.");
       } else if (session) {
         const user = await request(
@@ -220,172 +232,192 @@ export default function Account() {
     );
     go(next);
   }
+  if (session && !profile)
+    return (
+      <Workspace
+        key={session.user.id}
+        token={session.accessToken}
+        name={session.user.displayName}
+        profile={() => openProfile(true)}
+      />
+    );
   return (
-    <div className="form">
-      <h1>{title}</h1>
-      <p>{account?.email || subtitle}</p>
-      {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
-      <form key={mode} onSubmit={submit}>
-        {(mode === "register" || mode === "profile") && (
-          <label>
-            Display name
-            <input
-              name="displayName"
-              autoComplete="name"
-              defaultValue={account?.displayName}
-              required
-              maxLength={80}
-            />
-          </label>
-        )}
-        {mode === "profile" && (
-          <>
-            <label>
-              Avatar URL
-              <input
-                type="url"
-                name="avatarUrl"
-                pattern="https://.*"
-                placeholder="https://example.com/avatar.jpg"
-                defaultValue={account?.avatarUrl || ""}
-              />
-            </label>
-            <label>
-              Locale
-              <input
-                name="locale"
-                required
-                placeholder="en"
-                defaultValue={account?.locale}
-              />
-            </label>
-            <label>
-              Time zone
-              <input
-                name="timezone"
-                placeholder="Africa/Cairo"
-                defaultValue={account?.timezone || ""}
-              />
-            </label>
-          </>
-        )}
-        {["register", "login", "forgot"].includes(mode) && (
-          <label>
-            Email address
-            <input
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              required
-              autoComplete="email"
-              maxLength={254}
-            />
-          </label>
-        )}
-        {["login", "register", "reset"].includes(mode) && (
-          <div>
-            <div className="row">
-              <label htmlFor="password">
-                {mode === "reset" ? "New password" : "Password"}
-              </label>
-              {mode === "login" && (
-                <button type="button" onClick={() => change("forgot")}>
-                  Forgot password?
-                </button>
-              )}
-            </div>
-            <div className="password">
-              <input
-                name="password"
-                id="password"
-                type={visible ? "text" : "password"}
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                required
-                minLength={mode === "login" ? 1 : 12}
-                maxLength={256}
-                placeholder="Enter your password"
-              />
-              <button
-                type="button"
-                aria-label={visible ? "Hide password" : "Show password"}
-                onClick={() => setVisible(!visible)}
-              >
-                <svg
-                  width="21"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <path d="M2 12Q12-3 22 12Q12 27 2 12Z" />
-                  <circle cx="12" cy="12" r="3" />
-                  {visible && <path d="M3 3L21 21" />}
-                </svg>
-              </button>
-            </div>
-            {mode !== "login" && (
-              <p className="hint">
-                Use 12–128 characters. Repeated spaces count once for the
-                minimum. Avoid common passwords and the part of your email
-                before @.
-              </p>
-            )}
-          </div>
-        )}
-        <button className="primary" disabled={busy}>
-          {busy ? "Please wait…" : label}
-          <span aria-hidden="true">→</span>
-        </button>
-      </form>
-      {session ? (
-        <div className="actions">
-          {!account?.emailVerified && (
-            <button
-              disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  await request(
-                    "auth/verify-email/resend",
-                    {},
-                    session.accessToken,
-                  );
-                  setNotice("Check your email for a verification link.");
-                })
-              }
-            >
-              Resend verification email
+    <main>
+      <section>
+        <Brand />
+        <div className="form">
+          {session && (
+            <button className="back" onClick={() => openProfile(false)}>
+              ← My trips
             </button>
           )}
-          <button
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                await request("auth/logout", {});
-                setSession(null);
-                change("login");
-              })
-            }
-          >
-            Sign out
-          </button>
-        </div>
-      ) : (
-        <div className="actions">
-          {mode === "login" ? (
-            <>
-              New to Voyage?{" "}
-              <button onClick={() => change("register")}>
-                Create an account
+          <h1>{title}</h1>
+          <p>{account?.email || subtitle}</p>
+          {error && <p role="alert">{error}</p>}
+          {notice && <p role="status">{notice}</p>}
+          <form key={mode} onSubmit={submit}>
+            {(mode === "register" || mode === "profile") && (
+              <label>
+                Display name
+                <input
+                  name="displayName"
+                  autoComplete="name"
+                  defaultValue={account?.displayName}
+                  required
+                  maxLength={80}
+                />
+              </label>
+            )}
+            {mode === "profile" && (
+              <>
+                <label>
+                  Avatar URL
+                  <input
+                    type="url"
+                    name="avatarUrl"
+                    pattern="https://.*"
+                    placeholder="https://example.com/avatar.jpg"
+                    defaultValue={account?.avatarUrl || ""}
+                  />
+                </label>
+                <label>
+                  Locale
+                  <input
+                    name="locale"
+                    required
+                    placeholder="en"
+                    defaultValue={account?.locale}
+                  />
+                </label>
+                <label>
+                  Time zone
+                  <input
+                    name="timezone"
+                    placeholder="Africa/Cairo"
+                    defaultValue={account?.timezone || ""}
+                  />
+                </label>
+              </>
+            )}
+            {["register", "login", "forgot"].includes(mode) && (
+              <label>
+                Email address
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  required
+                  autoComplete="email"
+                  maxLength={254}
+                />
+              </label>
+            )}
+            {["login", "register", "reset"].includes(mode) && (
+              <div>
+                <div className="row">
+                  <label htmlFor="password">
+                    {mode === "reset" ? "New password" : "Password"}
+                  </label>
+                  {mode === "login" && (
+                    <button type="button" onClick={() => change("forgot")}>
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <div className="password">
+                  <input
+                    name="password"
+                    id="password"
+                    type={visible ? "text" : "password"}
+                    autoComplete={
+                      mode === "login" ? "current-password" : "new-password"
+                    }
+                    required
+                    minLength={mode === "login" ? 1 : 12}
+                    maxLength={256}
+                    placeholder="Enter your password"
+                  />
+                  <button
+                    type="button"
+                    aria-label={visible ? "Hide password" : "Show password"}
+                    onClick={() => setVisible(!visible)}
+                  >
+                    <svg
+                      width="21"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                    >
+                      <path d="M2 12Q12-3 22 12Q12 27 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                      {visible && <path d="M3 3L21 21" />}
+                    </svg>
+                  </button>
+                </div>
+                {mode !== "login" && (
+                  <p className="hint">
+                    Use 12–128 characters. Repeated spaces count once for the
+                    minimum. Avoid common passwords and the part of your email
+                    before @.
+                  </p>
+                )}
+              </div>
+            )}
+            <button className="primary" disabled={busy}>
+              {busy ? "Please wait…" : label}
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          {session ? (
+            <div className="actions">
+              {!account?.emailVerified && (
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      await request(
+                        "auth/verify-email/resend",
+                        {},
+                        session.accessToken,
+                      );
+                      setNotice("Check your email for a verification link.");
+                    })
+                  }
+                >
+                  Resend verification email
+                </button>
+              )}
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    await request("auth/logout", {});
+                    setSession(null);
+                    change("login");
+                  })
+                }
+              >
+                Sign out
               </button>
-            </>
+            </div>
           ) : (
-            <button onClick={() => change("login")}>Back to sign in</button>
+            <div className="actions">
+              {mode === "login" ? (
+                <>
+                  New to Voyage?{" "}
+                  <button onClick={() => change("register")}>
+                    Create an account
+                  </button>
+                </>
+              ) : (
+                <button onClick={() => change("login")}>Back to sign in</button>
+              )}
+            </div>
           )}
         </div>
-      )}
-    </div>
+      </section>
+      <Atlas />
+    </main>
   );
 }

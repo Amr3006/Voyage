@@ -4,9 +4,10 @@ const PostalMime = require("postal-mime");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { randomUUID } = require("node:crypto");
 
-test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
+test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   const messages = [];
   const smtp = new SMTPServer({
     disabledCommands: ["AUTH", "STARTTLS"],
@@ -83,7 +84,55 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     await fill("Password", "Blue canoe in May");
     await audit();
     await button("Create account");
-    await expect(page.getByText("Your profile")).toBeVisible();
+    await expect(page.getByText("My trips", { exact: true })).toBeVisible();
+    await audit();
+    await page.screenshot({ path: "test-results/empty.png" });
+    await button("＋ New trip");
+    await fill("Destination", "Kyoto, Japan");
+    await fill("Start date", "2090-04-03");
+    await fill("End date", "2090-04-12");
+    await audit();
+    await button("Continue");
+    await fill("Trip title", "Cherry blossom trail");
+    await page.getByLabel("Time zone").selectOption("Asia/Tokyo");
+    await page.getByLabel("Base currency").selectOption("JPY");
+    await audit();
+    await button("Create trip");
+    const heading = (name) => page.getByRole("heading", { name, exact: true });
+    await expect(heading("Cherry blossom trail")).toBeVisible();
+    await expect(heading("Kyoto, Japan")).toBeVisible();
+    await expect(page.getByText(/3 Apr 2090/)).toBeVisible();
+    await expect(heading("Members (1)")).toBeVisible();
+    await audit();
+    await button("Edit trip");
+    await fill("End date", "2090-04-09");
+    await button("Save changes");
+    await button("Undo date change");
+    await expect(page.getByText(/12 Apr 2090/)).toBeVisible();
+    await button("Archive trip");
+    await expect(page.getByText("Archived trips are read-only.")).toBeVisible();
+    await button("← My trips");
+    await button("Archived");
+    await page.getByRole("button", { name: /Cherry blossom trail/ }).click();
+    await button("Restore trip");
+    await expect(page.getByText("Trip restored.")).toBeVisible();
+    await button("← My trips");
+    await button("Upcoming");
+    await page.getByLabel("Search trips").fill("Kyoto");
+    await button("Grid view");
+    await expect(
+      page.getByRole("button", { name: /Cherry blossom trail/ }),
+    ).toBeVisible();
+    await audit();
+    await button("All");
+    await page.getByLabel("Search trips").clear();
+    await button("List view");
+    await expect(heading("Cherry blossom trail")).toBeVisible();
+    await page.screenshot({ path: "test-results/dashboard.png" });
+    await button("View trip →");
+    page.once("dialog", (dialog) => dialog.accept());
+    await button("Delete trip");
+    await expect(page.getByText("Trip deleted.")).toBeVisible();
     await openMail();
     await audit();
     await button("Verify email");
@@ -126,6 +175,7 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     await fill("Email address", email);
     await fill("Password", "New blue canoe 496");
     await button("Sign in");
+    await button("Your profile");
     await expect(page.getByLabel("Display name")).toHaveValue("Samuel");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

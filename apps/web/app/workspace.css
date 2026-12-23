@@ -1,0 +1,370 @@
+.workspace {
+  --ink: #254b40;
+  --line: #ddd6c9;
+  --muted: #55615a;
+  --paper: #fffcf6;
+  overflow-wrap: anywhere;
+}
+.workspace header {
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+.desk {
+  max-width: 1220px;
+  margin: auto;
+  padding-inline: clamp(20px, 5vw, 68px);
+}
+.bar,
+.tools,
+.search,
+.person,
+.manage,
+.user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.bar {
+  height: 86px;
+}
+.bar .brand {
+  position: static;
+}
+.user {
+  max-width: 45%;
+  gap: 10px;
+}
+.user span,
+.person span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #e8dfd0;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.desk {
+  display: block;
+  min-height: 0;
+  padding-block: 52px 85px;
+}
+.workspace button {
+  min-height: 40px;
+}
+.workspace .solid {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 13px 22px;
+  border-radius: 9px;
+  white-space: nowrap;
+  min-height: 48px;
+}
+.solid:hover {
+  background: #1c3a31;
+  text-decoration: none;
+}
+.workspace .heading {
+  margin-bottom: 26px;
+}
+.desk h1:focus {
+  outline: none;
+}
+.workspace h2 {
+  font-size: 32px;
+  color: var(--ink);
+  margin: 0;
+}
+.workspace small {
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.feature {
+  background: #254b40;
+  display: grid;
+  grid-template-columns: 42% 58%;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fffcf6;
+  margin: 24px 0 36px;
+  isolation: isolate;
+}
+.feature .print {
+  grid-area: 1/2;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+}
+.caption {
+  grid-area: 1/1;
+  padding: clamp(24px, 3.5vw, 50px);
+  align-self: center;
+}
+.caption h2 {
+  color: inherit;
+  font-size: clamp(35px, 3.6vw, 55px);
+  margin: 16px 0 0;
+}
+.caption p,
+.caption button {
+  color: inherit;
+}
+.caption button {
+  margin-top: 12px;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.caption button:focus-visible {
+  outline-color: var(--paper);
+}
+.options {
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.filters {
+  display: flex;
+  gap: clamp(10px, 2vw, 26px);
+  flex-wrap: wrap;
+}
+.filters button {
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.filters button[aria-pressed="true"] {
+  border-color: #a3532f;
+  color: var(--ink);
+}
+.search input {
+  margin: 0;
+  width: 210px;
+  padding: 9px 14px;
+}
+.search button {
+  padding: 10px;
+  border: 1px solid #7f8982;
+  border-radius: 8px;
+  display: flex;
+}
+.workspace ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.rows button,
+.tiles button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  align-items: center;
+  gap: 20px;
+}
+.rows button {
+  grid-template-columns: 86px minmax(0, 1.45fr) 1.4fr 0.6fr 90px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.workspace strong {
+  display: block;
+  font:
+    500 24px/1.15 "Fraunces Variable",
+    serif;
+  letter-spacing: -0.03em;
+}
+.rows span,
+.tiles span,
+.person p {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 14px;
+}
+.workspace b {
+  color: var(--ink);
+  text-transform: capitalize;
+  font-size: 13px;
+  justify-self: end;
+}
+.rows .print {
+  width: 86px;
+  height: 68px;
+  border-radius: 9px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 22px;
+  padding-top: 24px !important;
+}
+.tiles button {
+  gap: 9px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.tiles .print {
+  width: 100%;
+  border-radius: 9px;
+  margin-bottom: 6px;
+}
+.tiles b {
+  justify-self: start;
+}
+.workspace dialog {
+  background: var(--paper);
+  color: inherit;
+  border: none;
+  padding: 30px;
+  border-radius: 18px;
+  width: min(520px, 94vw);
+  max-height: 92svh;
+}
+.workspace dialog::backdrop {
+  background: #17292188;
+}
+.workspace dialog h2 {
+  margin-top: 8px;
+}
+.workspace form,
+.fields {
+  margin: 0;
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.workspace form {
+  margin-top: 20px;
+}
+.workspace [hidden] {
+  display: none;
+}
+.fields {
+  border: none;
+  padding: 0;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.workspace label {
+  display: grid;
+  min-width: 0;
+}
+.workspace :is(input, select, textarea) {
+  padding: 10px 12px;
+  border: 1px solid #7f8982;
+  background: var(--paper);
+  color: inherit;
+  min-width: 0;
+  border-radius: 8px;
+  width: 100%;
+  font:
+    500 16px/1.4 "Manrope Variable",
+    sans-serif;
+}
+.workspace :is(select, textarea) {
+  margin-top: 8px;
+}
+.overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+}
+.overview h2 {
+  font-size: 28px;
+  margin-bottom: 18px;
+}
+.overview dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+}
+.overview dd {
+  text-align: right;
+  margin: 0;
+  font-weight: 700;
+}
+.description {
+  white-space: pre-line;
+}
+.person {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.person b {
+  margin-left: auto;
+}
+.person p {
+  margin: 0;
+}
+.person span[data-color="member-2"] {
+  background: #254b40;
+  color: white;
+}
+.manage {
+  margin-top: 34px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.workspace .danger {
+  color: #943f2a;
+}
+.back {
+  margin-bottom: 15px;
+}
+@media (max-width: 780px) {
+  .bar {
+    height: 72px;
+  }
+  .desk {
+    padding-block: 34px;
+  }
+  .workspace h1 {
+    font-size: 38px;
+  }
+  .feature {
+    display: flex;
+    flex-direction: column;
+  }
+  .feature .print {
+    min-height: 0;
+    height: 162px;
+  }
+  .caption {
+    align-self: stretch;
+  }
+  .workspace .solid {
+    padding-inline: 15px;
+  }
+  .filters {
+    gap: 4px 15px;
+  }
+  .search {
+    width: 100%;
+  }
+  .rows button {
+    grid-template-columns: 68px 1fr;
+    gap: 6px 14px;
+  }
+  .rows .print {
+    width: 68px;
+    grid-row: 1/5;
+    align-self: start;
+  }
+  .rows button > *:not(.print) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .overview,
+  .dates {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .workspace dialog {
+    padding: 20px;
+  }
+}

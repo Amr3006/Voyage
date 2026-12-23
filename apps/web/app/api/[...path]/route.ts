@@ -2,7 +2,11 @@ import { NextRequest } from "next/server";
 
 async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname.slice(4);
-  if (!/^\/(auth\/[a-z0-9/-]+|users\/me)$/.test(path))
+  if (
+    !/^\/(auth\/[a-z0-9/-]+|users\/me|trips(?:\/[a-f0-9-]{36}(?:\/(?:summary|members|archive|unarchive))?)?)$/.test(
+      path,
+    )
+  )
     return new Response(null, { status: 404 });
   const origin = process.env.WEB_ORIGIN || "http://localhost:3001";
   if (
@@ -12,7 +16,15 @@ async function proxy(req: NextRequest) {
   )
     return new Response(null, { status: 403 });
   const headers = new Headers({ "content-type": "application/json" });
-  for (const name of ["origin", "authorization", "x-voyage-csrf"]) {
+  for (const name of [
+    "origin",
+    "authorization",
+    "x-voyage-csrf",
+    "if-match",
+    "if-none-match",
+    "idempotency-key",
+    "x-voyage-undo-dates",
+  ]) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
   }
@@ -21,7 +33,10 @@ async function proxy(req: NextRequest) {
     headers.set("cookie", "voyage=" + cookie.value);
   try {
     const response = await fetch(
-      (process.env.API_ORIGIN || "http://127.0.0.1:3000") + "/v1" + path,
+      (process.env.API_ORIGIN || "http://127.0.0.1:3000") +
+        "/v1" +
+        path +
+        req.nextUrl.search,
       {
         method: req.method,
         headers,
@@ -33,6 +48,9 @@ async function proxy(req: NextRequest) {
     );
     const outgoing = new Headers({ "cache-control": "no-store" });
     for (const key of [
+      "etag",
+      "idempotency-replayed",
+      "x-voyage-moved",
       "content-type",
       "set-cookie",
       "retry-after",
