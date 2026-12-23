@@ -5759,9 +5759,6 @@ components:
       - trip
       - itemCount
       - unscheduledCount
-      - spent
-      - pendingSettlements
-      - openConflicts
     Member:
       type: object
       description: A trip participant (real user or placeholder).
