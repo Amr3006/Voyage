@@ -70,3 +70,7 @@ Reconciled the 48-story MVP across the rollout plan and diagram 72. Preserved th
 - Used the identity subset of the reference DDL with a mail retry queue and rate-limit buckets. Reconcile with incremental migrations in S2. No paid services introduced.
 - Local API and browser evidence and ASVS gaps are recorded in the QA audit log. Shared-trip propagation needs trip membership and sync. Native storage remains scheduled for S5.
 - Hosted CI and deployment checks are outstanding. Keep S0 hosted evidence open. Re-estimate after acceptance with actual effort data. No measured velocity yet.
+
+## 2026-12-23 — S0/S1 regression audit
+
+Fixed refresh scheduling after profile edits, temporary database failure responses and flagged test dependencies. Added timing diagnostics, an API coverage gate and browser checks for focus, accessibility and renewal. PostgreSQL 16.16 and 18.7 passed locally, including a live restart on 18.7. See the QA audit log for scope and outstanding checks. S2 has not started.
