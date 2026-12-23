@@ -152,6 +152,18 @@ export default function Account() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
+    if (mode === "register" || mode === "reset") {
+      const password = String(fields.password);
+      if (
+        [...password.replace(/ +/g, " ")].length < 12 ||
+        [...password].length > 128
+      ) {
+        setError(
+          "Use 12–128 characters. Repeated spaces count once for the minimum.",
+        );
+        return;
+      }
+    }
     void run(async () => {
       if (mode === "login" || mode === "register") {
         setSession(
@@ -192,7 +204,9 @@ export default function Account() {
           "PATCH",
         );
         setSession((current) =>
-          current && current.user.id === user.id ? { ...current, user } : current,
+          current && current.user.id === user.id
+            ? { ...current, user }
+            : current,
         );
         setNotice("Profile saved.");
       }
@@ -290,8 +304,8 @@ export default function Account() {
                   mode === "login" ? "current-password" : "new-password"
                 }
                 required
-                minLength={mode === "login" ? 1 : 10}
-                maxLength={128}
+                minLength={mode === "login" ? 1 : 12}
+                maxLength={256}
                 placeholder="Enter your password"
               />
               <button
@@ -314,8 +328,9 @@ export default function Account() {
             </div>
             {mode !== "login" && (
               <p className="hint">
-                Use 10–128 characters. Avoid common passwords and the part of
-                your email before @.
+                Use 12–128 characters. Repeated spaces count once for the
+                minimum. Avoid common passwords and the part of your email
+                before @.
               </p>
             )}
           </div>

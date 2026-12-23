@@ -74,6 +74,12 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     await button("Create an account");
     await fill("Display name", "Sam");
     await fill("Email address", email);
+    await expect(page.locator("#password")).toHaveAttribute("minlength", "12");
+    await fill("Password", "Ocean    Bay");
+    await button("Create account");
+    await expect(page.locator("main [role=alert]")).toContainText(
+      "Repeated spaces",
+    );
     await fill("Password", "Blue canoe in May");
     await audit();
     await button("Create account");
@@ -113,6 +119,7 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     await expect(page.getByRole("status")).toBeVisible();
     await openMail();
     await audit();
+    await expect(page.locator("#password")).toHaveAttribute("minlength", "12");
     await fill("New password", "New blue canoe 496");
     await button("Reset password");
     await expect(page.getByRole("status")).toContainText("Password updated");

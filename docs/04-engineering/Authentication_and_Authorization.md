@@ -8,7 +8,7 @@
 
 | Item | Design |
 |---|---|
-| Password | 10–128 chars; reject top-10k common passwords and passwords containing the e-mail local part; no composition rules (NIST-style); argon2id (≥ 19 MiB memory, ≥ 2 iterations, parallelism 1 as a floor, tuned upward on the real host); per-hash random salt; optional server-side pepper in secret store; rehash-on-login when parameters change |
+| Password | 12–128 chars (consecutive spaces count once for the minimum); reject top-10k common passwords and passwords containing the e-mail local part; no composition rules (NIST-style); argon2id (≥ 19 MiB memory, ≥ 2 iterations, parallelism 1 as a floor, tuned upward on the real host); per-hash random salt; optional server-side pepper in secret store; rehash-on-login when parameters change |
 | Access token | JWT, **EdDSA (Ed25519)**, 15 min; claims `sub`, `sid` (session family), `iat`, `exp`, `aud=voyage-api`, `iss`; **no roles or trip data** (membership is looked up per request, so removals are instant) |
 | Refresh token | 256-bit random opaque value `rt_…`; only SHA-256 hash stored; sliding 30-day expiry, absolute 180-day cap; rotated on every use; family id enables reuse detection |
 | Key management | Signing key pair in secret store; `kid` header; rotation overlap publishes previous public key for 24 h |

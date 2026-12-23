@@ -104,7 +104,7 @@ test(
       }
       const creds = {
         email: "Alex@example.test",
-        password: "Island tram 390!",
+        password: "Island tram!",
         platform: "ios",
         deviceId: randomUUID(),
       };
@@ -115,6 +115,9 @@ test(
       const me = (a, status = 200) =>
         call("users/me", status, null, a.accessToken);
       await call("auth/register", 422, { ...reg, password: "alex at home" });
+      for (const password of ["OceanTrail7", "Ocean    Bay", "z".repeat(129)]) {
+        await call("auth/register", 422, { ...reg, password });
+      }
       const a = await call("auth/register", 201, reg);
       assert.equal(a.user.email, "alex@example.test");
       assert.equal(a.user.emailVerified, false);
@@ -234,6 +237,10 @@ test(
         token: messages.pop().token,
         newPassword: "Winding road 687!",
       };
+      await call("auth/password/reset", 422, {
+        ...reset,
+        newPassword: "OceanTrail7",
+      });
       await call("auth/password/reset", 204, reset);
       await call("auth/password/reset", 422, reset);
       await me(b, 401);

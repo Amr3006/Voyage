@@ -80,7 +80,7 @@ Sends a verification email. The account may sign in immediately but cannot accep
 | `VALIDATION_FAILED` | 422 | Request body, query or path failed schema or business-rule validation; see errors[]. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
 
-**Validation highlights:** `email`: Valid, <= 254 chars, normalised to lower case; `password`: 10-128 chars; not in top-10k common list; no composition rules; `displayName`: 1-80 chars; `locale`: BCP 47, default en; `deviceId`: Client-generated; required for mobile
+**Validation highlights:** `email`: Valid, <= 254 chars, normalised to lower case; `password`: 12-128 chars (consecutive spaces count once for the minimum); not in top-10k common list; no composition rules; `displayName`: 1-80 chars; `locale`: BCP 47, default en; `deviceId`: Client-generated; required for mobile
 
 ## login
 
@@ -563,7 +563,7 @@ Create an account with email and password.
 | Field | Type | Req | Rules | Example |
 |---|---|:-:|---|---|
 | `email` | `email` | ✓ | Valid, <= 254 chars, normalised to lower case | `amr@example.com` |
-| `password` | `str` | ✓ | 10-128 chars; not in top-10k common list; no composition rules | `correct horse battery staple` |
+| `password` | `str` | ✓ | 12-128 chars (consecutive spaces count once for the minimum); not in top-10k common list; no composition rules | `correct horse battery staple` |
 | `displayName` | `str` | ✓ | 1-80 chars | `Amr` |
 | `locale` | `str` |  | BCP 47, default en | `en` |
 | `deviceId` | `uuid` |  | Client-generated; required for mobile |  |

@@ -23,7 +23,7 @@ export async function checkPassword(stored: string | null, password: string) {
 export function passwordHash(email: string, password: string) {
   const normalized = password.toLowerCase();
   if (
-    [...password].length < 10 ||
+    [...password.replace(/ +/g, " ")].length < 12 ||
     [...password].length > 128 ||
     common.has(normalized) ||
     normalized.includes(email.split("@")[0])

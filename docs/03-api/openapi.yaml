@@ -5147,7 +5147,9 @@ components:
           description: Valid, <= 254 chars, normalised to lower case
         password:
           type: string
-          description: 10-128 chars; not in top-10k common list; no composition rules
+          minLength: 12
+          maxLength: 128
+          description: 12-128 chars (consecutive spaces count once for the minimum); not in top-10k common list; no composition rules
         displayName:
           type: string
           description: 1-80 chars
@@ -5303,6 +5305,8 @@ components:
           description: One-time token, 1 h validity
         newPassword:
           type: string
+          minLength: 12
+          maxLength: 128
           description: Same policy as registration
       additionalProperties: false
       required:
