@@ -1,3 +1,4 @@
+import { IdentityModule } from './modules/identity/identity';
 import { Controller, Get, Header, Module, ServiceUnavailableException } from '@nestjs/common';
 import { Client } from 'pg';
 
@@ -59,5 +60,5 @@ class HealthController {
   }
 }
 
-@Module({ controllers: [HealthController] })
+@Module({ imports: [IdentityModule], controllers: [HealthController] })
 export class AppModule {}

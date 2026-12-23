@@ -1,0 +1,282 @@
+import { Injectable } from "@nestjs/common";
+import type { PoolClient } from "pg";
+import { v7 } from "uuid";
+import type { z } from "zod";
+import { Database } from "./database";
+import { queue } from "./mail";
+import {
+  access,
+  checkPassword,
+  digest,
+  invalid,
+  login,
+  opaque,
+  passwordHash,
+  principal,
+  Problem,
+  profile,
+  register,
+  unauthorized,
+} from "./security";
+
+const fields = `id,email,email_verified_at IS NOT NULL AS "emailVerified",display_name AS "displayName",
+ avatar_url AS "avatarUrl",locale,timezone,'[]'::json AS "linkedProviders",
+ password_hash IS NOT NULL AS "hasPassword",created_at AS "createdAt"`;
+async function user(db: PoolClient, id: string) {
+  const {
+    rows: [row],
+  } = await db.query(
+    "SELECT " +
+      fields +
+      " FROM users WHERE id=$1 AND status='active' FOR UPDATE",
+    [id],
+  );
+  if (!row) throw unauthorized();
+  return row;
+}
+async function revoke(db: PoolClient, id: string, sid?: string) {
+  return db.query(
+    "UPDATE refresh_tokens SET revoked_at=now() WHERE user_id=$1 AND ($2::uuid IS NULL OR family_id=$2) AND revoked_at IS NULL",
+    [id, sid ?? null],
+  );
+}
+async function issue(
+  db: PoolClient,
+  id: string,
+  device: string,
+  sid: string,
+  isNewUser = false,
+) {
+  const refreshToken = opaque();
+  const tokenId = v7();
+  await db.query(
+    `INSERT INTO refresh_tokens(id,user_id,device_id,family_id,token_hash,expires_at)
+ VALUES($1,$2,$3,$4,$5,least(now()+interval '30 days',
+ (SELECT min(issued_at) FROM refresh_tokens WHERE family_id=$4)+interval '180 days'))`,
+    [tokenId, id, device, sid, digest(refreshToken)],
+  );
+  return {
+    tokenId,
+    body: {
+      accessToken: await access(id, sid),
+      refreshToken,
+      expiresIn: 900,
+      isNewUser,
+      user: await user(db, id),
+    },
+  };
+}
+
+@Injectable()
+export class Sessions {
+  constructor(readonly database: Database) {}
+  async authenticate(input: z.infer<typeof login> | z.infer<typeof register>) {
+    const result = await this.database.transaction(async (db) => {
+      const { email, password, platform } = input;
+      const device = input.deviceId ?? v7();
+      const creating = "displayName" in input;
+      let id: string;
+      if (creating) {
+        id = v7();
+        const inserted = await db.query(
+          `INSERT INTO users (id,email,password_hash,display_name,locale)
+ VALUES($1,$2,$3,$4,$5) ON CONFLICT(email) DO NOTHING`,
+          [
+            id,
+            email,
+            await passwordHash(email, password),
+            input.displayName,
+            input.locale,
+          ],
+        );
+        if (!inserted.rowCount) throw new Problem("EMAIL_TAKEN");
+        await queue(db, id, "email_verify");
+      } else {
+        // Serialize attempts for this address even when there is no account yet.
+        await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+          email,
+        ]);
+        const bucket = digest("failed:" + email);
+        const {
+          rows: [limit],
+        } = await db.query(
+          "SELECT hits,ceil(extract(epoch FROM until_at-now()))::int AS wait FROM identity_limits WHERE bucket=$1 AND until_at>now()",
+          [bucket],
+        );
+        if (limit?.hits >= 5) throw new Problem("RATE_LIMITED", limit.wait);
+        const {
+          rows: [account],
+        } = await db.query(
+          "SELECT id,password_hash,status FROM users WHERE email=$1 FOR UPDATE",
+          [email],
+        );
+        if (
+          !(await checkPassword(account?.password_hash, password)) ||
+          account?.status !== "active"
+        ) {
+          await db.query(
+            `INSERT INTO identity_limits VALUES($1,1,now()+interval '15 minutes')
+ ON CONFLICT(bucket) DO UPDATE SET hits=$2,until_at=now()+interval '15 minutes'`,
+            [bucket, (limit?.hits ?? 0) + 1],
+          );
+          return new Problem("INVALID_CREDENTIALS");
+        }
+        id = account.id;
+        await db.query("DELETE FROM identity_limits WHERE bucket=$1", [bucket]);
+      }
+      const saved = await db.query(
+        `INSERT INTO devices(id,user_id,platform,last_seen_at) VALUES($1,$2,$3,now())
+ ON CONFLICT(id) DO UPDATE SET last_seen_at=now() WHERE devices.user_id=$2 AND devices.platform=$3`,
+        [device, id, platform],
+      );
+      if (!saved.rowCount) throw invalid();
+      return (await issue(db, id, device, v7(), creating)).body;
+    });
+    if (result instanceof Problem) throw result;
+    return result;
+  }
+
+  async rotate(value: string, web: boolean, logout: boolean, device?: string) {
+    const result = await this.database.transaction(async (db) => {
+      const key = digest(value);
+      const {
+        rows: [owner],
+      } = await db.query(
+        "SELECT user_id FROM refresh_tokens WHERE token_hash=$1",
+        [key],
+      );
+      if (!owner) return null;
+      await user(db, owner.user_id);
+      const {
+        rows: [r],
+      } = await db.query(
+        `SELECT r.*,d.platform,r.expires_at<=clock_timestamp() AS expired
+ FROM refresh_tokens r JOIN devices d ON r.device_id=d.id WHERE token_hash=$1`,
+        [key],
+      );
+      if (
+        !r ||
+        web !== (r.platform === "web") ||
+        (device && device !== r.device_id)
+      )
+        return null;
+      if (logout || r.rotated_at) {
+        // Commit revocation before reporting replay to the client.
+        await revoke(db, r.user_id, r.family_id);
+        return null;
+      }
+      if (r.revoked_at || r.expired) return null;
+      const next = await issue(db, r.user_id, r.device_id, r.family_id);
+      await db.query(
+        "UPDATE refresh_tokens SET rotated_at=now(),replaced_by=$1 WHERE id=$2",
+        [next.tokenId, r.id],
+      );
+      return next.body;
+    });
+    if (!result && !logout) throw unauthorized();
+    return result;
+  }
+
+  async authorized<T>(
+    header: string | undefined,
+    work: (db: PoolClient, id: string, sid: string) => Promise<T>,
+  ) {
+    const { sub, sid } = await principal(header);
+    return this.database.transaction(async (db) => {
+      await user(db, sub);
+      const current = await db.query(
+        "SELECT 1 FROM refresh_tokens WHERE user_id=$1 AND family_id=$2 AND revoked_at IS NULL AND rotated_at IS NULL AND expires_at>now()",
+        [sub, sid],
+      );
+      if (!current.rowCount) throw unauthorized();
+      return work(db, sub, sid);
+    });
+  }
+  me(header?: string, patch?: z.infer<typeof profile>) {
+    return this.authorized(header, async (db, id) => {
+      if (patch)
+        await db.query(
+          `UPDATE users SET display_name=coalesce($2,display_name),locale=coalesce($3,locale),
+ timezone=CASE WHEN $4 THEN $5 ELSE timezone END,avatar_url=CASE WHEN $6 THEN $7 ELSE avatar_url END,updated_at=now() WHERE id=$1`,
+          [
+            id,
+            patch.displayName,
+            patch.locale,
+            "timezone" in patch,
+            patch.timezone,
+            "avatarUrl" in patch,
+            patch.avatarUrl,
+          ],
+        );
+      return user(db, id);
+    });
+  }
+  list(header?: string) {
+    return this.authorized(header, async (db, id, sid) => ({
+      data: (
+        await db.query(
+          `SELECT family_id AS id,platform,min(issued_at) AS "createdAt",max(issued_at) AS "lastUsedAt",family_id=$2 AS current
+ FROM refresh_tokens r JOIN devices d ON d.id=r.device_id WHERE r.user_id=$1 AND revoked_at IS NULL
+ GROUP BY family_id,platform HAVING bool_or(rotated_at IS NULL AND expires_at>now()) ORDER BY max(issued_at) DESC`,
+          [id, sid],
+        )
+      ).rows,
+    }));
+  }
+  remove(header?: string, sid?: string) {
+    return this.authorized(header, async (db, id) => {
+      const result = await revoke(db, id, sid);
+      if (sid && !result.rowCount) throw new Problem("NOT_FOUND");
+    });
+  }
+  resend(header?: string) {
+    return this.authorized(header, async (db, id) => {
+      if (!(await user(db, id)).emailVerified)
+        await queue(db, id, "email_verify");
+    });
+  }
+  forgot(email: string) {
+    return this.database.transaction(async (db) => {
+      const {
+        rows: [account],
+      } = await db.query(
+        "SELECT id FROM users WHERE email=$1 AND status='active' FOR UPDATE",
+        [email],
+      );
+      if (account) await queue(db, account.id, "password_reset");
+    });
+  }
+  consume(value: string, password?: string) {
+    return this.database.transaction(async (db) => {
+      const purpose =
+        password === undefined ? "email_verify" : "password_reset";
+      const key = digest(value);
+      const {
+        rows: [owner],
+      } = await db.query(
+        "SELECT user_id FROM auth_tokens WHERE token_hash=$1 AND purpose=$2",
+        [key, purpose],
+      );
+      if (!owner) throw invalid();
+      const account = await user(db, owner.user_id);
+      const consumed = await db.query(
+        "UPDATE auth_tokens SET consumed_at=now() WHERE token_hash=$1 AND consumed_at IS NULL AND expires_at>clock_timestamp()",
+        [key],
+      );
+      if (!consumed.rowCount) throw invalid();
+      if (password !== undefined) {
+        await db.query(
+          "UPDATE users SET password_hash=$1,updated_at=now() WHERE id=$2",
+          [await passwordHash(account.email, password), account.id],
+        );
+        await revoke(db, account.id);
+        return;
+      }
+      await db.query(
+        "UPDATE users SET email_verified_at=now(),updated_at=now() WHERE id=$1",
+        [account.id],
+      );
+      return user(db, account.id);
+    });
+  }
+}
