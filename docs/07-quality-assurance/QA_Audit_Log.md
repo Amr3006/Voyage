@@ -1,6 +1,6 @@
 # QA Audit Log
 
-> **Living document.** Phase 1 covers design artefacts. Application behaviour, security, accessibility and performance remain unverified. Append the date, revision, environment, command, expected result, observed result, evidence and follow-up for each new run. Retain failures alongside subsequent runs.
+> **Living document.** Phase 1 covers design artefacts. Later entries record implementation checks. Append the date, revision, environment, command, expected result, observed result, evidence and follow-up for each new run. Retain failures alongside subsequent runs.
 
 ## 1. Phase 1 — evidence inherited from 19–20 December 2026
 
@@ -73,3 +73,49 @@ The current plan supersedes the sprint assignments in §2. Historical outcomes r
 | Roadmap | `mmdc -i 72.mmd -o 72.svg` in the diagrams directory, version 12.2.0 | Browser launch failed in the sandbox. Terminal returned 0 and appended record 146. The flowchart covers R1 through R4+ without assigning dates to deferred work. |
 | API examples | `python3 tools/verification/check_api_examples.py` in the validator environment | Initial comparison found scalar UUIDs in approveProposal, applyDayOrder and optimizeDay. After wrapping them in arrays, all 149 JSON examples passed. This verifies example shapes only. |
 | Cross-document checks | `python3 tools/verification/check_documentation.py` | Exit 0. 552 internal links resolved. All 112 stories reconcile with the release split, sprint assignments and acceptance criteria. The four test sections contain 280, 20, 43 and 22 entries. |
+
+## 2026-12-23 — Sprint 1 identity review
+
+The clean export of 6eebc48 passed frozen installation, lint, type checks, builds, `pnpm test` with PostgreSQL 18 and `pnpm exec playwright test` from apps/web. Node 24.24.0, pnpm 12.30.1, local Chromium headless build 1259 and a loopback SMTP inbox were used. A test key was initially encoded incorrectly, clean web type checks needed CSS declarations and the default browser executable was unavailable. Fixed the fixture, added declarations and supplied the installed Chromium path. Hosted CI targets PostgreSQL 16.
+
+### ASVS 4.0 Level 2 review of authentication controls
+
+This is a scoped engineering review against the [project security mapping](Security_Testing.md). See also [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). No certification is claimed.
+
+| Area | Evidence and remaining work |
+|---|---|
+| V2.1 Passwords | The SRS requires 10–128 characters. The ASVS 4 minimum of 12 is an open discrepancy. The server checks the first 10,000 common dictionary entries and the email local part. Paste, autofill and password reveal are available. No remote breached-password service. |
+| V2.2 Abuse controls | The suite compares missing-account and incorrect-password errors and checks that attempt six is blocked with Retry-After. A dummy Argon2 verification covers missing users. Timing equivalence has not been benchmarked. Registration deliberately reports duplicate email per contract. The API sees the proxy address for web IP limits. Review trusted ingress and load limits before deployment. |
+| V2.3–2.5 Credential handling and recovery | Argon2id with 19 MiB, two passes and parallelism one. Tests cover hash format, email expiry, one-time consumption, generic reset requests, reset and immediate session revocation. SMTP is local development only. |
+| V2.6–2.10 Additional authenticators | No MFA, hardware authenticator or recovery-code support. Email links confirm ownership and reset passwords. Revisit assurance before public release. |
+| V3 Sessions | Replayed and simultaneous rotations, web cookie attributes, CSRF rejection, session listing, individual and global logout tested. Browser reload restores a session. The 14-minute scheduled renewal was not time-advanced in the browser. |
+| V4–V6 Access, input and keys | Profile changes derive ownership from the session. Strict schemas reject email edits. Tests include altered JWT, incorrect audience, expiry and old-key overlap. Check deployed key storage separately. |
+| V7 Logging, TC-XC-008 | API test captures console output and checks for seeded email, passwords, JWT, refresh cookie and mail tokens. Request summaries contain operation, status, elapsed time and generated request ID. External telemetry and infrastructure logs remain unaudited. |
+| Web accessibility | Automated axe WCAG A/AA checks on login, registration and profile. Chromium covers email links, sign-out, reset, sign-in and mobile-width overflow. Manual assistive-technology review remains open. |
+
+## 2026-12-23 — S0 and S1 regression audit
+
+Audited 72a6e28 and retested fixes b6f8991 and 42d8aad. Local result: the tested flows pass. No push, hosted CI run, external email or deployment was performed.
+
+| Finding | Evidence and disposition |
+|---|---|
+| Profile edits postponed renewal | With the Playwright clock advanced ten minutes before saving, no request arrived at minute 14. The timer now follows the credential and account ID. The regression checks for a successful renewal before reload. A late save also preserves the latest credential. |
+| Database refusal produced 500 on identity requests | Reproduced using a disconnected PostgreSQL URL. The filter now maps temporary connection failures to 503 with Retry-After and a sanitized problem. Updated all 13 identity operations. The health fixture clears inherited database configuration before startup. |
+| Development dependency alerts | The initial production audit was clear. Full pnpm audit reported two high and five moderate advisories in transitive domutils and semver. Replaced the test mail parser with postal-mime and aligned semver to 7.8.6. The full audit then reported zero known advisories. |
+| Stale workspace output | An early browser run used a previous build without avatar input. Rebuilding reproduced the independent timer defect. A full frozen install also restored workspace links after filtered dependency changes. Always build before running Playwright. |
+
+### Reproduction and results
+
+- Node 24.24.0, pnpm 12.30.1 and isolated PostgreSQL 16.16. Exported Git HEAD to an empty directory. Frozen install, lint and boundaries, type checks, both production builds and `pnpm test` passed. Five API test cases passed with no skips. The identity test covers many endpoint assertions in one case.
+- With a disposable TEST_DATABASE_URL set, run `AUDIT_TIMING=1 pnpm --filter @voyage/api coverage` after building. The API gate requires 80% line coverage. Loaded compiled modules reached 96.10% lines, 83.53% branches and 93.81% functions. The mail module reached 75.49% lines in this suite. The browser suite exercises SMTP separately. This measure excludes server bootstrap, unimported files and web code. It cannot establish whole-project or separate domain-layer coverage.
+- An alternating first-failure sample on PostgreSQL 16 after two warm-up pairs measured median 71.0 ms unknown and 72.0 ms known, 12 samples each. Throttle state was cleared between pairs in the isolated test schema. This small local sample cannot establish timing equivalence under load.
+- Applied the S1 SQL to the disposable database and ran the production browser flow with Chromium headless build 1259 and a loopback SMTP inbox. All six account screens passed the configured axe WCAG 2.0/2.1 A and AA rules. Checked forward keyboard focus from email through password recovery to password, mobile width, account creation, verification, edits, renewal, reload, sign-out and recovery. Full manual assistive technology and cross-browser reviews remain open.
+- Repeated coverage and browser suites on PostgreSQL 18.7. During a separate live stop and restart, readiness went 200 → 503 → 200 and unauthenticated GET /v1/users/me went 401 → 503 → 401. Liveness was 200 during downtime. The first restart harness used a reserved zsh variable. The corrected run completed and stopped the temporary servers.
+- Documentation verification, OpenAPI validation and API examples passed for the export (149 examples) and working copy (150 examples).
+- Retained the SRS 10-character minimum. [ASVS 4.0.3 V2.1.1](https://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x11-V2-Authentication.md) specifies 12, so this remains a product policy decision. Earlier review gaps around proxy IP attribution, managed infrastructure, profile propagation and mobile remain open.
+
+## 2026-12-23 — Password minimum and hosted CI
+
+- Resolved the earlier ASVS 4.0.3 V2.1.1 minimum discrepancy for registration and reset. Consecutive ASCII spaces count once for the minimum and the original input is hashed unchanged. Existing passwords remain usable at login. No forced reset or full ASVS certification is implied.
+- [Hosted Sprint checks on cea90c0](https://github.com/Amr3006/Voyage/actions/runs/51359272456) passed on the review branch. The run included PostgreSQL 16, API coverage, Chromium with a local test inbox, documentation and OpenAPI checks.
+- The read-only deployment script passed on local production builds. Live staging and provider mail delivery remain unverified. Follow the [staging guide](../08-delivery/Deployment_Guide.md).

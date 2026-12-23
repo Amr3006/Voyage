@@ -53,6 +53,8 @@ paths:
           $ref: '#/components/responses/VALIDATION_FAILED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       security: []
@@ -85,6 +87,8 @@ paths:
           $ref: '#/components/responses/RATE_LIMITED'
         '422':
           $ref: '#/components/responses/VALIDATION_FAILED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       security: []
@@ -216,8 +220,12 @@ paths:
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
         '422':
           $ref: '#/components/responses/VALIDATION_FAILED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       security: []
@@ -239,10 +247,14 @@ paths:
       responses:
         '204':
           description: Revoke the current session
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
         '422':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       security: []
@@ -268,6 +280,8 @@ paths:
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
   /auth/verify-email:
@@ -290,6 +304,8 @@ paths:
           $ref: '#/components/responses/VALIDATION_FAILED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       security: []
@@ -315,6 +331,8 @@ paths:
           $ref: '#/components/responses/RATE_LIMITED'
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
   /auth/password/forgot:
@@ -333,6 +351,8 @@ paths:
           $ref: '#/components/responses/RATE_LIMITED'
         '422':
           $ref: '#/components/responses/VALIDATION_FAILED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       security: []
@@ -358,6 +378,8 @@ paths:
           $ref: '#/components/responses/VALIDATION_FAILED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       security: []
@@ -420,6 +442,8 @@ paths:
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
   /auth/sessions/{sessionId}:
@@ -446,6 +470,8 @@ paths:
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
   /users/me:
@@ -468,6 +494,8 @@ paths:
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
     patch:
@@ -491,6 +519,8 @@ paths:
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE'
         '500':
           $ref: '#/components/responses/INTERNAL'
       requestBody:
@@ -4946,6 +4976,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+        '503':
+          description: A required dependency is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
         '500':
@@ -5111,7 +5147,9 @@ components:
           description: Valid, <= 254 chars, normalised to lower case
         password:
           type: string
-          description: 10-128 chars; not in top-10k common list; no composition rules
+          minLength: 12
+          maxLength: 128
+          description: 12-128 chars (consecutive spaces count once for the minimum); not in top-10k common list; no composition rules
         displayName:
           type: string
           description: 1-80 chars
@@ -5267,6 +5305,8 @@ components:
           description: One-time token, 1 h validity
         newPassword:
           type: string
+          minLength: 12
+          maxLength: 128
           description: Same policy as registration
       additionalProperties: false
       required:
@@ -9085,6 +9125,17 @@ components:
             status: 409
             code: ACCOUNT_DELETION_BLOCKED
             requestId: req_01HZX3
+    SERVICE_UNAVAILABLE:
+      description: Identity storage temporarily unavailable.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     INTERNAL:
       description: '500 Internal error: Unexpected server error; include requestId when reporting.'
       content:

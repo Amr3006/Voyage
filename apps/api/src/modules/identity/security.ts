@@ -1,0 +1,161 @@
+import {
+  createHash,
+  createHmac,
+  createPrivateKey,
+  createPublicKey,
+  randomBytes,
+} from "node:crypto";
+import { hash, verify } from "@node-rs/argon2";
+import { dictionary } from "@zxcvbn-ts/language-common";
+import { SignJWT, jwtVerify, decodeProtectedHeader } from "jose";
+import { z } from "zod";
+
+const common = new Set(dictionary["passwords-common"].slice(0, 10000));
+const costs = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
+export const digest = (value: string) =>
+  createHash("sha256").update(value).digest();
+export const opaque = () => "rt_" + randomBytes(32).toString("base64url");
+const dummy = hash(opaque(), costs);
+export async function checkPassword(stored: string | null, password: string) {
+  const matches = await verify(stored || (await dummy), password);
+  return matches && !!stored;
+}
+export function passwordHash(email: string, password: string) {
+  const normalized = password.toLowerCase();
+  if (
+    [...password.replace(/ +/g, " ")].length < 12 ||
+    [...password].length > 128 ||
+    common.has(normalized) ||
+    normalized.includes(email.split("@")[0])
+  )
+    throw invalid();
+  return hash(password, costs);
+}
+export function mailToken(id: string) {
+  const key = process.env.MAIL_TOKEN_KEY;
+  if (!key || key.length < 32) throw new Error("Missing mail key");
+  return createHmac("sha256", key).update(id).digest("base64url");
+}
+function signingKey() {
+  const key = createPrivateKey(
+    Buffer.from(process.env.JWT_PRIVATE_KEY ?? "", "base64"),
+  );
+  if (key.asymmetricKeyType !== "ed25519")
+    throw new Error("Invalid signing key");
+  return key;
+}
+export function access(user: string, sid: string) {
+  return new SignJWT({ sid })
+    .setProtectedHeader({ alg: "EdDSA", kid: process.env.JWT_KID || "v1" })
+    .setIssuer("voyage")
+    .setSubject(user)
+    .setAudience("voyage-api")
+    .setIssuedAt()
+    .setExpirationTime("15m")
+    .sign(signingKey());
+}
+export async function principal(header?: string) {
+  if (!header?.startsWith("Bearer ")) throw unauthorized();
+  try {
+    const { kid } = decodeProtectedHeader(header.slice(7));
+    const previous = process.env.JWT_PREVIOUS_PUBLIC_KEY;
+    const until = Date.parse(process.env.JWT_PREVIOUS_UNTIL ?? "");
+    let key = createPublicKey(signingKey());
+    if (kid !== (process.env.JWT_KID || "v1")) {
+      if (
+        !previous ||
+        !kid ||
+        kid !== process.env.JWT_PREVIOUS_KID ||
+        !(until > Date.now())
+      )
+        throw unauthorized();
+      key = createPublicKey(Buffer.from(previous, "base64"));
+      if (key.asymmetricKeyType !== "ed25519") throw unauthorized();
+    }
+    const { payload } = await jwtVerify(header.slice(7), key, {
+      algorithms: ["EdDSA"],
+      issuer: "voyage",
+      audience: "voyage-api",
+      requiredClaims: ["exp", "iat", "sub", "sid"],
+      maxTokenAge: "15m",
+    });
+    return z.object({ sub: z.uuid(), sid: z.uuid() }).parse(payload);
+  } catch {
+    throw unauthorized();
+  }
+}
+
+const catalogue = {
+  VALIDATION_FAILED: [422, "Check the submitted fields or request a new link."],
+  INVALID_CREDENTIALS: [401, "Incorrect email or password."],
+  UNAUTHENTICATED: [401, "Please sign in again."],
+  EMAIL_TAKEN: [409, "This email is already registered."],
+  RATE_LIMITED: [429, "Too many requests. Please try again later."],
+  NOT_FOUND: [404, "Session not found."],
+  FORBIDDEN: [403, "Request rejected."],
+  INTERNAL: [500, "The request could not be completed."],
+  SERVICE_UNAVAILABLE: [503, "Service temporarily unavailable."],
+} as const;
+export class Problem extends Error {
+  constructor(
+    readonly code: keyof typeof catalogue,
+    readonly retry?: number,
+  ) {
+    super(catalogue[code][1]);
+  }
+  get status() {
+    return catalogue[this.code][0];
+  }
+}
+export const invalid = () => new Problem("VALIDATION_FAILED");
+export const unauthorized = () => new Problem("UNAUTHENTICATED");
+
+export const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
+const displayName = z.string().trim().min(1).max(80);
+const locale = z
+  .string()
+  .max(64)
+  .refine((v) => {
+    try {
+      return !!new Intl.Locale(v);
+    } catch {
+      return false;
+    }
+  });
+const timezone = z
+  .string()
+  .max(80)
+  .refine((timeZone) => {
+    try {
+      return (
+        !/^[+-]/.test(timeZone) && !!new Intl.DateTimeFormat("en", { timeZone })
+      );
+    } catch {
+      return false;
+    }
+  });
+export const profile = z
+  .strictObject({
+    displayName,
+    locale,
+    timezone: timezone.nullable(),
+    avatarUrl: z
+      .url({ protocol: /^https$/ })
+      .max(2048)
+      .nullable(),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0);
+const credentials = z.strictObject({
+  email,
+  password: z.string().min(1).max(256),
+  platform: z.enum(["web", "ios", "android"]),
+  deviceId: z.uuid().optional(),
+});
+const hasDevice = (v: z.infer<typeof credentials>) =>
+  v.platform === "web" || !!v.deviceId;
+export const login = credentials.refine(hasDevice);
+export const register = credentials
+  .extend({ displayName, locale: locale.default("en") })
+  .refine(hasDevice);
+export const token = z.string().regex(/^[\w-]{43}$/);

@@ -1,6 +1,6 @@
 # Authentication and Authorization
 
-> Implements FR-AUTH-001..010, FR-MEM-001, NFR-SEC-001/002/007, ADR-007. Status: proposed; no code exists.
+> Implements FR-AUTH-001..010, FR-MEM-001, NFR-SEC-001/002/007, ADR-007. S1 email and session endpoints implemented locally. OAuth, trip roles and native integration remain planned.
 
 ## 1. Authentication
 
@@ -8,7 +8,7 @@
 
 | Item | Design |
 |---|---|
-| Password | 10–128 chars; reject top-10k common passwords and passwords containing the e-mail local part; no composition rules (NIST-style); argon2id (≥ 19 MiB memory, ≥ 2 iterations, parallelism 1 as a floor, tuned upward on the real host); per-hash random salt; optional server-side pepper in secret store; rehash-on-login when parameters change |
+| Password | 12–128 chars (consecutive spaces count once for the minimum); reject top-10k common passwords and passwords containing the e-mail local part; no composition rules (NIST-style); argon2id (≥ 19 MiB memory, ≥ 2 iterations, parallelism 1 as a floor, tuned upward on the real host); per-hash random salt; optional server-side pepper in secret store; rehash-on-login when parameters change |
 | Access token | JWT, **EdDSA (Ed25519)**, 15 min; claims `sub`, `sid` (session family), `iat`, `exp`, `aud=voyage-api`, `iss`; **no roles or trip data** (membership is looked up per request, so removals are instant) |
 | Refresh token | 256-bit random opaque value `rt_…`; only SHA-256 hash stored; sliding 30-day expiry, absolute 180-day cap; rotated on every use; family id enables reuse detection |
 | Key management | Signing key pair in secret store; `kid` header; rotation overlap publishes previous public key for 24 h |
@@ -22,6 +22,12 @@
 | Web | memory (JS variable) | `HttpOnly; Secure; SameSite=Lax; Path=/api/auth` cookie, set by the API through the Next.js same-site proxy |
 
 Web CSRF defence: refresh/logout endpoints require the custom header `X-Voyage-CSRF: 1` and an `Origin` matching the allow-list; `SameSite=Lax` prevents cross-site POST cookies; CORS is allow-list-only with credentials disabled for the API origin (proxy handles cookies).
+
+#### Mobile credential storage contract for S5
+
+Supply a device UUID, platform and email credentials on registration and login. Keep the access token in process memory. Implement an Expo SecureStore adapter with an account-scoped record containing the device ID and opaque refresh token. Exclude credentials from SQLite, caches, analytics, backups and logs.
+
+On cold start read the record and submit one refresh per session. Concurrent callers must await the same result. Persist the replacement securely before releasing the new access token. Never retry a rotated credential after a lost response. Require sign-in after uncertain rotation, a failed secure write or a 401. On logout revoke the family when reachable and erase both local credentials even if the network is unavailable. Surface incomplete server revocation. Mock secure storage in tests and verify keychain behaviour on devices in S5.
 
 ### 1.3 OAuth / OIDC
 

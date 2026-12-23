@@ -2,7 +2,7 @@
 
 > Enable the pipeline in stages. Begin with lint, types and smoke checks in S0. Add database and contract jobs with persistence, browser tests with web planning, device and convergence tests before R2, AI gates before R3 and extraction tests when selected from R4+.
 
-> **Status:** Proposed. No pipeline exists yet (Sprint 0 creates it). The pipeline diagram is in [Deployment_Diagram.md §3](../02-architecture/Deployment_Diagram.md).
+> **Status:** The S1 workflow runs lint, boundary checks, type checks, build, PostgreSQL integration tests, Chromium identity flows with a local SMTP test inbox, accessibility checks and documentation checks on pushes and pull requests. Later gates remain proposed. The pipeline diagram is in [Deployment_Diagram.md §3](../02-architecture/Deployment_Diagram.md).
 
 ## 1. Principles
 

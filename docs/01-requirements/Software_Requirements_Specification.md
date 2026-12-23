@@ -60,7 +60,7 @@ Every requirement uses *shall* (mandatory within its priority) or *should/could*
 
 | ID | Priority | Release | Requirement |
 |---|---|---|---|
-| FR-AUTH-001 | MVP | R1 | **Email registration.** The system shall create an account from email, password (10-128 chars, not in a common-password list) and display name, hash the password with argon2id, and send an email-verification message. |
+| FR-AUTH-001 | MVP | R1 | **Email registration.** The system shall create an account from email, password (12-128 chars (consecutive spaces count once for the minimum), not in a common-password list) and display name, hash the password with argon2id, and send an email-verification message. |
 | FR-AUTH-002 | MVP | R1 | **Email sign-in with throttling.** The system shall authenticate email+password sign-ins in constant time, return one identical error for unknown email and wrong password, and apply progressive throttling per account and per IP. |
 | FR-AUTH-003 | Flagship | R3 | **Google sign-in.** The system shall support Google sign-in and sign-up using OIDC (native ID-token flow on mobile, authorization-code + PKCE on web) with signature, issuer, audience, expiry and nonce validation. |
 | FR-AUTH-004 | Improvement | R4+ | **Apple sign-in.** The system shall support Sign in with Apple, accepting the user's name only on first sign-in and handling private-relay email addresses. |

@@ -13,8 +13,8 @@ Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: … 
 
 | Item | Value |
 |---|---|
-| Current phase | Phase 1 — documentation, revised release plan |
-| Current sprint | None started (Sprint 0 not started) |
+| Current phase | Phase 2 — implementation |
+| Current sprint | S1 — local implementation and verification |
 | Measured velocity | **None yet** |
 | Open risks | See Risk_Register.md |
 | Open questions | See HANDOFF.md §Open questions |
@@ -55,3 +55,26 @@ Reduced the MVP from 87 to 48 stories. R3 adds 16 flagship stories. All 48 remai
 ## 2026-12-22 — Phase 1 stabilization
 
 Reconciled the 48-story MVP across the rollout plan and diagram 72. Preserved the original database evidence and captured the PostgreSQL 18.7 run. Corrected three JSON examples, clarified payee confirmation and mobile navigation, and aligned deployment ordering. The QA audit records the checks. No sprint has started.
+
+## 2026-12-23 — S0 foundation and compatibility check
+
+- Added the workspace, API probes and GitHub Actions workflow. Storage becomes a required check when configured.
+- Selected Node 24.24.0, pnpm 12.30.1, Turbo 2.11.17, NestJS 12.7.3 and TypeScript 6.0.3. TypeScript 7.1.2 passed an isolated no-emit check. Keep 6.0.3 until the wider toolchain is verified.
+- A clean Git export passed frozen installation, lint, boundary checks, type checks, build and three HTTP tests with temporary PostgreSQL 18. A deliberate test failure propagated through Turbo in that copy.
+- Fixed the documentation checker to exclude dependencies and support checkouts without the private handoff. The tracked OpenAPI and examples passed locally.
+- Pending hosted CI evidence on PostgreSQL 16 and a deployment smoke test. No velocity recorded.
+
+## 2026-12-23 — S1 email identity and profiles
+
+- Started S1 at the owner's request. Implemented the six scheduled stories at the identity boundary, including a Next.js account flow, SMTP delivery, database-backed sessions and an S5 mobile storage contract.
+- Used the identity subset of the reference DDL with a mail retry queue and rate-limit buckets. Reconcile with incremental migrations in S2. No paid services introduced.
+- Local API and browser evidence and ASVS gaps are recorded in the QA audit log. Shared-trip propagation needs trip membership and sync. Native storage remains scheduled for S5.
+- Hosted CI and deployment checks are outstanding. Keep S0 hosted evidence open. Re-estimate after acceptance with actual effort data. No measured velocity yet.
+
+## 2026-12-23 — S0/S1 regression audit
+
+Fixed refresh scheduling after profile edits, temporary database failure responses and flagged test dependencies. Added timing diagnostics, an API coverage gate and browser checks for focus, accessibility and renewal. PostgreSQL 16.16 and 18.7 passed locally, including a live restart on 18.7. See the QA audit log for scope and outstanding checks. S2 has not started.
+
+## 2026-12-23 — Hosted checks
+
+The review branch passed GitHub Actions on cea90c0. Registration and reset now require 12 characters. A staging smoke script and setup steps are available. Hosted staging is still pending. No merge or release was performed.

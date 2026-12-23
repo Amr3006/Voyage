@@ -1,8 +1,10 @@
 # API Contract — Authentication
 
-> **Status:** Proposed (Phase 1) · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
+> **Status:** R1 implemented locally in S1. Later releases proposed · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).
+
+All S1 operations return `503 SERVICE_UNAVAILABLE` with `Retry-After` when identity storage is unreachable.
 
 ## Operations summary
 
@@ -78,7 +80,7 @@ Sends a verification email. The account may sign in immediately but cannot accep
 | `VALIDATION_FAILED` | 422 | Request body, query or path failed schema or business-rule validation; see errors[]. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
 
-**Validation highlights:** `email`: Valid, <= 254 chars, normalised to lower case; `password`: 10-128 chars; not in top-10k common list; no composition rules; `displayName`: 1-80 chars; `locale`: BCP 47, default en; `deviceId`: Client-generated; required for mobile
+**Validation highlights:** `email`: Valid, <= 254 chars, normalised to lower case; `password`: 12-128 chars (consecutive spaces count once for the minimum); not in top-10k common list; no composition rules; `displayName`: 1-80 chars; `locale`: BCP 47, default en; `deviceId`: Client-generated; required for mobile
 
 ## login
 
@@ -316,6 +318,7 @@ Reuse of a rotated token revokes the whole token family (theft detection).
 
 | Code | HTTP | When |
 |---|---|---|
+| `FORBIDDEN` | 403 | Cookie request lacks the configured origin or CSRF header. |
 | `UNAUTHENTICATED` | 401 | Missing, invalid or expired credentials. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
 | `VALIDATION_FAILED` | 422 | Request body, query or path failed schema or business-rule validation; see errors[]. |
@@ -342,6 +345,7 @@ Access: **public** · Success: **204** · Release: R1
 
 | Code | HTTP | When |
 |---|---|---|
+| `FORBIDDEN` | 403 | Cookie request lacks the configured origin or CSRF header. |
 | `VALIDATION_FAILED` | 422 | Request body, query or path failed schema or business-rule validation; see errors[]. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
 
@@ -559,7 +563,7 @@ Create an account with email and password.
 | Field | Type | Req | Rules | Example |
 |---|---|:-:|---|---|
 | `email` | `email` | ✓ | Valid, <= 254 chars, normalised to lower case | `amr@example.com` |
-| `password` | `str` | ✓ | 10-128 chars; not in top-10k common list; no composition rules | `correct horse battery staple` |
+| `password` | `str` | ✓ | 12-128 chars (consecutive spaces count once for the minimum); not in top-10k common list; no composition rules | `correct horse battery staple` |
 | `displayName` | `str` | ✓ | 1-80 chars | `Amr` |
 | `locale` | `str` |  | BCP 47, default en | `en` |
 | `deviceId` | `uuid` |  | Client-generated; required for mobile |  |
