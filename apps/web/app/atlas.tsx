@@ -6,14 +6,14 @@ const places = [
   [477, 640, "Riomaggiore"],
 ] as const;
 const shore =
-  "M-30 123 Q40 130 54 177 T125 190 L156 214 159 262 209 281 214 309 243 322 279 315 269 370 308 404 307 427 352 466 371 523 405 546 444 551 477 640 503 629 519 668 Q576 682 572 709 L666 749";
+  "M-2000 123 H-30 Q40 130 54 177 T125 190 L156 214 159 262 209 281 214 309 243 322 279 315 269 370 308 404 307 427 352 466 371 523 405 546 444 551 477 640 503 629 519 668 Q576 682 572 709 L666 749 H2640";
 export function Atlas() {
   return (
     <aside aria-hidden="true">
       <svg
         className="map"
-        viewBox="0 0 640 840"
-        preserveAspectRatio="xMidYMid slice"
+        viewBox="0 70 640 650"
+        preserveAspectRatio="xMidYMid meet"
       >
         <defs>
           <pattern
@@ -37,7 +37,7 @@ export function Atlas() {
             />
           </filter>
         </defs>
-        <path d={shore + " V-20 H-30 Z"} fill="#406356" />
+        <path d={shore + " V-2000 H-2000 Z"} fill="#406356" />
         <g fill="none" stroke="currentColor" strokeWidth=".8">
           {Array.from({ length: 48 }, (_, i) => (
             <path
@@ -56,8 +56,18 @@ export function Atlas() {
             />
           ))}
         </g>
-        <rect width="640" height="840" fill="url(#grid)" />
-        <rect width="640" height="840" filter="url(#paper)" opacity=".1" />
+        <rect
+          x="-2000"
+          y="-2000"
+          width="4640"
+          height="4840"
+          fill="url(#grid)"
+        />
+      </svg>
+      <svg className="grain" width="100%" height="100%">
+        <rect width="100%" height="100%" filter="url(#paper)" opacity=".1" />
+      </svg>
+      <svg className="map" viewBox="0 70 640 650">
         <path
           d="M125 190 Q250 199 243 322 Q331 343 307 427 Q433 452 405 546 Q508 546 477 640"
           stroke="#efb18e"
@@ -69,7 +79,11 @@ export function Atlas() {
           <g key={name}>
             <circle cx={x} cy={y} r="8" fill="#F7F4ED" />
             <circle cx={x} cy={y} r="4" fill="#A3532F" />
-            <text x={x + 16} y={y - 12}>
+            <text
+              x={x > 400 ? x - 16 : x + 16}
+              y={y - 12}
+              textAnchor={x > 400 ? "end" : "start"}
+            >
               {name}
             </text>
           </g>

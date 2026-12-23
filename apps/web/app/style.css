@@ -164,10 +164,16 @@ aside {
   color: #f7f4ed;
   overflow: hidden;
 }
+.grain,
 .map {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.map {
+  height: calc(91% - clamp(120px, 10vw, 165px));
+  overflow: visible;
 }
 text {
   fill: currentColor;
