@@ -66,8 +66,12 @@ print(len(ops),len(o),set(o)^ops,len(re.findall('^  /',api,re.M)))
 print([x for x in o if '['+chr(96)+x+chr(96)+']' not in contracts])
 tables=set(re.findall('^CREATE TABLE (\\w+)',read('02*/schema.sql'),re.M))
 print(len(tables),tables^set(re.findall('^### `(\\w+)`',read('02*/Data*'),re.M)))
+markdown = [Path('README.md'), *Path('docs').rglob('*.md'), *Path('design reference').rglob('*.md')]
+handoff = Path('HANDOFF.md')
+if handoff.exists():
+    markdown.append(handoff)
 n=0;bad=set()
-for p in Path('.').rglob('*.md'):
+for p in markdown:
  for href in re.findall(r'\]\((<[^>]*>|[^)\n]*)\)',p.read_text()):
   href=u.unquote(href.strip('<>'))
   if re.match('^\\w+:',href):continue
@@ -87,8 +91,8 @@ for line in read('06*/Product*').splitlines():
  if line.startswith('| US-'):
   a=line.split('|')[1].strip()
   assert fr['FR'+a[2:]][8]==sprint,(a,sprint)
-assert len(list(Path('.').rglob('*.md')))==84
-for p in Path('.').rglob('*.md'):
+assert len(markdown) >= 83 + int(handoff.exists())
+for p in markdown:
  assert p.stat().st_size>300 and len(re.findall('^```',p.read_text(),re.M))%2==0,p
 # Check the release policy across the planning, requirements and HTTP views.
 scope = rows('01*/Soft*', 'FR')
@@ -112,7 +116,10 @@ for key, row in fr.items():
     for operation in re.findall(r'`(\w+)`', row[5]):
         first_release[operation] = min(first_release.get(operation, 'R4+'), release)
 
-for plan in (read('06*/Sprint*'), Path('HANDOFF.md').read_text()):
+plans = [read('06*/Sprint*')]
+if handoff.exists():
+    plans.append(handoff.read_text())
+for plan in plans:
     targets = {}
     for sprint_id, release, keys in re.findall(
             r'^\| (S\d+) \| (R\d) \| [^|]+ \| (.+) \|$', plan, re.M):

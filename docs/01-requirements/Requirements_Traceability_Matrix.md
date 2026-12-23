@@ -113,7 +113,7 @@
 | FR-AI-012 | Prompt-injection and data protection | A/R3 | UC-20 | US-AI-012 | `sendAiMessage` | ai | TC-AI-012.1, TC-AI-012.2, TC-AI-012.3 | S11 | Not started |
 | FR-AI-013 | AI packing suggestions | I/R4+ | UC-14 | US-AI-013 | — | ai | TC-AI-013.1 | — | Not started |
 | FR-AUD-001 | Audit trail | A/R3 | UC-06 | US-AUD-001 | — | trips | TC-AUD-001.1, TC-AUD-001.2 | S9 | Not started |
-| FR-OPS-001 | Health and readiness probes | M/R1 | UC-18 | US-OPS-001 | `getHealth`, `getReadiness`, `getClientConfig` | platform | TC-OPS-001.1, TC-OPS-001.2 | S0 | Not started |
+| FR-OPS-001 | Health and readiness probes | M/R1 | UC-18 | US-OPS-001 | `getHealth`, `getReadiness`, `getClientConfig` | platform | TC-OPS-001.1, TC-OPS-001.2 | S0 | In progress |
 | FR-LND-001 | Public landing page | I/R4+ | UC-01 | US-LND-001 | — | web (landing) | TC-LND-001.1, TC-LND-001.2, TC-LND-001.3 | — | Not started |
 | FR-I18N-001 | Internationalisation foundations | I/R4+ | UC-24 | US-I18N-001 | `getClientConfig` | platform | TC-I18N-001.1, TC-I18N-001.2, TC-I18N-001.3 | — | Not started |
 | FR-I18N-002 | Arabic and additional languages | I/R4+ | UC-24 | US-I18N-002 | — | platform | TC-I18N-002.1 | — | Not started |

@@ -1,12 +1,16 @@
 # Setup Guide (Developer Onboarding)
 
-> **Status:** Proposed onboarding across multiple milestones. In S0 install the workspace and health checks only. Add Postgres and identity in S1, trip constraints in S2, native map compatibility in S4 and optional services only when their stories start. **The repository, packages and containers described here do not exist yet and none of these commands have been executed.** The original schema ran on PostgreSQL 16.16 and the revision passed on PostgreSQL 18.7 with pgvector 1.0.0 (see [QA_Audit_Log](../07-quality-assurance/QA_Audit_Log.md)).
+> Sprint 0 includes the API probes. Later milestones below remain proposals. No schema or migrations are needed for the probes.
+
+Export `DATABASE_URL` for PostgreSQL before starting the API. Missing or unreachable PostgreSQL makes readiness return 503. Configure `STORAGE_HEALTH_URL` when object storage is enabled. Its GET must return 2xx. The API uses `PORT` (default 3000) and `APP_VERSION` (default 0.1.0). Both `/health` and `/health/ready` also work under `/v1`.
+
+For the full integration suite, export `TEST_DATABASE_URL` pointing to a disposable PostgreSQL instance. Without it the recovery test skips. The CI workflow supplies PostgreSQL 16. Documentation checks require Python with openapi-spec-validator, PyYAML and jsonschema.
 
 ## 1. Prerequisites
 
 | Tool | Version guidance |
 |---|---|
-| Node.js | Active LTS (22.x or newer LTS; check each package's `engines`) |
+| Node.js | 24.24.0 tested |
 | pnpm | 12.x (pin via `packageManager` and Corepack) |
 | Docker + Compose | For PostgreSQL+pgvector, MinIO, Mailpit, Grafana LGTM |
 | Xcode (macOS) | For iOS simulator and development builds |
@@ -16,16 +20,17 @@
 
 ## 2. Bootstrap sequence by milestone
 
-Start from the existing Voyage root. Only the first group is part of S0. These commands are proposals for implementation.
+Start from the existing Voyage root. Only the first group is part of S0. Use an existing pnpm 12.30.1 installation or install it as shown.
 
 ```bash
 # S0 — minimal workspace, API and health probes
-corepack enable && corepack prepare pnpm@12.30.1 --activate
-pnpm init
-printf "packages:\\n  - 'apps/*'\\n  - 'packages/*'\\n" > pnpm-workspace.yaml
-pnpm add -Dw turbo typescript@~6.0.3 eslint prettier jest
-mkdir -p apps packages/config
-npx @nestjs/cli new apps/api --package-manager pnpm --skip-git
+npm install --global pnpm@12.30.1
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm test
+pnpm start
 
 # S1 — web identity and the first contract checks
 npx create-next-app@latest apps/web --ts --tailwind --app
