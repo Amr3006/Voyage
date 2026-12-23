@@ -7,7 +7,7 @@ import {
 } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import { dictionary } from "@zxcvbn-ts/language-common";
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT, jwtVerify, decodeProtectedHeader } from "jose";
 import { z } from "zod";
 
 const common = new Set(dictionary["passwords-common"].slice(0, 10000));
@@ -56,8 +56,22 @@ export function access(user: string, sid: string) {
 }
 export async function principal(header?: string) {
   if (!header?.startsWith("Bearer ")) throw unauthorized();
-  const key = createPublicKey(signingKey());
   try {
+    const { kid } = decodeProtectedHeader(header.slice(7));
+    const previous = process.env.JWT_PREVIOUS_PUBLIC_KEY;
+    const until = Date.parse(process.env.JWT_PREVIOUS_UNTIL ?? "");
+    let key = createPublicKey(signingKey());
+    if (kid !== (process.env.JWT_KID || "v1")) {
+      if (
+        !previous ||
+        !kid ||
+        kid !== process.env.JWT_PREVIOUS_KID ||
+        !(until > Date.now())
+      )
+        throw unauthorized();
+      key = createPublicKey(Buffer.from(previous, "base64"));
+      if (key.asymmetricKeyType !== "ed25519") throw unauthorized();
+    }
     const { payload } = await jwtVerify(header.slice(7), key, {
       algorithms: ["EdDSA"],
       issuer: "voyage",

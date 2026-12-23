@@ -29,9 +29,12 @@ test(
     const url = new URL(process.env.TEST_DATABASE_URL);
     url.searchParams.set("options", "-c search_path=" + schema + ",public");
     process.env.DATABASE_URL = url.href;
-    process.env.JWT_PRIVATE_KEY = Buffer.from(generateKeyPairSync("ed25519")
-      .privateKey.export({ type: "pkcs8", format: "pem" }))
-      .toString("base64");
+    process.env.JWT_PRIVATE_KEY = Buffer.from(
+      generateKeyPairSync("ed25519").privateKey.export({
+        type: "pkcs8",
+        format: "pem",
+      }),
+    ).toString("base64");
     process.env.MAIL_TOKEN_KEY = randomBytes(32).toString("hex");
     const app = await NestFactory.create(AppModule, { logger: false });
     const pool = app.get(Database).pool;
@@ -81,7 +84,7 @@ test(
           "/" + path.replace(/sessions\/.+/, "sessions/{sessionId}");
         const expected =
           spec.paths[route][method.toLowerCase()].responses[status];
-        if (status !== 403) assert.ok(expected, route);
+        assert.ok(expected, route);
         const shape =
           status >= 400
             ? spec.components.schemas.Problem
@@ -122,10 +125,45 @@ test(
         /^\$argon2id/,
       );
       await delivery.deliver();
+      const expired = messages.pop().token;
+      await pool.query(
+        "UPDATE auth_tokens SET expires_at=now()-interval '1 minute'",
+      );
+      await call("auth/verify-email", 422, { token: expired });
+      await call("auth/verify-email/resend", 202, {}, a.accessToken);
+      await delivery.deliver();
       const verify = { token: messages.pop().token };
       assert.ok((await call("auth/verify-email", 200, verify)).emailVerified);
       await call("auth/verify-email", 422, verify);
       await me({ accessToken: a.accessToken + "bad" }, 401);
+      const { createPrivateKey, createPublicKey } = require("node:crypto");
+      const { SignJWT, decodeJwt } = require("jose");
+      const pem = Buffer.from(process.env.JWT_PRIVATE_KEY, "base64");
+      const privateKey = createPrivateKey(pem);
+      const claims = decodeJwt(a.accessToken);
+      for (const overrides of [{ aud: "other" }, { exp: 1 }]) {
+        const accessToken = await new SignJWT({ ...claims, ...overrides })
+          .setProtectedHeader({ alg: "EdDSA", kid: "v1" })
+          .sign(privateKey);
+        await me({ accessToken }, 401);
+      }
+      process.env.JWT_PREVIOUS_PUBLIC_KEY = Buffer.from(
+        createPublicKey(privateKey).export({ type: "spki", format: "pem" }),
+      ).toString("base64");
+      process.env.JWT_PREVIOUS_KID = "v1";
+      process.env.JWT_KID = "v2";
+      process.env.JWT_PRIVATE_KEY = Buffer.from(
+        generateKeyPairSync("ed25519").privateKey.export({
+          type: "pkcs8",
+          format: "pem",
+        }),
+      ).toString("base64");
+      process.env.JWT_PREVIOUS_UNTIL = new Date(0).toISOString();
+      await me(a, 401);
+      process.env.JWT_PREVIOUS_UNTIL = new Date(
+        Date.now() + 86400000,
+      ).toISOString();
+      await me(a);
       const updated = await call(
         "users/me",
         200,

@@ -56,6 +56,14 @@ class Errors {
         code: problem.code,
         requestId: res.get("X-Request-Id"),
         retryAfterSeconds: problem.retry,
+        errors:
+          error instanceof z.ZodError
+            ? error.issues.map((issue) => ({
+                path: "/" + issue.path.join("/"),
+                code: issue.code,
+                message: "Invalid value.",
+              }))
+            : undefined,
       });
   }
 }
@@ -134,7 +142,7 @@ function refreshInput(req: Request, logout = false) {
       throw new Problem("FORBIDDEN");
     return { value: cookie, web: true };
   }
-  if (!input.refreshToken) throw unauthorized();
+  if (!input.refreshToken) throw logout ? invalid() : unauthorized();
   return {
     value: input.refreshToken,
     web: false,
