@@ -4,6 +4,75 @@
 
 > **Status:** Proposed runbook. Nothing has been deployed. Provider limits and prices change; every "verify" item must be checked on the provider's current documentation when executing this guide.
 
+## Sprint 1 staging verification
+
+This verifies a temporary test installation. The later release plan below covers services beyond S1. Do not use real accounts or personal data. Review plan limits and prices before creating any resource. Render web services can be publicly reachable. Use a restricted staging environment for account tests. The current SMTP adapter expects a local or private test inbox and does not authenticate to a commercial mail provider.
+
+### 1. Check the GitHub run
+
+1. Open [Sprint checks](https://github.com/Amr3006/Voyage/actions/workflows/ci.yml) and choose the run for `review/s0-s1-verification`. Confirm the short SHA matches `git rev-parse --short HEAD`.
+2. Open **verify**. Check the build, PostgreSQL tests, coverage, Chromium flow and documentation steps. For a failure, inspect the first failed step. After fixing the cause, push a new commit. For a transient runner error use **Re-run failed jobs**.
+3. Only after review, merge the branch through a pull request. The push trigger operates on the review branch. The manual **Run workflow** option becomes available once the workflow is on the default branch. See [GitHub's workflow instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+
+### 2. Prepare an empty staging database
+
+1. Create a dedicated PostgreSQL 16+ database in [Neon](https://neon.com/docs/get-started/connect-neon) or an equivalent host. In the SQL editor for that empty database, run [001_identity.sql](../../apps/api/sql/001_identity.sql) once as its owner. This script creates tables. Skip it if the database is already migrated.
+2. Create a separate login named `voyage_app` in the provider dashboard, without owner or admin privileges. Grant just the runtime access below as the database owner. Use the same schema as the migration.
+
+```sql
+GRANT USAGE ON SCHEMA public TO voyage_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  public.users, public.devices, public.refresh_tokens,
+  public.auth_tokens, public.identity_limits TO voyage_app;
+```
+
+3. Select the runtime login and copy its TLS connection URL into the API service's secret settings as `DATABASE_URL`. Never commit the URL. Confirm the app can access the tables.
+
+### 3. Deploy the two services
+
+In the [Render dashboard](https://render.com/docs/web-services) use **New → Web Service** twice. Connect the private GitHub repository, select the reviewed branch and use Node 24. Leave **Root Directory** empty for both so the [workspace lockfile stays available](https://render.com/docs/monorepo-support). Disable automatic deployments while testing. Confirm each service uses the same commit.
+
+| Setting | API | Web |
+|---|---|---|
+| Build command | `npx --yes pnpm@12.30.1 install --frozen-lockfile --prod=false && npx --yes pnpm@12.30.1 --filter @voyage/api build` | `npx --yes pnpm@12.30.1 install --frozen-lockfile --prod=false && npx --yes pnpm@12.30.1 --filter @voyage/web build` |
+| Start command | `node apps/api/dist/main.js` | `cd apps/web && node node_modules/next/dist/bin/next start --hostname 0.0.0.0 --port "$PORT"` |
+| Health check | `/health/ready` | `/login` |
+| Variables on both | `NODE_VERSION=24.24.0`, `NODE_ENV=production` | Same |
+
+1. Generate fresh staging keys locally. On macOS, run the following from the repository root. The two values go to your clipboard one at a time. Paste the first into Render before running the second copy command. Use a new directory for each environment.
+
+```bash
+keydir=$(mktemp -d)
+generator="$PWD/tools/dev-identity.mjs"
+(cd "$keydir" && node "$generator")
+sed -n 's/^JWT_PRIVATE_KEY=//p' "$keydir/.env.identity" | tr -d '\n' | pbcopy
+# Paste as JWT_PRIVATE_KEY in the API settings, then run the next command.
+sed -n 's/^MAIL_TOKEN_KEY=//p' "$keydir/.env.identity" | tr -d '\n' | pbcopy
+# Paste as MAIL_TOKEN_KEY in the API settings, then clear the clipboard.
+pbcopy < /dev/null
+```
+
+2. Store the two keys and database URL only on the API. Set `JWT_KID=staging-v1` and `APP_VERSION` to the reviewed short commit SHA. Keep a protected backup of the keys and dispose of the temporary key file when finished.
+3. Set `API_ORIGIN` on the web service to the API's HTTPS origin. Set `WEB_ORIGIN` on **both** services to the web HTTPS origin. Use exact origins without trailing slash or path. Once Render assigns the addresses, save and redeploy both services.
+4. For registration and reset tests configure `SMTP_HOST` and `SMTP_PORT` on the API to reach a private test inbox over a trusted network. Keep its UI private because it contains sign-in recovery links. Without this service, stop after the read-only checks below. Never use the local loopback SMTP default for a separate hosted inbox.
+
+### 4. Verify and record the deployment
+
+Replace both origins with your own values. Run from the checked-out deployment commit using Node 24.
+
+```bash
+API_ORIGIN=https://your-api.onrender.com \
+WEB_ORIGIN=https://your-web.onrender.com \
+EXPECTED_VERSION=$(git rev-parse --short HEAD) \
+node tools/verify-deployment.mjs
+```
+
+Expect five PASS lines. Liveness, database readiness and login must return 200. The direct and proxied profile requests must both return 401 with the expected unauthenticated problem. No accounts are created. An incorrect version, redirect, timeout or unexpected response fails the script. Confirm the **web** commit independently in its host dashboard.
+
+With the test inbox configured, register a synthetic user, verify the email, save a profile, reload, sign out, reset the password and sign in again. Confirm 11-character passwords are rejected and a compliant 12-character password succeeds. Record the commit, Actions URL, service revisions, results and date in the QA audit log. Exclude credentials and email links. Suspend or delete temporary resources after verification according to your retention and billing preferences.
+
+---
+
 ## 1. Topology and accounts
 
 See [Deployment_Diagram.md](../02-architecture/Deployment_Diagram.md). Accounts needed: GitHub, Neon (PostgreSQL), Render (API) or an equivalent container host, Vercel or Cloudflare Pages (web), Cloudflare R2 (objects/tiles), an e-mail provider, Expo (EAS), Google Cloud (OAuth client), Apple Developer (paid; Sign in with Apple and iOS distribution), AI provider account (optional).

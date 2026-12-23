@@ -113,3 +113,9 @@ Audited 72a6e28 and retested fixes b6f8991 and 42d8aad. Local result: the tested
 - Repeated coverage and browser suites on PostgreSQL 18.7. During a separate live stop and restart, readiness went 200 → 503 → 200 and unauthenticated GET /v1/users/me went 401 → 503 → 401. Liveness was 200 during downtime. The first restart harness used a reserved zsh variable. The corrected run completed and stopped the temporary servers.
 - Documentation verification, OpenAPI validation and API examples passed for the export (149 examples) and working copy (150 examples).
 - Retained the SRS 10-character minimum. [ASVS 4.0.3 V2.1.1](https://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x11-V2-Authentication.md) specifies 12, so this remains a product policy decision. Earlier review gaps around proxy IP attribution, managed infrastructure, profile propagation and mobile remain open.
+
+## 2026-12-23 — Password minimum and hosted CI
+
+- Resolved the earlier ASVS 4.0.3 V2.1.1 minimum discrepancy for registration and reset. Consecutive ASCII spaces count once for the minimum and the original input is hashed unchanged. Existing passwords remain usable at login. No forced reset or full ASVS certification is implied.
+- [Hosted Sprint checks on cea90c0](https://github.com/Amr3006/Voyage/actions/runs/51359272456) passed on the review branch. The run included PostgreSQL 16, API coverage, Chromium with a local test inbox, documentation and OpenAPI checks.
+- The read-only deployment script passed on local production builds. Live staging and provider mail delivery remain unverified. Follow the [staging guide](../08-delivery/Deployment_Guide.md).

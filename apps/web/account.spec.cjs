@@ -134,3 +134,17 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     smtp.close();
   }
 });
+
+test("Deployment checks reach both production servers and the same-site proxy", async ({
+  baseURL,
+}) => {
+  const { execFileSync } = require("node:child_process");
+  execFileSync(process.execPath, ["../../tools/verify-deployment.mjs"], {
+    env: {
+      ...process.env,
+      WEB_ORIGIN: baseURL,
+      API_ORIGIN: "http://127.0.0.1:3310",
+    },
+    stdio: "inherit",
+  });
+});

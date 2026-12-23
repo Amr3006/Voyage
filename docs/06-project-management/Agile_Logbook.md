@@ -74,3 +74,7 @@ Reconciled the 48-story MVP across the rollout plan and diagram 72. Preserved th
 ## 2026-12-23 — S0/S1 regression audit
 
 Fixed refresh scheduling after profile edits, temporary database failure responses and flagged test dependencies. Added timing diagnostics, an API coverage gate and browser checks for focus, accessibility and renewal. PostgreSQL 16.16 and 18.7 passed locally, including a live restart on 18.7. See the QA audit log for scope and outstanding checks. S2 has not started.
+
+## 2026-12-23 — Hosted checks
+
+The review branch passed GitHub Actions on cea90c0. Registration and reset now require 12 characters. A staging smoke script and setup steps are available. Hosted staging is still pending. No merge or release was performed.
