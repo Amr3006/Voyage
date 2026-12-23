@@ -4946,6 +4946,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+        '503':
+          description: A required dependency is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
         '500':
