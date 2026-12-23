@@ -62,9 +62,17 @@ test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
     await button("Verify email");
     await expect(page.getByText("Email verified.")).toBeVisible();
     await fill("Display name", "Samuel");
+    await fill("Avatar URL", "https://example.test/sam.jpg");
+    await fill("Locale", "en-GB");
+    await fill("Time zone", "Africa/Cairo");
     await button("Save changes");
     await expect(page.getByText("Profile saved.")).toBeVisible();
     await page.reload();
+    await expect(page.getByLabel("Avatar URL")).toHaveValue(
+      "https://example.test/sam.jpg",
+    );
+    await expect(page.getByLabel("Locale")).toHaveValue("en-GB");
+    await expect(page.getByLabel("Time zone")).toHaveValue("Africa/Cairo");
     await expect(page.getByLabel("Display name")).toHaveValue("Samuel");
     await audit();
     await button("Sign out");

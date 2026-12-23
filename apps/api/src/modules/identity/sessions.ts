@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { Injectable } from "@nestjs/common";
 import type { PoolClient } from "pg";
 import { v7 } from "uuid";
@@ -119,7 +120,7 @@ export class Sessions {
  ON CONFLICT(bucket) DO UPDATE SET hits=$2,until_at=now()+interval '15 minutes'`,
             [bucket, (limit?.hits ?? 0) + 1],
           );
-          return new Problem("INVALID_CREDENTIALS");
+          return { failedAttempts: (limit?.hits ?? 0) + 1 };
         }
         id = account.id;
         await db.query("DELETE FROM identity_limits WHERE bucket=$1", [bucket]);
@@ -132,7 +133,11 @@ export class Sessions {
       if (!saved.rowCount) throw invalid();
       return (await issue(db, id, device, v7(), creating)).body;
     });
-    if (result instanceof Problem) throw result;
+    if ("failedAttempts" in result) {
+      // Back off after releasing the connection and account lock.
+      await delay(50 * 2 ** (result.failedAttempts - 1));
+      throw new Problem("INVALID_CREDENTIALS");
+    }
     return result;
   }
 

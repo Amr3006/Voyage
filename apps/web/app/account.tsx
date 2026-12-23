@@ -34,6 +34,8 @@ type User = {
   email: string;
   emailVerified: boolean;
   timezone: string | null;
+  locale: string;
+  avatarUrl: string | null;
 };
 type Session = { accessToken: string; user: User };
 async function request(
@@ -172,7 +174,11 @@ export default function Account() {
       } else if (session) {
         const user = await request(
           "users/me",
-          { ...fields, timezone: fields.timezone || null },
+          {
+            ...fields,
+            timezone: fields.timezone || null,
+            avatarUrl: fields.avatarUrl || null,
+          },
           session.accessToken,
           "PATCH",
         );
@@ -209,14 +215,35 @@ export default function Account() {
           </label>
         )}
         {mode === "profile" && (
-          <label>
-            Time zone
-            <input
-              name="timezone"
-              placeholder="Africa/Cairo"
-              defaultValue={account?.timezone || ""}
-            />
-          </label>
+          <>
+            <label>
+              Avatar URL
+              <input
+                type="url"
+                name="avatarUrl"
+                pattern="https://.*"
+                placeholder="https://example.com/avatar.jpg"
+                defaultValue={account?.avatarUrl || ""}
+              />
+            </label>
+            <label>
+              Locale
+              <input
+                name="locale"
+                required
+                placeholder="en"
+                defaultValue={account?.locale}
+              />
+            </label>
+            <label>
+              Time zone
+              <input
+                name="timezone"
+                placeholder="Africa/Cairo"
+                defaultValue={account?.timezone || ""}
+              />
+            </label>
+          </>
         )}
         {["register", "login", "forgot"].includes(mode) && (
           <label>
