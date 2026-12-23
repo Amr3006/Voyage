@@ -1,7 +1,7 @@
-# Voyage — Sprint 0
+# Voyage — Sprint 1
 
 > **An AI-powered, offline-first, collaborative travel-planning platform for mobile and web.**
-> Sprint 0 provides the NestJS API probes and workspace checks. The product description below covers the planned platform.
+> Sprint 1 adds email accounts, sessions and profiles. Follow the [identity setup guide](docs/08-delivery/Setup_Guide.md) to run the API and web app with PostgreSQL and Mailpit. The product description below covers the planned platform.
 
 With Node 24 and pnpm 12.30.1, run `pnpm install --frozen-lockfile`, `pnpm build` and `pnpm start`. Visit `http://localhost:3000/health`. Readiness returns 503 until PostgreSQL is configured. See the [setup guide](docs/08-delivery/Setup_Guide.md) for configuration and tests.
 
@@ -89,4 +89,4 @@ IDs: `FR-*`, `NFR-*`, `UC-*`, `BR-*`, `US-*`, `TC-*`, `ADR-*`, `R-*` (risks), `M
 
 ## Status and ownership
 
-Owner: Amr · Phase 2 · Sprint 0 in progress. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).
+Owner: Amr · Phase 2 · Sprint 1 in progress. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).

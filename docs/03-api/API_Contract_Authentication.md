@@ -1,6 +1,6 @@
 # API Contract — Authentication
 
-> **Status:** Proposed (Phase 1) · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
+> **Status:** R1 implemented locally in S1. Later releases proposed · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).
 
@@ -316,6 +316,7 @@ Reuse of a rotated token revokes the whole token family (theft detection).
 
 | Code | HTTP | When |
 |---|---|---|
+| `FORBIDDEN` | 403 | Cookie request lacks the configured origin or CSRF header. |
 | `UNAUTHENTICATED` | 401 | Missing, invalid or expired credentials. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
 | `VALIDATION_FAILED` | 422 | Request body, query or path failed schema or business-rule validation; see errors[]. |
@@ -342,6 +343,7 @@ Access: **public** · Success: **204** · Release: R1
 
 | Code | HTTP | When |
 |---|---|---|
+| `FORBIDDEN` | 403 | Cookie request lacks the configured origin or CSRF header. |
 | `VALIDATION_FAILED` | 422 | Request body, query or path failed schema or business-rule validation; see errors[]. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
 

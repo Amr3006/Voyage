@@ -1,6 +1,6 @@
 # QA Audit Log
 
-> **Living document.** Phase 1 covers design artefacts. Application behaviour, security, accessibility and performance remain unverified. Append the date, revision, environment, command, expected result, observed result, evidence and follow-up for each new run. Retain failures alongside subsequent runs.
+> **Living document.** Phase 1 covers design artefacts. Later entries record implementation checks. Append the date, revision, environment, command, expected result, observed result, evidence and follow-up for each new run. Retain failures alongside subsequent runs.
 
 ## 1. Phase 1 — evidence inherited from 19–20 December 2026
 
@@ -73,3 +73,22 @@ The current plan supersedes the sprint assignments in §2. Historical outcomes r
 | Roadmap | `mmdc -i 72.mmd -o 72.svg` in the diagrams directory, version 12.2.0 | Browser launch failed in the sandbox. Terminal returned 0 and appended record 146. The flowchart covers R1 through R4+ without assigning dates to deferred work. |
 | API examples | `python3 tools/verification/check_api_examples.py` in the validator environment | Initial comparison found scalar UUIDs in approveProposal, applyDayOrder and optimizeDay. After wrapping them in arrays, all 149 JSON examples passed. This verifies example shapes only. |
 | Cross-document checks | `python3 tools/verification/check_documentation.py` | Exit 0. 552 internal links resolved. All 112 stories reconcile with the release split, sprint assignments and acceptance criteria. The four test sections contain 280, 20, 43 and 22 entries. |
+
+## 2026-12-23 — Sprint 1 identity review
+
+The clean export of 6eebc48 passed frozen installation, lint, type checks, builds, `pnpm test` with PostgreSQL 18 and `pnpm exec playwright test` from apps/web. Node 24.24.0, pnpm 12.30.1, local Chromium headless build 1259 and a loopback SMTP inbox were used. A test key was initially encoded incorrectly, clean web type checks needed CSS declarations and the default browser executable was unavailable. Fixed the fixture, added declarations and supplied the installed Chromium path. Hosted CI targets PostgreSQL 16.
+
+### ASVS 4.0 Level 2 review of authentication controls
+
+This is a scoped engineering review against the [project security mapping](Security_Testing.md). See also [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). No certification is claimed.
+
+| Area | Evidence and remaining work |
+|---|---|
+| V2.1 Passwords | The SRS requires 10–128 characters. The ASVS 4 minimum of 12 is an open discrepancy. The server checks the first 10,000 common dictionary entries and the email local part. Paste, autofill and password reveal are available. No remote breached-password service. |
+| V2.2 Abuse controls | The suite compares missing-account and incorrect-password errors and checks that attempt six is blocked with Retry-After. A dummy Argon2 verification covers missing users. Timing equivalence has not been benchmarked. Registration deliberately reports duplicate email per contract. The API sees the proxy address for web IP limits. Review trusted ingress and load limits before deployment. |
+| V2.3–2.5 Credential handling and recovery | Argon2id with 19 MiB, two passes and parallelism one. Tests cover hash format, email expiry, one-time consumption, generic reset requests, reset and immediate session revocation. SMTP is local development only. |
+| V2.6–2.10 Additional authenticators | No MFA, hardware authenticator or recovery-code support. Email links confirm ownership and reset passwords. Revisit assurance before public release. |
+| V3 Sessions | Replayed and simultaneous rotations, web cookie attributes, CSRF rejection, session listing, individual and global logout tested. Browser reload restores a session. The 14-minute scheduled renewal was not time-advanced in the browser. |
+| V4–V6 Access, input and keys | Profile changes derive ownership from the session. Strict schemas reject email edits. Tests include altered JWT, incorrect audience, expiry and old-key overlap. Check deployed key storage separately. |
+| V7 Logging, TC-XC-008 | API test captures console output and checks for seeded email, passwords, JWT, refresh cookie and mail tokens. Request summaries contain operation, status, elapsed time and generated request ID. External telemetry and infrastructure logs remain unaudited. |
+| Web accessibility | Automated axe WCAG A/AA checks on login, registration and profile. Chromium covers email links, sign-out, reset, sign-in and mobile-width overflow. Manual assistive-technology review remains open. |

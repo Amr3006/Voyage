@@ -14,7 +14,7 @@ Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: … 
 | Item | Value |
 |---|---|
 | Current phase | Phase 2 — implementation |
-| Current sprint | S0 — in progress |
+| Current sprint | S1 — local implementation and verification |
 | Measured velocity | **None yet** |
 | Open risks | See Risk_Register.md |
 | Open questions | See HANDOFF.md §Open questions |
@@ -63,3 +63,10 @@ Reconciled the 48-story MVP across the rollout plan and diagram 72. Preserved th
 - A clean Git export passed frozen installation, lint, boundary checks, type checks, build and three HTTP tests with temporary PostgreSQL 18. A deliberate test failure propagated through Turbo in that copy.
 - Fixed the documentation checker to exclude dependencies and support checkouts without the private handoff. The tracked OpenAPI and examples passed locally.
 - Pending hosted CI evidence on PostgreSQL 16 and a deployment smoke test. No velocity recorded.
+
+## 2026-12-23 — S1 email identity and profiles
+
+- Started S1 at the owner's request. Implemented the six scheduled stories at the identity boundary, including a Next.js account flow, SMTP delivery, database-backed sessions and an S5 mobile storage contract.
+- Used the identity subset of the reference DDL with a mail retry queue and rate-limit buckets. Reconcile with incremental migrations in S2. No paid services introduced.
+- Local API and browser evidence and ASVS gaps are recorded in the QA audit log. Shared-trip propagation needs trip membership and sync. Native storage remains scheduled for S5.
+- Hosted CI and deployment checks are outstanding. Keep S0 hosted evidence open. Re-estimate after acceptance with actual effort data. No measured velocity yet.

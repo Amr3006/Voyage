@@ -1,10 +1,10 @@
 # Setup Guide (Developer Onboarding)
 
-> Sprint 0 includes the API probes. Later milestones below remain proposals. No schema or migrations are needed for the probes.
+> S0 and S1 are implemented locally. Later milestones below remain proposals. No schema or migrations are needed for the probes.
 
 Export `DATABASE_URL` for PostgreSQL before starting the API. Missing or unreachable PostgreSQL makes readiness return 503. Configure `STORAGE_HEALTH_URL` when object storage is enabled. Its GET must return 2xx. The API uses `PORT` (default 3000) and `APP_VERSION` (default 0.1.0). Both `/health` and `/health/ready` also work under `/v1`.
 
-For the full integration suite, export `TEST_DATABASE_URL` pointing to a disposable PostgreSQL instance. Without it the recovery test skips. The CI workflow supplies PostgreSQL 16. Documentation checks require Python with openapi-spec-validator, PyYAML and jsonschema.
+For the full integration suite, export `TEST_DATABASE_URL` pointing to a disposable PostgreSQL instance. Without it the recovery and identity integration tests skip. The CI workflow supplies PostgreSQL 16. Documentation checks require Python with openapi-spec-validator, PyYAML and jsonschema.
 
 ## 1. Prerequisites
 
@@ -30,16 +30,43 @@ pnpm lint
 pnpm typecheck
 pnpm build
 pnpm test
-pnpm start
+# S1 — create the local database and keys once from the repository root.
+# Assumes the current PostgreSQL role can create databases and install citext.
+createdb voyage_dev
+export DATABASE_URL=postgresql:///voyage_dev
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f apps/api/sql/001_identity.sql
+node tools/dev-identity.mjs
 
-# S1 — web identity and the first contract checks
-npx create-next-app@latest apps/web --ts --tailwind --app
-mkdir -p packages/contracts apps/api/openapi
-cp docs/03-api/openapi.yaml apps/api/openapi/openapi.yaml
+# Start Mailpit locally on SMTP 1025 and HTTP 8025 in another terminal.
+# Start the API from the repository root with DATABASE_URL exported.
+node --env-file=.env.identity apps/api/dist/main.js
 
+# In another terminal from the same directory
+pnpm --filter @voyage/web exec next start -p 3001
+```
+
+Open `http://localhost:3001` and read captured mail at `http://localhost:8025`. Use localhost or HTTPS for Secure cookies. Set `WEB_ORIGIN` consistently in both processes if changing the browser origin. The web server uses `API_ORIGIN` (default `http://127.0.0.1:3000`). Local SMTP uses `SMTP_HOST` and `SMTP_PORT`. Supply a PostgreSQL connection URL with a host and credentials if the local role requires them. The identity migration creates tables once. S2 must extend these tables without recreating them.
+
+Keep `.env.identity` private. The generator refuses to overwrite it. For a managed environment inject `JWT_PRIVATE_KEY` (base64 of an Ed25519 PKCS8 PEM), a unique `JWT_KID` and an independent random `MAIL_TOKEN_KEY`. During key changes supply `JWT_PREVIOUS_KID`, `JWT_PREVIOUS_PUBLIC_KEY` (base64 SPKI PEM) and `JWT_PREVIOUS_UNTIL` (UTC timestamp 24 hours after the switch). Changing the mail key invalidates links awaiting delivery.
+
+For automated checks use a separate, empty test database. The browser suite starts its own API, web and SMTP servers on ports 3310–3312. It leaves test accounts in that disposable database.
+
+```bash
+createdb voyage_test
+export TEST_DATABASE_URL=postgresql:///voyage_test
+pnpm test
+psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f apps/api/sql/001_identity.sql
+cd apps/web
+pnpm exec playwright install chromium
+pnpm exec playwright test
+```
+
+### Future milestones
+
+```bash
 # S2 — trip write boundary after DDL verification
 mkdir -p packages/{permissions,sync-protocol,design-tokens/src} apps/api/prisma/sql
-cp docs/02-architecture/schema.sql apps/api/prisma/sql/0001_baseline.sql
+# Prepare an incremental migration after reconciling 001_identity.sql.
 cp docs/05-design/design-tokens.json packages/design-tokens/src/
 
 # S4 — native map and SQLite compatibility

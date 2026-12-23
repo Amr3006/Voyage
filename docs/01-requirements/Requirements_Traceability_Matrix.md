@@ -6,17 +6,17 @@
 
 | Requirement | Title | Pri/Rel | Use case | Story | API operations | Module | Test cases | Sprint | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| FR-AUTH-001 | Email registration | M/R1 | UC-01 | US-AUTH-001 | `register`, `resendVerification` | identity | TC-AUTH-001.1, TC-AUTH-001.2, TC-AUTH-001.3, TC-AUTH-001.4 | S1 | Not started |
-| FR-AUTH-002 | Email sign-in with throttling | M/R1 | UC-02 | US-AUTH-002 | `login` | identity | TC-AUTH-002.1, TC-AUTH-002.2, TC-AUTH-002.3 | S1 | Not started |
+| FR-AUTH-001 | Email registration | M/R1 | UC-01 | US-AUTH-001 | `register`, `resendVerification` | identity | TC-AUTH-001.1, TC-AUTH-001.2, TC-AUTH-001.3, TC-AUTH-001.4 | S1 | Implemented locally |
+| FR-AUTH-002 | Email sign-in with throttling | M/R1 | UC-02 | US-AUTH-002 | `login` | identity | TC-AUTH-002.1, TC-AUTH-002.2, TC-AUTH-002.3 | S1 | Implemented locally |
 | FR-AUTH-003 | Google sign-in | A/R3 | UC-02 | US-AUTH-003 | `oauthExchange` | identity | TC-AUTH-003.1, TC-AUTH-003.2, TC-AUTH-003.3, TC-AUTH-003.4 | S9 | Not started |
 | FR-AUTH-004 | Apple sign-in | I/R4+ | UC-02 | US-AUTH-004 | `oauthExchange` | identity | TC-AUTH-004.1, TC-AUTH-004.2, TC-AUTH-004.3 | — | Not started |
 | FR-AUTH-005 | Account linking without takeover | A/R3 | UC-02 | US-AUTH-005 | `oauthLink`, `oauthUnlink` | identity | TC-AUTH-005.1, TC-AUTH-005.2, TC-AUTH-005.3 | S9 | Not started |
-| FR-AUTH-006 | Email verification | M/R1 | UC-01 | US-AUTH-006 | `verifyEmail`, `resendVerification` | identity | TC-AUTH-006.1, TC-AUTH-006.2, TC-AUTH-006.3 | S1 | Not started |
-| FR-AUTH-007 | Password reset | M/R1 | UC-03 | US-AUTH-007 | `forgotPassword`, `resetPassword` | identity | TC-AUTH-007.1, TC-AUTH-007.2, TC-AUTH-007.3 | S1 | Not started |
-| FR-AUTH-008 | Sessions and token rotation | M/R1 | UC-03 | US-AUTH-008 | `refresh`, `logout`, `logoutAll`, `listSessions`, `revokeSession` | identity | TC-AUTH-008.1, TC-AUTH-008.2, TC-AUTH-008.3, TC-AUTH-008.4 | S1 | Not started |
+| FR-AUTH-006 | Email verification | M/R1 | UC-01 | US-AUTH-006 | `verifyEmail`, `resendVerification` | identity | TC-AUTH-006.1, TC-AUTH-006.2, TC-AUTH-006.3 | S1 | Implemented locally |
+| FR-AUTH-007 | Password reset | M/R1 | UC-03 | US-AUTH-007 | `forgotPassword`, `resetPassword` | identity | TC-AUTH-007.1, TC-AUTH-007.2, TC-AUTH-007.3 | S1 | Implemented locally |
+| FR-AUTH-008 | Sessions and token rotation | M/R1 | UC-03 | US-AUTH-008 | `refresh`, `logout`, `logoutAll`, `listSessions`, `revokeSession` | identity | TC-AUTH-008.1, TC-AUTH-008.2, TC-AUTH-008.3, TC-AUTH-008.4 | S1 | Implemented locally |
 | FR-AUTH-009 | Change password | I/R4+ | UC-03 | US-AUTH-009 | `changePassword` | identity | TC-AUTH-009.1, TC-AUTH-009.2 | — | Not started |
 | FR-AUTH-010 | TOTP multi-factor authentication | I/R4+ | UC-03 | US-AUTH-010 | — | identity | TC-AUTH-010.1 | — | Not started |
-| FR-USR-001 | Profile management | M/R1 | UC-24 | US-USR-001 | `getMe`, `updateMe` | identity | TC-USR-001.1, TC-USR-001.2, TC-USR-001.3 | S1 | Not started |
+| FR-USR-001 | Profile management | M/R1 | UC-24 | US-USR-001 | `getMe`, `updateMe` | identity | TC-USR-001.1, TC-USR-001.2, TC-USR-001.3 | S1 | Local profile implemented, shared propagation pending |
 | FR-USR-002 | Travel and app preferences | I/R4+ | UC-24 | US-USR-002 | `getMyPreferences`, `updateMyPreferences` | identity | TC-USR-002.1, TC-USR-002.2, TC-USR-002.3 | — | Not started |
 | FR-USR-003 | Notification preferences | I/R4+ | UC-18 | US-USR-003 | `updateMyPreferences` | identity | TC-USR-003.1, TC-USR-003.2 | — | Not started |
 | FR-USR-004 | Account deletion | A/R3 | UC-24 | US-USR-004 | `requestAccountDeletion`, `cancelAccountDeletion` | identity | TC-USR-004.1, TC-USR-004.2, TC-USR-004.3 | S9 | Not started |
