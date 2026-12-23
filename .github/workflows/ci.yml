@@ -29,6 +29,14 @@ jobs:
       - run: pnpm test
         env:
           TEST_DATABASE_URL: postgres://postgres:voyage_ci@127.0.0.1:5432/postgres
+      - name: Run identity browser checks against local SMTP
+        env:
+          TEST_DATABASE_URL: postgres://postgres:voyage_ci@127.0.0.1:5432/postgres
+        run: |
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/001_identity.sql
+          cd apps/web
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

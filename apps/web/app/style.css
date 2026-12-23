@@ -1,0 +1,207 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f4ed;
+  color: #242c29;
+  font:
+    500 16px/1.55 "Manrope Variable",
+    sans-serif;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100svh;
+}
+section {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding: 130px 10% 90px;
+}
+.brand,
+h1,
+h2,
+text {
+  font-family: "Fraunces Variable", serif;
+  font-weight: 500;
+}
+.brand {
+  position: absolute;
+  top: 42px;
+  left: 10%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 31px;
+  letter-spacing: -1.6px;
+  color: #254b40;
+}
+.form {
+  margin: auto;
+  width: min(100%, 404px);
+}
+h1,
+h2 {
+  font-size: clamp(39px, 3.7vw, 54px);
+  line-height: 1.07;
+  letter-spacing: -0.05em;
+  margin: 0;
+  color: #254b40;
+}
+p,
+.actions {
+  color: #55615a;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+}
+form {
+  margin-top: 36px;
+  display: grid;
+  gap: 22px;
+}
+label,
+button {
+  font:
+    700 14px/1.5 "Manrope Variable",
+    sans-serif;
+}
+input {
+  background: #fffcf6;
+  padding: 14px 16px;
+  border: 1px solid #7f8982;
+  color: inherit;
+  border-radius: 10px;
+  width: 100%;
+  margin-top: 8px;
+  font:
+    500 16px/1.5 "Manrope Variable",
+    sans-serif;
+}
+input::placeholder {
+  color: #68746d;
+}
+button {
+  background: none;
+  color: #254b40;
+  cursor: pointer;
+  border: none;
+  padding: 2px 0;
+}
+button:hover {
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #254b40;
+  outline-offset: 3px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.row button,
+.actions button,
+[role="alert"] {
+  color: #a3532f;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 52px;
+}
+.password button {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.primary {
+  margin-top: 8px;
+  background: #254b40;
+  color: #f7f4ed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  border-radius: 10px;
+  height: 56px;
+}
+.primary:hover {
+  background: #1c3a31;
+  text-decoration: none;
+}
+.primary span {
+  font-size: 24px;
+  font-weight: 400;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 14px;
+  margin-top: 24px;
+}
+.hint {
+  font-size: 14px;
+  margin-top: 7px;
+}
+aside {
+  position: relative;
+  background: #254b40;
+  color: #f7f4ed;
+  overflow: hidden;
+}
+.map {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+text {
+  fill: currentColor;
+  font-size: 19px;
+}
+footer {
+  position: absolute;
+  left: 9%;
+  bottom: 9%;
+}
+small {
+  font:
+    400 12px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.12em;
+}
+h2 {
+  color: inherit;
+  margin: 12px 0;
+  font-size: clamp(38px, 4vw, 70px);
+}
+@media (max-width: 800px) {
+  main {
+    display: block;
+  }
+  section {
+    min-height: 100svh;
+    padding: 112px 7% 56px;
+  }
+  .brand {
+    top: 28px;
+    left: 7%;
+  }
+  aside {
+    display: none;
+  }
+}

@@ -1,0 +1,90 @@
+const { test, expect } = require("@playwright/test");
+const { SMTPServer } = require("smtp-server");
+const { simpleParser } = require("mailparser");
+const { AxeBuilder } = require("@axe-core/playwright");
+const { randomUUID } = require("node:crypto");
+
+test("TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
+  page,
+}) => {
+  const messages = [];
+  const smtp = new SMTPServer({
+    disabledCommands: ["AUTH", "STARTTLS"],
+    onData(stream, _, done) {
+      simpleParser(stream).then((mail) => {
+        messages.push(mail);
+        done();
+      }, done);
+    },
+  });
+  await new Promise((resolve) => smtp.listen(3312, "127.0.0.1", resolve));
+  const email = randomUUID() + "@example.test";
+  const button = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const fill = (name, value) =>
+    page.getByLabel(name, { exact: true }).fill(value);
+  async function audit() {
+    const report = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      report.violations.map(
+        (v) => v.id + JSON.stringify(v.nodes.map((n) => n.target)),
+      ),
+    ).toEqual([]);
+  }
+  async function openMail() {
+    await expect
+      .poll(() => messages.some((m) => m.to.text.includes(email)), {
+        timeout: 10000,
+      })
+      .toBeTruthy();
+    const mail = messages.splice(
+      messages.findIndex((m) => m.to.text.includes(email)),
+      1,
+    )[0];
+    await page.goto("about:blank");
+    await page.goto(mail.text.trim());
+  }
+  try {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    await page.screenshot({ path: "test-results/login.png" });
+    await audit();
+    await button("Create an account");
+    await fill("Display name", "Sam");
+    await fill("Email address", email);
+    await fill("Password", "Blue canoe in May");
+    await audit();
+    await button("Create account");
+    await expect(page.getByText("Your profile")).toBeVisible();
+    await openMail();
+    await button("Verify email");
+    await expect(page.getByText("Email verified.")).toBeVisible();
+    await fill("Display name", "Samuel");
+    await button("Save changes");
+    await expect(page.getByText("Profile saved.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("Display name")).toHaveValue("Samuel");
+    await audit();
+    await button("Sign out");
+    await page.setViewportSize({ width: 375, height: 812 });
+    await button("Forgot password?");
+    await fill("Email address", email);
+    await button("Send reset link");
+    await expect(page.getByRole("status")).toBeVisible();
+    await openMail();
+    await fill("New password", "New blue canoe 496");
+    await button("Reset password");
+    await expect(page.getByRole("status")).toContainText("Password updated");
+    await fill("Email address", email);
+    await fill("Password", "New blue canoe 496");
+    await button("Sign in");
+    await expect(page.getByLabel("Display name")).toHaveValue("Samuel");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(375);
+  } finally {
+    smtp.close();
+  }
+});
