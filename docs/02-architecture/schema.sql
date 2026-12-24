@@ -217,7 +217,7 @@ CREATE INDEX documents_booking_idx ON documents (booking_id) WHERE booking_id IS
 CREATE TABLE saved_places (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   trip_id            uuid NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
-  provider           text NOT NULL DEFAULT 'manual' CHECK (provider IN ('manual','osm','photon','nominatim')),
+  provider           text NOT NULL DEFAULT 'manual' CHECK (provider IN ('manual','osm','photon','nominatim','geonames')),
   provider_place_id  text,
   name               text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 160),
   category           text,

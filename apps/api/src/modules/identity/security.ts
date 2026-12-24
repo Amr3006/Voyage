@@ -99,6 +99,7 @@ const catalogue = {
   UNAUTHENTICATED: [401, "Please sign in again."],
   EMAIL_TAKEN: [409, "This email is already registered."],
   RATE_LIMITED: [429, "Too many requests. Please try again later."],
+  ENTITY_DELETED:[409,"This entry has been deleted."],
   NOT_FOUND: [404, "Resource not found."],
   TRIP_ARCHIVED: [409, "Restore the archived trip before editing."],
   VERSION_CONFLICT: [

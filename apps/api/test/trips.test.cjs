@@ -68,7 +68,12 @@ test(
     const app = await NestFactory.create(AppModule, { logger: false });
     const pool = app.get(Database).pool;
     try {
-      for (const file of ["001_identity", "002_trips", "003_collaboration"])
+      for (const file of [
+        "001_identity",
+        "002_trips",
+        "003_collaboration",
+        "004_planner",
+      ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
       app.get(Delivery).onModuleDestroy();
@@ -103,6 +108,10 @@ test(
           path
             .split("?")[0]
             .replace(/^trips\/[0-9a-f-]{36}/, "trips/{tripId}")
+            .replace(
+              /itinerary-items\/[a-f0-9-]{36}/,
+              "itinerary-items/{itemId}",
+            )
             .replace(/members\/[a-f0-9-]{36}/, "members/{memberId}")
             .replace(/^invitations\/[^/]+/, "invitations/{token}");
         const shape =
@@ -517,6 +526,138 @@ test(
           } finally {
             socket.close();
           }
+        },
+      );
+      await t.test(
+        "TC-ITN-001.2 TC-ITN-002.2 TC-ITN-003.2 TC-ITN-006.1 TC-PLC-001.1 TC-MAP-002.1",
+        async () => {
+          const items = path + "/itinerary-items",
+            places = path + "/places";
+          const dayDate = (await request(owner, path, 200)).startDate;
+          const geo = "geo/places/search?q=Kyoto&lat=35&lng=135";
+          const results = await request(editor, geo, 200);
+          assert.equal(results.data[0].name, "Kyoto");
+          assert.deepEqual(await request(editor, geo, 200), results);
+          await request(editor, "geo/places/search?q=X", 422);
+          await request(null, geo, 401);
+          await request(owner, "geo/reverse?lat=35&lng=135", 200);
+          const { attribution, ...city } = results.data[0];
+          assert.ok(attribution.includes("GeoNames"));
+          await request(viewer, places, 403, "POST", city);
+          await request(owner, places, 422, "POST", { ...city, lat: 91 });
+          const place = await request(editor, places, 201, "POST", city);
+          assert.deepEqual(
+            await request(owner, places, 200, "POST", city),
+            place,
+          );
+          assert.equal((await request(viewer, places, 200)).data.length, 1);
+          const body = {
+            dayDate,
+            title: "Hike",
+            startTime: "08:20",
+            endTime: "09:00",
+            savedPlaceId: place.id,
+          };
+          await request(editor, items, 422, "POST", {
+            ...body,
+            endTime: "07:00",
+          });
+          await request(editor, items, 422, "POST", {
+            ...body,
+            dayDate: "2024-01-01",
+          });
+          await request(editor, items, 422, "POST", {
+            ...body,
+            savedPlaceId: v7(),
+          });
+          await request(viewer, items, 403, "POST", body);
+          await request(other, items, 404);
+          const headers = { "Idempotency-Key": v7() };
+          const first = await request(
+            editor,
+            items,
+            201,
+            "POST",
+            body,
+            headers,
+          );
+          assert.equal(first.durationMinutes, 40);
+          assert.equal(first.lat, city.lat);
+          assert.deepEqual(
+            await request(editor, items, 201, "POST", body, headers),
+            first,
+          );
+          await request(
+            editor,
+            items,
+            422,
+            "POST",
+            { ...body, title: "Changed" },
+            headers,
+          );
+          const url = items + "/" + first.id;
+          await request(viewer, url, 200);
+          await request(editor, url, 428, "PATCH", { title: "Walk" });
+          await request(editor, url, 409, "PATCH", { title: "Walk" }, match(2));
+          await request(
+            editor,
+            url,
+            200,
+            "PATCH",
+            {
+              title: "Walk",
+              costEstimate: { amountMinor: 1250, currency: "JPY" },
+            },
+            match(1),
+          );
+          const second = await request(owner, items, 201, "POST", {
+            title: "Tea",
+          });
+          const third = await request(editor, items, 201, "POST", {
+            title: "Lunch",
+          });
+          const moved = await Promise.all(
+            [second, third].map((m, i) =>
+              request(
+                i ? owner : editor,
+                items + "/" + m.id + "/move",
+                200,
+                "POST",
+                { dayDate, beforeItemId: first.id },
+                match(1),
+              ),
+            ),
+          );
+          assert.notEqual(moved[0].position, moved[1].position);
+          assert.ok(moved.every((m) => m.position < first.position));
+          const list = items + "?dayDate=" + dayDate + "&limit=1";
+          const page = await request(viewer, list, 200);
+          assert.ok(page.page.nextCursor);
+          await request(viewer, list + "&cursor=" + page.page.nextCursor, 200);
+          await request(viewer, items + "?includeDeleted=true", 403);
+          await request(owner, url, 204, "DELETE", null, match(2));
+          await request(editor, url, 404);
+          await request(editor, url, 409, "PATCH", { title: "Lost" }, match(2));
+          assert.ok(
+            (
+              await request(editor, items + "?includeDeleted=true", 200)
+            ).data.some((i) => i.id === first.id && i.deletedAt),
+          );
+          const restored = await request(editor, url + "/restore", 200, "POST");
+          assert.equal(restored.position, first.position);
+          await request(
+            editor,
+            url,
+            204,
+            "DELETE",
+            null,
+            match(restored.version),
+          );
+          await pool.query(
+            "UPDATE itinerary_items SET deleted_at=now()-interval '31 days' WHERE id=$1",
+            [first.id],
+          );
+          await request(editor, url + "/restore", 404, "POST");
         },
       );
       const archived = await request(owner, path + "/archive", 200, "POST");

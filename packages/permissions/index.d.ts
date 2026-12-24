@@ -3,6 +3,7 @@ export type Action =
   | "trip.read"
   | "summary"
   | "members.list"
+  | "planner.write"
   | "trip.update"
   | "members.manage"
   | "invitations.manage"

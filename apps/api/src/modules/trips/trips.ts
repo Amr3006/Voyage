@@ -1,3 +1,5 @@
+import { PlannerController } from "../itinerary/controller";
+import { GeoController, LocalCities, GeocodingProvider } from "../geo/geo";
 import {
   Controller,
   Delete,
@@ -103,7 +105,16 @@ class TripsController {
 }
 @Module({
   imports: [IdentityModule],
-  controllers: [TripsController,Collaboration],
-  providers: [MutationService, Retention],
+  controllers: [
+    TripsController,
+    Collaboration,
+    PlannerController,
+    GeoController,
+  ],
+  providers: [
+    { provide: GeocodingProvider, useClass: LocalCities },
+    MutationService,
+    Retention,
+  ],
 })
 export class TripsModule {}

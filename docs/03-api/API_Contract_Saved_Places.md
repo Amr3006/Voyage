@@ -361,7 +361,7 @@ A place saved to the trip shortlist.
 |---|---|:-:|---|---|
 | `id` | `uuid` | ✓ |  |  |
 | `tripId` | `uuid` | ✓ |  |  |
-| `provider` | `enum(manual,osm,photon,nominatim)` | ✓ |  | `osm` |
+| `provider` | `enum(manual,osm,photon,nominatim,geonames)` | ✓ |  | `osm` |
 | `providerPlaceId` | `str?` |  | e.g. osm node/way id | `node/123456` |
 | `name` | `str` | ✓ |  | `Fushimi Inari Taisha` |
 | `category` | `str?` |  |  | `attraction` |
@@ -384,7 +384,7 @@ Save a place.
 | Field | Type | Req | Rules | Example |
 |---|---|:-:|---|---|
 | `id` | `uuid` |  | Optional client UUIDv7 |  |
-| `provider` | `enum(manual,osm,photon,nominatim)` |  | default manual | `osm` |
+| `provider` | `enum(manual,osm,photon,nominatim,geonames)` |  | default manual | `osm` |
 | `providerPlaceId` | `str` |  |  | `node/123456` |
 | `name` | `str` | ✓ |  | `Fushimi Inari Taisha` |
 | `category` | `str` |  |  | `attraction` |
@@ -416,7 +416,7 @@ Geocoder result (not persisted).
 
 | Field | Type | Req | Rules | Example |
 |---|---|:-:|---|---|
-| `provider` | `enum(osm,photon,nominatim)` | ✓ |  | `photon` |
+| `provider` | `enum(osm,photon,nominatim,geonames)` | ✓ |  | `photon` |
 | `providerPlaceId` | `str` | ✓ |  | `node/123456` |
 | `name` | `str` | ✓ |  | `Fushimi Inari Taisha` |
 | `category` | `str?` |  |  | `attraction` |

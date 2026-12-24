@@ -10,6 +10,7 @@ const ownerActions = new Set([
 exports.can = (role, action) => {
   if (!["owner", "editor", "viewer"].includes(role)) return false;
   if (reads.has(action)) return true;
-  if (action === "trip.update") return role !== "viewer";
+  if (action === "planner.write" || action === "trip.update")
+    return role !== "viewer";
   return role === "owner" && ownerActions.has(action);
 };

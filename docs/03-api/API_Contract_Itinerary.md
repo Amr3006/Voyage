@@ -560,6 +560,7 @@ One entry on the itinerary timeline.
 | `costEstimate` | `→ Money?` |  | Planning estimate (not an expense) |  |
 | `version` | `int` | ✓ |  | `3` |
 | `updatedAt` | `dt` | ✓ |  | `2027-01-06T10:00:00Z` |
+| `outsideDates` | `bool` | | Moved to Ideas after dates changed | `false` |
 | `deletedAt` | `dt?` |  | Tombstone (sync/restore only) |  |
 
 <a id="schema-money"></a>

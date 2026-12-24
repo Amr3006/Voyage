@@ -2157,6 +2157,15 @@ paths:
           format: uuid
       - $ref: '#/components/parameters/IdempotencyKey'
       responses:
+        '200':
+          description: Previously saved provider result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedPlace'
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
         '201':
           description: Save a place
           content:
@@ -5014,6 +5023,7 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Trip'
           - $ref: '#/components/schemas/Member'
+          - $ref: '#/components/schemas/ItineraryItem'
         type:
           type: string
           description: URI reference identifying the problem type
@@ -6105,6 +6115,9 @@ components:
           - 'null'
           format: date-time
           description: Tombstone (sync/restore only)
+        outsideDates:
+          type: boolean
+          description: Moved to Ideas after a date change.
       additionalProperties: false
       required:
       - id
@@ -6433,6 +6446,7 @@ components:
           - osm
           - photon
           - nominatim
+          - geonames
         providerPlaceId:
           type:
           - string
@@ -6506,6 +6520,7 @@ components:
           - osm
           - photon
           - nominatim
+          - geonames
           description: default manual
         providerPlaceId:
           type: string
@@ -6566,6 +6581,7 @@ components:
           - osm
           - photon
           - nominatim
+          - geonames
         providerPlaceId:
           type: string
         name:

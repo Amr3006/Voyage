@@ -3,11 +3,79 @@ import { Injectable } from "@nestjs/common";
 import type { PoolClient } from "pg";
 import { v7 } from "uuid";
 import { z } from "zod";
-import { Problem, invalid } from "../identity/security";
+import { Problem, invalid, digest } from "../identity/security";
 import { Database } from "../identity/database";
 import { read, type Trip } from "./store";
 import { create, update, fingerprint, validateRange } from "./validation";
 
+import { writeItem, savePlace, type PlanCommand } from "../itinerary/planner";
+type Plan = {
+  action: "plan";
+  id: string;
+  operation: PlanCommand["action"] | "place";
+  key?: string;
+  itemId?: string;
+  body: unknown;
+  etag?: string;
+};
+type PlanResult = {
+  value?: { version: number };
+  status: number;
+  replay?: boolean;
+};
+async function plan(
+  db: PoolClient,
+  user: string,
+  cmd: Plan,
+): Promise<PlanResult> {
+  const trip = await read(db, user, cmd.id, "planner.write", true);
+  if (trip.archivedAt) throw new Problem("TRIP_ARCHIVED");
+  const { operation, body } = cmd;
+  const key = ["place", "add"].includes(operation)
+    ? z.string().min(8).max(128).optional().parse(cmd.key)
+    : undefined;
+  const path =
+    "/v1/trips/" +
+    trip.id +
+    (operation === "place" ? "/places" : "/itinerary-items");
+  const hash = digest(JSON.stringify(body ?? null)).toString("hex");
+  if (key) {
+    await db.query(
+      "DELETE FROM idempotency_keys WHERE user_id=$1 AND key=$2 AND created_at<=now()-interval '24 hours'",
+      [user, key],
+    );
+    const prior = (
+      await db.query(
+        "SELECT * FROM idempotency_keys WHERE user_id=$1 AND key=$2",
+        [user, key],
+      )
+    ).rows[0];
+    if (prior) {
+      if (prior.path !== path || prior.request_hash !== hash)
+        throw new Problem("IDEMPOTENCY_KEY_REUSED");
+      return {
+        value: prior.response_body,
+        status: prior.response_status,
+        replay: true,
+      };
+    }
+  }
+  const result =
+    operation === "place"
+      ? await savePlace(db, user, trip, body)
+      : await writeItem(db, user, trip, {
+          action: operation,
+          key: cmd.itemId,
+          body,
+          etag: cmd.etag,
+        });
+  if (key)
+    await db.query(
+      "INSERT INTO idempotency_keys(user_id,key,method,path,request_hash,response_status,response_body) VALUES($1,$2,'POST',$3,$4,$5,$6)",
+      [user, key, path, hash, result.status, result.value],
+    );
+  return result;
+}
 type Command =
   | { action: "create"; body: unknown; key?: string }
   | {
@@ -97,7 +165,14 @@ async function createTrip(
 
 @Injectable()
 export class MutationService {
-  async apply(db: PoolClient, user: string, cmd: Command): Promise<Result> {
+  async apply(db: PoolClient, user: string, cmd: Plan): Promise<PlanResult>;
+  async apply(db: PoolClient, user: string, cmd: Command): Promise<Result>;
+  async apply(
+    db: PoolClient,
+    user: string,
+    cmd: Command | Plan,
+  ): Promise<Result | PlanResult> {
+    if (cmd.action === "plan") return plan(db, user, cmd);
     if (cmd.action === "create") return createTrip(db, user, cmd.body, cmd.key);
     const id = z.uuid().parse(cmd.id);
     const trip = await read(db, user, id, `trip.${cmd.action}`, true);
@@ -186,6 +261,9 @@ export class Retention {
   }
   async purge() {
     await this.database.transaction(async (db) => {
+      await db.query(
+        "DELETE FROM itinerary_items WHERE deleted_at<=now()-interval '90 days'",
+      );
       await db.query(
         "DELETE FROM idempotency_keys WHERE created_at<=now()-interval '24 hours'",
       );
