@@ -107,6 +107,8 @@ export class Limits {
     if (!process.env.DATABASE_URL) throw new Problem("SERVICE_UNAVAILABLE", 30);
     const ip = req.ip;
     await this.database.limit("ip:" + ip, 300, 60, res);
+    if (operation === "preview")
+      await this.database.limit("preview:" + ip, 30, 60, res);
     if (req.path.startsWith("/v1/auth/")) {
       const account =
         email.safeParse(req.body?.email).data ??

@@ -86,6 +86,13 @@ export async function principal(header?: string) {
 }
 
 const catalogue = {
+  OWNER_REQUIRED: [409, "Transfer ownership first."],
+  MEMBER_NOT_IN_TRIP: [422, "Choose an active member."],
+  INVITATION_INVALID: [404, "Invalid invitation."],
+  INVITATION_EXPIRED: [410, "This invitation is no longer available."],
+  INVITATION_EMAIL_MISMATCH: [403, "Sign in with the invited address."],
+  EMAIL_NOT_VERIFIED: [403, "Verify your email first."],
+  ALREADY_MEMBER: [409, "You already belong to this trip."],
   VALIDATION_FAILED: [422, "Check the submitted fields or request a new link."],
   INVALID_CREDENTIALS: [401, "Incorrect email or password."],
   UNAUTHENTICATED: [401, "Please sign in again."],

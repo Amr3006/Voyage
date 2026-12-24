@@ -1,5 +1,11 @@
 const reads = new Set(["trip.read", "summary", "members.list"]);
-const ownerActions = new Set(["trip.archive", "trip.unarchive", "trip.delete"]);
+const ownerActions = new Set([
+  "members.manage",
+  "invitations.manage",
+  "trip.archive",
+  "trip.unarchive",
+  "trip.delete",
+]);
 
 exports.can = (role, action) => {
   if (!["owner", "editor", "viewer"].includes(role)) return false;

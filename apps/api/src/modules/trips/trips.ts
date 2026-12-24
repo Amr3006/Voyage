@@ -13,6 +13,7 @@ import {
   UseFilters,
   UseGuards,
 } from "@nestjs/common";
+import { Collaboration } from "./collaboration";
 import { z } from "zod";
 import type { Request, Response } from "express";
 import { Errors, IdentityModule, Limits } from "../identity/identity";
@@ -102,7 +103,7 @@ class TripsController {
 }
 @Module({
   imports: [IdentityModule],
-  controllers: [TripsController],
+  controllers: [TripsController,Collaboration],
   providers: [MutationService, Retention],
 })
 export class TripsModule {}

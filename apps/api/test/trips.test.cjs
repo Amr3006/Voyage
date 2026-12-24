@@ -68,7 +68,7 @@ test(
     const app = await NestFactory.create(AppModule, { logger: false });
     const pool = app.get(Database).pool;
     try {
-      for (const file of ["001_identity", "002_trips"])
+      for (const file of ["001_identity", "002_trips", "003_collaboration"])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
       app.get(Delivery).onModuleDestroy();
@@ -100,7 +100,11 @@ test(
         const value = await res.json();
         const route =
           "/" +
-          path.split("?")[0].replace(/^trips\/[0-9a-f-]{36}/, "trips/{tripId}");
+          path
+            .split("?")[0]
+            .replace(/^trips\/[0-9a-f-]{36}/, "trips/{tripId}")
+            .replace(/members\/[a-f0-9-]{36}/, "members/{memberId}")
+            .replace(/^invitations\/[^/]+/, "invitations/{token}");
         const shape =
           status >= 400
             ? spec.components.schemas.Problem
@@ -275,6 +279,110 @@ test(
       assert.equal(
         (await request(owner, "trips?q=SPRING", 200)).data.length,
         1,
+      );
+      await t.test(
+        "TC-INV-001.1 TC-INV-003.1 TC-INV-004.1 TC-INV-005.1 verified single-use invitations",
+        async () => {
+          const invites = path + "/invitations";
+          const input = {
+            kind: "email",
+            email: "LEE@example.test",
+            role: "viewer",
+          };
+          await request(editor, invites, 403, "POST", input);
+          const headers = { "Idempotency-Key": v7() };
+          const invite = await request(
+            owner,
+            invites,
+            201,
+            "POST",
+            input,
+            headers,
+          );
+          assert.deepEqual(
+            await request(owner, invites, 201, "POST", input, headers),
+            invite,
+          );
+          assert.equal((await request(owner, invites, 200)).data.length, 1);
+          const link = (id) =>
+            "invitations/" +
+            require("../dist/modules/identity/security").mailToken(
+              "invite:" + id,
+            );
+          assert.equal(
+            (await request(null, link(invite.id), 200)).requiresEmail,
+            "l***@example.test",
+          );
+          await request(other, link(invite.id) + "/accept", 403, "POST");
+          await pool.query("UPDATE users SET email_verified_at=now()");
+          assert.equal(
+            (await request(other, "users/me/invitations", 200)).data.length,
+            1,
+          );
+          assert.equal(
+            (await request(editor, link(invite.id) + "/accept", 403, "POST"))
+              .code,
+            "INVITATION_EMAIL_MISMATCH",
+          );
+          await request(owner, invites + "/" + invite.id, 204, "DELETE");
+          await request(other, link(invite.id) + "/accept", 410, "POST");
+          const issue = async () =>
+            link((await request(owner, invites, 201, "POST", input)).id);
+          const declined = await issue();
+          await request(other, declined + "/decline", 204, "POST");
+          await request(null, declined, 410);
+          const accept = (await issue()) + "/accept";
+          const results = await Promise.all(
+            [1, 2].map(() =>
+              fetch(origin + "/v1/" + accept, {
+                method: "POST",
+                headers: { authorization: "Bearer " + other.accessToken },
+              }),
+            ),
+          );
+          assert.deepEqual(results.map((r) => r.status).sort(), [200, 410]);
+          const { member } = await results.find((r) => r.ok).json();
+          const route = path + "/members/" + member.id;
+          await request(
+            owner,
+            route,
+            409,
+            "PATCH",
+            { role: "editor" },
+            match(2),
+          );
+          await request(
+            owner,
+            route,
+            200,
+            "PATCH",
+            { role: "editor" },
+            match(1),
+          );
+          await request(owner, path + "/leave", 409, "POST");
+          const transfer = path + "/transfer-ownership";
+          await request(owner, transfer, 200, "POST", {
+            newOwnerMemberId: member.id,
+          });
+          await request(owner, invites, 403);
+          await request(other, transfer, 200, "POST", {
+            newOwnerMemberId: people.data[0].id,
+          });
+          await request(owner, route, 204, "DELETE");
+          await request(other, path, 404);
+          assert.equal(
+            (
+              await pool.query(
+                "SELECT id FROM trip_members WHERE id=$1 AND deleted_at IS NOT NULL",
+                [member.id],
+              )
+            ).rowCount,
+            1,
+          );
+          await request(other, (await issue()) + "/accept", 200, "POST");
+          await request(other, path + "/leave", 204, "POST");
+          await request(other, path, 404);
+        },
       );
       const archived = await request(owner, path + "/archive", 200, "POST");
       assert.equal(

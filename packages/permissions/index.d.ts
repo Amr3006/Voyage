@@ -4,6 +4,8 @@ export type Action =
   | "summary"
   | "members.list"
   | "trip.update"
+  | "members.manage"
+  | "invitations.manage"
   | "trip.archive"
   | "trip.unarchive"
   | "trip.delete";

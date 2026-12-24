@@ -17,7 +17,7 @@ type Command =
       undo?: boolean;
     };
 type Result = { trip?: Trip; status: number; replay?: boolean; moved?: number };
-async function record(
+export async function record(
   db: PoolClient,
   trip: string,
   actor: string,

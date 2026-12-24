@@ -49,7 +49,11 @@ export class Mailpit extends MailPort {
       from: "Voyage <account@voyage.test>",
       to,
       subject:
-        action === "verify" ? "Verify your email" : "Reset your password",
+        action === "invite"
+          ? "Join a trip on Voyage"
+          : action === "verify"
+            ? "Verify your email"
+            : "Reset your password",
       text: link.href,
     });
   }
@@ -88,7 +92,26 @@ export class Delivery {
  WHERE id=(SELECT id FROM auth_tokens WHERE sent_at IS NULL AND consumed_at IS NULL AND expires_at>now()
  AND retry_at<=now() ORDER BY retry_at LIMIT 1 FOR UPDATE SKIP LOCKED)
  RETURNING id,purpose,(SELECT email FROM users WHERE id=auth_tokens.user_id) AS email`);
-    if (!job) return;
+    if (!job) {
+      const {
+        rows: [invite],
+      } = await this.db.pool
+        .query(`UPDATE invitations SET retry_at=now()+interval '1 minute'
+ WHERE id=(SELECT id FROM invitations WHERE status='pending' AND sent_at IS NULL AND expires_at>now()
+ AND retry_at<=now() ORDER BY retry_at LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING id,email`);
+      if (invite) {
+        await this.mail.send(
+          invite.email,
+          "invite",
+          mailToken("invite:" + invite.id),
+        );
+        await this.db.pool.query(
+          "UPDATE invitations SET sent_at=now() WHERE id=$1",
+          [invite.id],
+        );
+      }
+      return;
+    }
     await this.mail.send(
       job.email,
       job.purpose === "email_verify" ? "verify" : "reset",

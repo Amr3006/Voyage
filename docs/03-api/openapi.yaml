@@ -5010,8 +5010,10 @@ components:
       description: RFC 9457 problem+json error envelope used for every non-2xx response.
       properties:
         current:
-          description: Current trip when a conditional trip mutation conflicts.
-          $ref: '#/components/schemas/Trip'
+          description: Current entity when a conditional mutation conflicts.
+          oneOf:
+          - $ref: '#/components/schemas/Trip'
+          - $ref: '#/components/schemas/Member'
         type:
           type: string
           description: URI reference identifying the problem type
