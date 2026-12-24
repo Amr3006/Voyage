@@ -20,7 +20,12 @@ async function proxy(req: NextRequest) {
     (req.headers.get("origin") !== origin ||
       req.headers.get("x-voyage-csrf") !== "1")
   )
-    return new Response(null, { status: 403 });
+    return Response.json(
+      {
+        title: "Request blocked. Open Voyage at " + origin + " and try again.",
+      },
+      { status: 403 },
+    );
   const headers = new Headers({ "content-type": "application/json" });
   for (const name of [
     "origin",

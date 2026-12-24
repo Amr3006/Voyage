@@ -70,7 +70,13 @@ async function refresh(): Promise<Session> {
     ? navigator.locks.request("voyage-session", run)
     : run();
 }
-export default function Account({ realtime }: { realtime: string }) {
+export default function Account({
+  realtime,
+  webOrigin,
+}: {
+  realtime: string;
+  webOrigin: string;
+}) {
   const [mode, setMode] = useState<Mode>("login"),
     [session, setSession] = useState<Session | null>(null),
     [busy, setBusy] = useState(true),
@@ -95,6 +101,15 @@ export default function Account({ realtime }: { realtime: string }) {
     setVisible(false);
   }
   useEffect(() => {
+    // Keep mail links, cookies and realtime on the trusted local origin.
+    const local = new URL(location.href);
+    if (local.hostname === "127.0.0.1") {
+      local.hostname = "localhost";
+      if (local.origin === webOrigin) {
+        location.replace(local.href);
+        return;
+      }
+    }
     const handleInvite = () => {
       const link = new URLSearchParams(location.hash.slice(1));
       if (link.has("invite")) {
@@ -133,7 +148,7 @@ export default function Account({ realtime }: { realtime: string }) {
       clearTimeout(timer);
       window.removeEventListener("hashchange", handleInvite);
     };
-  }, []);
+  }, [webOrigin]);
   const [renewal, renew] = useState(0);
   // Profile edits change the user object but do not extend JWT lifetime.
   const accessToken = session?.accessToken;

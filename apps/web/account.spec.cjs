@@ -604,3 +604,26 @@ test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-00
     smtp.close();
   }
 });
+
+test("Registration from the advertised loopback address uses the trusted origin", async ({
+  page,
+  baseURL,
+}) => {
+  const local = baseURL.replace("localhost", "127.0.0.1");
+  await page.goto(local + "/register?from=local");
+  await expect(page).toHaveURL(baseURL + "/register?from=local");
+  await page.getByLabel("Display name").fill("River");
+  await page.getByLabel("Email address").fill(randomUUID() + "@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("Blue canoe in May");
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
+  await expect(page.getByRole("heading", { name: "My trips" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "My trips" })).toBeVisible();
+  const blocked = await page.request.post("/api/auth/register", {
+    headers: { origin: local, "x-voyage-csrf": "1" },
+    data: {},
+  });
+  expect(blocked.status()).toBe(403);
+});
