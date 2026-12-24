@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 async function proxy(req: NextRequest) {
   let path = req.nextUrl.pathname.slice(4);
   if (
-    !/^\/(auth\/[a-z0-9/-]+|users\/me(?:\/invitations)?|invitation(?:\/(?:accept|decline))?|trips(?:\/[a-f0-9-]{36}(?:\/(?:summary|(?:members|invitations)(?:\/[a-f0-9-]{36})?|leave|transfer-ownership|archive|unarchive))?)?)$/.test(
+    !/^\/(auth\/[a-z0-9/-]+|geo\/(?:places\/search|reverse)|users\/me(?:\/invitations)?|invitation(?:\/(?:accept|decline))?|trips(?:\/[a-f0-9-]{36}(?:\/(?:summary|places|itinerary-items(?:\/[a-f0-9-]{36}(?:\/(?:move|restore))?)?|(?:members|invitations)(?:\/[a-f0-9-]{36})?|leave|transfer-ownership|archive|unarchive))?)?)$/.test(
       path,
     )
   )

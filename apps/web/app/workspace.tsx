@@ -1,3 +1,4 @@
+import { Planner } from "./planner";
 import { io } from "socket.io-client";
 import { Invitation } from "./invitation";
 import { useEffectEvent, useEffect, useState, useRef } from "react";
@@ -11,6 +12,8 @@ export type Trip = {
   id: string;
   title: string;
   destinationName: string;
+  destinationLat: number | null;
+  destinationLng: number | null;
   startDate: string;
   endDate: string;
   description: string | null;
@@ -132,6 +135,7 @@ export function Workspace({
   const [notice, setNotice] = useState("");
   const [view, setView] = useState<View | null>(null);
   const [edit, setEdit] = useState<Trip | boolean>(false);
+  const [planning, setPlanning] = useState(false);
   const [grid, setGrid] = useState(false);
   const [revision, reload] = useState(0);
   const [undo, setUndo] = useState<Trip | null>(null);
@@ -236,6 +240,7 @@ export function Workspace({
   }
   function back() {
     generation.current++;
+    setPlanning(false);
     setItems([]);
     setEdit(false);
     setError("");
@@ -471,224 +476,252 @@ export function Workspace({
         )}
         {trip && view ? (
           <div>
-            <div className="feature">
-              <Postcard variant={variant(trip)} />
-              <div className="caption">
-                <small>
-                  {bucket(trip)} · {trip.myRole}
-                </small>
-                <h2>{trip.destinationName}</h2>
-                <p>{dates(trip)}</p>
-              </div>
-            </div>
-            <div className="overview">
-              <article>
-                <h2>Trip details</h2>
-                <dl>
-                  <dt>Time zone</dt>
-                  <dd>{trip.timezone}</dd>
-                  <dt>Base currency</dt>
-                  <dd>{trip.baseCurrency}</dd>
-                  <dt>Itinerary items</dt>
-                  <dd>{view.itemCount}</dd>
-                  <dt>Ideas</dt>
-                  <dd>{view.unscheduledCount}</dd>
-                </dl>
-                {trip.description && (
-                  <p className="description">{trip.description}</p>
-                )}
-              </article>
-              <article>
-                <h2>Members ({view.members.length})</h2>
-                <ul>
-                  {view.members.map((m) => (
-                    <li className="person" key={m.id}>
-                      <Avatar
-                        name={m.displayName}
-                        url={m.avatarUrl}
-                        color={m.colorToken}
-                      />
-                      <div>
-                        {m.displayName}
-                        {m.kind === "placeholder" ? " (placeholder)" : ""}
-                        <p>Joined {date(m.joinedAt)}</p>
-                      </div>
-                      <b>{m.role}</b>
-                      {trip.myRole === "owner" &&
-                        !trip.archivedAt &&
-                        m.role !== "owner" &&
-                        m.kind === "user" && (
-                          <fieldset
-                            disabled={pending || !online}
-                            className="sharing"
-                            aria-label={"Manage " + m.displayName}
-                          >
-                            <button
-                              onClick={() =>
-                                manage(
-                                  "members/" + m.id,
-                                  "PATCH",
-                                  {
-                                    role:
-                                      m.role === "viewer" ? "editor" : "viewer",
-                                  },
-                                  m.version,
-                                )
-                              }
-                            >
-                              Make {m.role === "viewer" ? "editor" : "viewer"}
-                            </button>
-                            <button
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    "Transfer ownership to " +
-                                      m.displayName +
-                                      "? You will become an editor.",
-                                  )
-                                )
-                                  manage("transfer-ownership", "POST", {
-                                    newOwnerMemberId: m.id,
-                                  });
-                              }}
-                            >
-                              Transfer ownership
-                            </button>
-                            <button
-                              className="danger"
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    "Remove " +
-                                      m.displayName +
-                                      " from this trip?",
-                                  )
-                                )
-                                  manage("members/" + m.id, "DELETE");
-                              }}
-                            >
-                              Remove
-                            </button>
-                          </fieldset>
-                        )}
-                    </li>
-                  ))}
-                </ul>
-                {!trip.archivedAt &&
-                  (trip.myRole === "owner" ? (
-                    <>
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const data = new FormData(e.currentTarget);
-                          manage("invitations", "POST", {
-                            kind: "email",
-                            email: data.get("email"),
-                            role: data.get("role"),
-                            expiresInDays: Number(data.get("expiry")),
-                          });
-                        }}
-                      >
-                        <fieldset
-                          disabled={pending || !online}
-                          className="sharing"
-                        >
-                          <legend>Invite by email</legend>
-                          <label>
-                            Email address
-                            <input
-                              name="email"
-                              type="email"
-                              required
-                              maxLength={254}
-                            />
-                          </label>
-                          <label>
-                            Role
-                            <select name="role">
-                              <option value="viewer">Viewer</option>
-                              <option value="editor">Editor</option>
-                            </select>
-                          </label>
-                          <label>
-                            Expires in days
-                            <input
-                              name="expiry"
-                              type="number"
-                              required
-                              min={1}
-                              max={30}
-                              defaultValue={7}
-                            />
-                          </label>
-                          <button className="solid">Send invitation</button>
-                        </fieldset>
-                        <p>
-                          Viewers can read the trip. Editors can also change
-                          trip details.
-                        </p>
-                      </form>
-                      {view.invitations.length > 0 && (
-                        <>
-                          <h3>Pending invitations</h3>
-                          {view.invitations.map((i) => (
-                            <div className="person" key={i.id}>
-                              <span>
-                                {i.email} · {i.role}
-                                <br />
-                                Expires {date(i.expiresAt)}
-                              </span>
-                              <button
+            <nav className="trip-tabs" aria-label="Trip views">
+              <button
+                aria-pressed={!planning}
+                onClick={() => setPlanning(false)}
+              >
+                Overview
+              </button>
+              <button aria-pressed={planning} onClick={() => setPlanning(true)}>
+                Day planner
+              </button>
+            </nav>
+            {planning ? (
+              <Planner
+                key={trip.id}
+                trip={trip}
+                online={online}
+                token={token}
+              />
+            ) : (
+              <>
+                <div className="feature">
+                  <Postcard variant={variant(trip)} />
+                  <div className="caption">
+                    <small>
+                      {bucket(trip)} · {trip.myRole}
+                    </small>
+                    <h2>{trip.destinationName}</h2>
+                    <p>{dates(trip)}</p>
+                  </div>
+                </div>
+                <div className="overview">
+                  <article>
+                    <h2>Trip details</h2>
+                    <dl>
+                      <dt>Time zone</dt>
+                      <dd>{trip.timezone}</dd>
+                      <dt>Base currency</dt>
+                      <dd>{trip.baseCurrency}</dd>
+                      <dt>Itinerary items</dt>
+                      <dd>{view.itemCount}</dd>
+                      <dt>Ideas</dt>
+                      <dd>{view.unscheduledCount}</dd>
+                    </dl>
+                    {trip.description && (
+                      <p className="description">{trip.description}</p>
+                    )}
+                  </article>
+                  <article>
+                    <h2>Members ({view.members.length})</h2>
+                    <ul>
+                      {view.members.map((m) => (
+                        <li className="person" key={m.id}>
+                          <Avatar
+                            name={m.displayName}
+                            url={m.avatarUrl}
+                            color={m.colorToken}
+                          />
+                          <div>
+                            {m.displayName}
+                            {m.kind === "placeholder" ? " (placeholder)" : ""}
+                            <p>Joined {date(m.joinedAt)}</p>
+                          </div>
+                          <b>{m.role}</b>
+                          {trip.myRole === "owner" &&
+                            !trip.archivedAt &&
+                            m.role !== "owner" &&
+                            m.kind === "user" && (
+                              <fieldset
                                 disabled={pending || !online}
-                                onClick={() =>
-                                  confirm(
-                                    "Revoke the invitation to " + i.email + "?",
-                                  ) && manage("invitations/" + i.id, "DELETE")
-                                }
+                                className="sharing"
+                                aria-label={"Manage " + m.displayName}
                               >
-                                Revoke
-                              </button>
-                            </div>
-                          ))}
+                                <button
+                                  onClick={() =>
+                                    manage(
+                                      "members/" + m.id,
+                                      "PATCH",
+                                      {
+                                        role:
+                                          m.role === "viewer"
+                                            ? "editor"
+                                            : "viewer",
+                                      },
+                                      m.version,
+                                    )
+                                  }
+                                >
+                                  Make{" "}
+                                  {m.role === "viewer" ? "editor" : "viewer"}
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    if (
+                                      confirm(
+                                        "Transfer ownership to " +
+                                          m.displayName +
+                                          "? You will become an editor.",
+                                      )
+                                    )
+                                      manage("transfer-ownership", "POST", {
+                                        newOwnerMemberId: m.id,
+                                      });
+                                  }}
+                                >
+                                  Transfer ownership
+                                </button>
+                                <button
+                                  className="danger"
+                                  onClick={() => {
+                                    if (
+                                      confirm(
+                                        "Remove " +
+                                          m.displayName +
+                                          " from this trip?",
+                                      )
+                                    )
+                                      manage("members/" + m.id, "DELETE");
+                                  }}
+                                >
+                                  Remove
+                                </button>
+                              </fieldset>
+                            )}
+                        </li>
+                      ))}
+                    </ul>
+                    {!trip.archivedAt &&
+                      (trip.myRole === "owner" ? (
+                        <>
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const data = new FormData(e.currentTarget);
+                              manage("invitations", "POST", {
+                                kind: "email",
+                                email: data.get("email"),
+                                role: data.get("role"),
+                                expiresInDays: Number(data.get("expiry")),
+                              });
+                            }}
+                          >
+                            <fieldset
+                              disabled={pending || !online}
+                              className="sharing"
+                            >
+                              <legend>Invite by email</legend>
+                              <label>
+                                Email address
+                                <input
+                                  name="email"
+                                  type="email"
+                                  required
+                                  maxLength={254}
+                                />
+                              </label>
+                              <label>
+                                Role
+                                <select name="role">
+                                  <option value="viewer">Viewer</option>
+                                  <option value="editor">Editor</option>
+                                </select>
+                              </label>
+                              <label>
+                                Expires in days
+                                <input
+                                  name="expiry"
+                                  type="number"
+                                  required
+                                  min={1}
+                                  max={30}
+                                  defaultValue={7}
+                                />
+                              </label>
+                              <button className="solid">Send invitation</button>
+                            </fieldset>
+                            <p>
+                              Viewers can read the trip. Editors can also change
+                              trip details.
+                            </p>
+                          </form>
+                          {view.invitations.length > 0 && (
+                            <>
+                              <h3>Pending invitations</h3>
+                              {view.invitations.map((i) => (
+                                <div className="person" key={i.id}>
+                                  <span>
+                                    {i.email} · {i.role}
+                                    <br />
+                                    Expires {date(i.expiresAt)}
+                                  </span>
+                                  <button
+                                    disabled={pending || !online}
+                                    onClick={() =>
+                                      confirm(
+                                        "Revoke the invitation to " +
+                                          i.email +
+                                          "?",
+                                      ) &&
+                                      manage("invitations/" + i.id, "DELETE")
+                                    }
+                                  >
+                                    Revoke
+                                  </button>
+                                </div>
+                              ))}
+                            </>
+                          )}
                         </>
-                      )}
-                    </>
-                  ) : (
+                      ) : (
+                        <button
+                          disabled={pending || !online}
+                          onClick={() => {
+                            if (
+                              confirm(
+                                "Leave this trip? You will need a new invitation to return.",
+                              )
+                            )
+                              manage("leave", "POST");
+                          }}
+                        >
+                          Leave trip
+                        </button>
+                      ))}
+                  </article>
+                </div>
+                {trip.archivedAt && <p>Archived trips are read-only.</p>}
+                {trip.myRole === "owner" && (
+                  <div className="manage">
                     <button
                       disabled={pending || !online}
-                      onClick={() => {
-                        if (
-                          confirm(
-                            "Leave this trip? You will need a new invitation to return.",
-                          )
-                        )
-                          manage("leave", "POST");
-                      }}
+                      onClick={() =>
+                        action(trip.archivedAt ? "unarchive" : "archive")
+                      }
                     >
-                      Leave trip
+                      {trip.archivedAt ? "Restore trip" : "Archive trip"}
                     </button>
-                  ))}
-              </article>
-            </div>
-            {trip.archivedAt && <p>Archived trips are read-only.</p>}
-            {trip.myRole === "owner" && (
-              <div className="manage">
-                <button
-                  disabled={pending || !online}
-                  onClick={() =>
-                    action(trip.archivedAt ? "unarchive" : "archive")
-                  }
-                >
-                  {trip.archivedAt ? "Restore trip" : "Archive trip"}
-                </button>
-                <button
-                  className="danger"
-                  disabled={pending || !online}
-                  onClick={() => action("delete")}
-                >
-                  Delete trip
-                </button>
-              </div>
+                    <button
+                      className="danger"
+                      disabled={pending || !online}
+                      onClick={() => action("delete")}
+                    >
+                      Delete trip
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         ) : (

@@ -349,6 +349,22 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 two travellers share a trip", async (
       .first()
       .click();
     await expect(other.getByText("Members (2)")).toBeVisible();
+    await click(other, "Day planner");
+    await expect(
+      other.getByText("No stops planned for this day."),
+    ).toBeVisible();
+    await expect(other.getByRole("button", { name: "Add stop" })).toHaveCount(
+      0,
+    );
+    await click(page, "Day planner");
+    await click(page, "Add stop");
+    await page.getByLabel("Stop title").fill("Sunrise hike");
+    await click(page, "Save stop");
+    await expect(
+      other.getByRole("button", { name: "1. Sunrise hike" }),
+    ).toBeVisible({ timeout: 2000 });
+    await click(page, "Overview");
+    await click(other, "Overview");
     await click(page, "Make editor");
     await expect(other.getByRole("button", { name: "Edit trip" })).toBeVisible({
       timeout: 2000,
@@ -379,6 +395,212 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 two travellers share a trip", async (
     await expect(other.getByText("Cliff walks")).toHaveCount(0);
   } finally {
     await context.close();
+    smtp.close();
+  }
+});
+
+test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-006.2 TC-MAP-001.1 TC-MAP-002.3 TC-MAP-005.1 TC-PLC-001.3 plan a day", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(75000);
+  const smtp = new SMTPServer({
+    disabledCommands: ["AUTH", "STARTTLS"],
+    onData(stream, _, done) {
+      stream.on("end", done);
+      stream.resume();
+    },
+  });
+  await new Promise((resolve) => smtp.listen(3312, "127.0.0.1", resolve));
+  try {
+    const { owner, trip } = require("../../tools/demo.cjs")();
+    const post = async (path, body, access) => {
+      const res = await page.request.post("/api/" + path, {
+        data: body,
+        headers: {
+          origin: baseURL,
+          "x-voyage-csrf": "1",
+          ...(access ? { authorization: "Bearer " + access } : {}),
+        },
+      });
+      expect(res.status()).toBe(201);
+      return res.json();
+    };
+    const { accessToken } = await post("auth/register", owner);
+    const { id } = await post(
+      "trips",
+      {
+        ...trip,
+        endDate: "2090-05-08",
+        destinationLat: 44.12,
+        destinationLng: 9.73,
+      },
+      accessToken,
+    );
+    for (const [n, title] of [
+      "Harbour",
+      "Terraces",
+      "Lighthouse",
+      "Bay",
+      "Lookout",
+    ].entries())
+      await post(
+        "trips/" + id + "/itinerary-items",
+        {
+          title,
+          dayDate: trip.startDate,
+          lat: 44.06 + n * 0.025,
+          lng: 9.85 - n * 0.045,
+          ...(!n ? { startTime: "08:30", durationMinutes: 90 } : {}),
+        },
+        accessToken,
+      );
+    const btn = (name) => page.getByRole("button", { name, exact: true });
+    const audit = async () => {
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      expect(
+        violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+      ).toEqual([]);
+    };
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto("/");
+    await page
+      .getByRole("button", { name: new RegExp(trip.title) })
+      .first()
+      .click();
+    await btn("Day planner").click();
+    await expect(page.locator(".rail button")).toHaveCount(8);
+    await btn("Add stop").click();
+    await page.getByLabel("Stop title").fill("Breakfast");
+    await page.getByLabel("Start time").fill("09:00");
+    await page.getByLabel("End time").fill("09:40");
+    await page.getByLabel("Latitude").fill("44.18");
+    await page.getByLabel("Longitude").fill("9.61");
+    await btn("Save stop").click();
+    await expect(page.getByText("Time overlap")).toHaveCount(2);
+    await expect(btn("Fit map")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(".pin")).toHaveCount(6);
+    await page.screenshot({ path: "test-results/planner.png", fullPage: true });
+    await btn("Stop 2 · Terraces").click();
+    await expect(btn("2. Terraces")).toBeFocused();
+    await btn("1. Harbour").click();
+    await expect(btn("Stop 1 · Harbour")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await audit();
+    await btn("Move Terraces up").press("Enter");
+    await expect(btn("1. Terraces")).toBeVisible();
+    await page
+      .locator(".timeline")
+      .evaluate((el) => el.scrollIntoView({ block: "start" }));
+    const handle = await btn("Drag Terraces").boundingBox();
+    const target = await btn("2. Harbour").boundingBox();
+    await page.mouse.move(handle.x + 8, handle.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + 8, target.y + 10, { steps: 16 });
+    await expect(page.locator(".drop-here")).toContainText("Harbour");
+    await page.mouse.up();
+    await expect(btn("1. Harbour")).toBeVisible();
+    await page.getByLabel("Move Terraces to day").selectOption("");
+    await expect(btn("1. Terraces")).toBeVisible();
+    await btn("Delete").click();
+    await btn("Undo").click();
+    await expect(btn("1. Terraces")).toBeVisible();
+    await btn("Edit").click();
+    await page.getByLabel("Stop title").fill("Vineyard");
+    await btn("Save stop").click();
+    await expect(btn("1. Vineyard")).toBeVisible();
+    const queries = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/geo/places/search")) queries.push(req.url());
+    });
+    await page
+      .getByLabel("Find a city or town")
+      .pressSequentially("Genoa", { delay: 35 });
+    await btn("Save Genoa").first().click();
+    expect(queries).toHaveLength(1);
+    await expect(page.locator(".saved-pin")).toHaveCount(1);
+    await btn("Add to Ideas").click();
+    await btn("Save stop").click();
+    await expect(btn("2. Genoa")).toBeVisible();
+    await page
+      .locator(".plan-map")
+      .click({ button: "right", position: { x: 120, y: 120 } });
+    await expect(page.getByLabel("Latitude")).not.toHaveValue("");
+    await btn("Cancel").click();
+    await btn("＋ Enter place manually").click();
+    await page.getByLabel("Place name").fill("Cliff");
+    await page.getByLabel("Latitude").fill("44.153");
+    await page.getByLabel("Longitude").fill("9.72");
+    await btn("Save place").click();
+    await expect(page.getByText("Saved places (2)")).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.screenshot({
+      path: "test-results/planner-mobile.png",
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(375);
+    await audit();
+    // TC-MAP-001.2 local rendering probe only. Avoid creating 300 real places.
+    await btn("Overview").click();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.route("**/places?limit=100*", (route) => {
+      const start = Number(
+        new URL(route.request().url()).searchParams.get("cursor"),
+      );
+      return route.fulfill({
+        json: {
+          data: Array.from({ length: 100 }, (_, index) => {
+            const n = index + start;
+            return {
+              name: "Pin " + n,
+              id: "test-" + n,
+              lat: 43 + (n % 15) * 0.1,
+              lng: 9 + Math.floor(n / 15) * 0.1,
+            };
+          }),
+          page: {
+            limit: 100,
+            nextCursor: start === 200 ? null : String(start + 100),
+          },
+        },
+      });
+    });
+    await btn("Day planner").click();
+    await expect(page.locator(".saved-pin")).toHaveCount(300);
+    await expect(btn("Fit map")).toBeVisible();
+    await page.locator(".plan-map").scrollIntoViewIfNeeded();
+    const box = await page.locator(".plan-map").boundingBox();
+    await page.mouse.move(box.x + 130, box.y + 140);
+    await page.mouse.down();
+    const frames = page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const begin = performance.now();
+          let count = 0;
+          function tick(t) {
+            count++;
+            if (t - begin > 1000)
+              resolve(Math.round((1000 * count) / (t - begin)));
+            else requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }),
+    );
+    await page.mouse.move(box.x + 320, box.y + 210, { steps: 70 });
+    await page.mouse.up();
+    console.log(
+      "300 saved pins, headless browser rAF/s during pan:",
+      await frames,
+    );
+    expect(errors).toEqual([]);
+  } finally {
     smtp.close();
   }
 });

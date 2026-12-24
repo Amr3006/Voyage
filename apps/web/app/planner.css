@@ -1,0 +1,260 @@
+.trip-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.trip-tabs button {
+  padding: 10px 0;
+  border-bottom: 3px solid transparent;
+}
+.trip-tabs [aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: 146px minmax(280px, 1fr) minmax(320px, 1.15fr);
+  gap: clamp(14px, 2vw, 32px);
+  align-items: start;
+}
+.planner .rail {
+  max-height: 74vh;
+  overflow: auto;
+  padding: 6px;
+}
+.rail button,
+.place-row,
+.stop-actions,
+.stop {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.rail button,
+.place-row {
+  justify-content: space-between;
+}
+.rail button {
+  padding: 10px;
+  width: 100%;
+  border-radius: 8px;
+}
+.rail [aria-pressed="true"],
+.workspace .fit {
+  background: var(--ink);
+  color: var(--paper);
+}
+.planner h2,
+.plan-editor h2 {
+  font-size: 30px;
+}
+.planner .tools {
+  margin: 12px 0;
+}
+.planner small,
+.entry small,
+.shortlist small {
+  display: block;
+  font:
+    400 12px/1.6 "IBM Plex Mono",
+    monospace;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.planner ol {
+  padding: 0;
+  list-style: none;
+}
+.stop {
+  position: relative;
+  background: var(--paper);
+  margin-bottom: 12px;
+  border-radius: 10px;
+  align-items: start;
+}
+.entry {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-left: 3px solid var(--line);
+}
+.chosen,
+.place-row:has([aria-pressed="true"]) {
+  border-color: var(--ink);
+  background: #e5ede6;
+}
+.entry-name {
+  display: block;
+  font:
+    500 22px/1.2 "Fraunces Variable",
+    serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.entry p,
+.shortlist p {
+  margin: 5px 0;
+  white-space: pre-wrap;
+}
+.grip {
+  font-size: 22px;
+  cursor: grab;
+  touch-action: none;
+  padding: 6px;
+}
+.stop-actions {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.stop-actions button[aria-label] {
+  font-size: 20px;
+  min-width: 28px;
+}
+.workspace .stop-actions select {
+  width: auto;
+  flex: 1;
+  min-width: 118px;
+  max-width: 180px;
+  font-size: 14px;
+  padding: 7px;
+  margin: 0;
+}
+.planner strong.warning,
+.undo-bar {
+  display: inline-block;
+  background: #fae4d5;
+  color: #733819;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font:
+    700 12px/1.5 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0;
+}
+.drop-here {
+  outline: 2px dashed var(--ink);
+  outline-offset: -2px;
+}
+.plan-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.plan-pair label,
+.plan-grid > * {
+  min-width: 0;
+}
+.plan-editor form {
+  margin-top: 16px;
+  gap: 12px;
+}
+.place-row {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.place-row button {
+  text-align: left;
+}
+.shortlist h3 {
+  margin-bottom: 4px;
+}
+.shortlist > small {
+  margin-top: 14px;
+}
+.map-frame {
+  position: relative;
+  margin-bottom: 20px;
+}
+.map-frame > small {
+  margin-top: 8px;
+}
+.plan-map {
+  height: clamp(300px, 46vh, 560px);
+  border-radius: 12px;
+  background: #c3dcd8;
+}
+.workspace .fit {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.plan-map .pin {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  background: #254b40;
+  color: white;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px #20383055;
+  z-index: 2;
+}
+.plan-map .saved-pin {
+  background: #844124;
+  z-index: 1;
+}
+.plan-map .pin[aria-pressed="true"] {
+  outline: 3px solid #242c29;
+  outline-offset: 2px;
+  z-index: 3;
+}
+.plan-map .pin:focus-visible {
+  outline: 3px solid #242c29;
+  outline-offset: 4px;
+}
+.workspace .maplibregl-ctrl button {
+  min-height: 29px;
+}
+@media (max-width: 980px) {
+  .plan-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .plan-grid nav {
+    grid-column: 1/-1;
+  }
+  .rail {
+    display: flex;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 720px) {
+  .plan-grid {
+    display: block;
+  }
+  .shortlist {
+    margin-top: 28px;
+  }
+  .rail {
+    margin-bottom: 20px;
+  }
+  .planner .tools {
+    flex-wrap: wrap;
+  }
+}
+
+.plan-map .town {
+  font:
+    700 12px/1.15 "Manrope Variable",
+    sans-serif;
+  color: #254b40;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px #fffcf6,
+    0 0 6px #fffcf6,
+    0 0 8px #fffcf6;
+}
+@media (min-width: 981px) {
+  .plan-grid nav,
+  .plan-grid .shortlist {
+    position: sticky;
+    top: 16px;
+  }
+  .plan-grid .shortlist {
+    max-height: calc(100svh - 32px);
+    overflow: auto;
+    padding: 6px;
+  }
+}

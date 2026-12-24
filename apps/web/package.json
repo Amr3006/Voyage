@@ -2,6 +2,7 @@
   "name": "@voyage/web",
   "private": true,
   "scripts": {
+    "test": "node --test plan-data.unit.mjs",
     "build": "next build --webpack",
     "dev": "next dev --webpack",
     "start": "next start",
@@ -12,6 +13,7 @@
     "@fontsource-variable/fraunces": "^5",
     "@fontsource-variable/manrope": "^5",
     "@fontsource/ibm-plex-mono": "^5",
+    "all-the-cities": "3.1.0",
     "maplibre-gl": "6.23.0",
     "next": "16.5.3",
     "react": "19.3.1",

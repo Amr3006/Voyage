@@ -660,6 +660,32 @@ test(
           await request(editor, url + "/restore", 404, "POST");
         },
       );
+      await t.test(
+        "TC-ITN-003.1 normalize tied keys under the trip lock",
+        async () => {
+          const route = path + "/itinerary-items";
+          const dayDate = "2090-03-21";
+          const { rows } = await pool.query(
+            "INSERT INTO itinerary_items(trip_id,day_date,position,title,created_by) SELECT $1,$2,'a0','Tied',$3 FROM generate_series(1,2) RETURNING id",
+            [a.id, dayDate, owner.user.id],
+          );
+          const ids = rows.map((r) => r.id).sort();
+          await request(owner, route, 201, "POST", {
+            title: "Between",
+            dayDate,
+            beforeItemId: ids[1],
+          });
+          const list = (
+            await request(owner, route + "?dayDate=" + dayDate, 200)
+          ).data;
+          assert.equal(list[1].title, "Between");
+          assert.ok(
+            list[0].position < list[1].position &&
+              list[1].position < list[2].position,
+          );
+          assert.equal(list[2].version, 2);
+        },
+      );
       const archived = await request(owner, path + "/archive", 200, "POST");
       assert.equal(
         (await request(owner, "trips?bucket=archived", 200)).data.length,
@@ -678,6 +704,14 @@ test(
         ).code,
         "TRIP_ARCHIVED",
       );
+      await request(editor, path + "/itinerary-items", 409, "POST", {
+        title: "Locked",
+      });
+      await request(owner, path + "/places", 409, "POST", {
+        name: "Locked",
+        lat: 0,
+        lng: 0,
+      });
       const restored = await request(owner, path + "/unarchive", 200, "POST");
       await request(owner, path, 204, "DELETE", null, match(restored.version));
       await request(owner, path, 404);

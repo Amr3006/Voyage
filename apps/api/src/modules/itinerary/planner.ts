@@ -270,6 +270,11 @@ export async function writeItem(
 ) {
   const { action, body } = cmd;
   const input = action === "add" ? create.parse(body) : undefined;
+  if (
+    input &&
+    Object.entries(input).some(([k, v]) => v === null && k !== "dayDate")
+  )
+    throw invalid();
   const key = input?.id ?? (input ? v7() : z.uuid().parse(cmd.key));
   const old = input ? null : await getItem(db, trip.id, key, true);
   if (old) {
