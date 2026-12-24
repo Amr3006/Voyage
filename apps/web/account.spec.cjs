@@ -233,3 +233,152 @@ test("Deployment checks reach both production servers and the same-site proxy", 
     stdio: "inherit",
   });
 });
+
+test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 two travellers share a trip", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(60000);
+  const { owner, guest, trip } = require("../../tools/demo.cjs")();
+  const messages = [];
+  const smtp = new SMTPServer({
+    disabledCommands: ["AUTH", "STARTTLS"],
+    onData(stream, _, done) {
+      PostalMime.parse(require("node:stream").Readable.toWeb(stream)).then(
+        (mail) => {
+          messages.push(mail);
+          done();
+        },
+        done,
+      );
+    },
+  });
+  await new Promise((resolve) => smtp.listen(3312, "127.0.0.1", resolve));
+  const context = await browser.newContext({ baseURL });
+  const other = await context.newPage();
+  const click = (p, name) =>
+    p.getByRole("button", { name, exact: true }).click();
+  async function mail(action) {
+    const find = () =>
+      messages.find(
+        (m) =>
+          m.to.some((t) => t.address === guest.email) &&
+          m.text.includes("#" + action + "="),
+      );
+    await expect.poll(() => !!find(), { timeout: 16000 }).toBeTruthy();
+    await other.goto("about:blank");
+    await other.goto(find().text.trim());
+  }
+  async function post(p, path, body, access) {
+    const r = await p.request.post("/api/" + path, {
+      data: body,
+      headers: {
+        origin: baseURL,
+        "x-voyage-csrf": "1",
+        ...(access ? { Authorization: "Bearer " + access } : {}),
+      },
+    });
+    expect(r.status()).toBe(201);
+    return r.json();
+  }
+  try {
+    const account = await post(page, "auth/register", owner);
+    await post(page, "trips", trip, account.accessToken);
+    await post(other, "auth/register", guest);
+    await mail("verify");
+    await click(other, "Verify email");
+    await expect(other.getByText("Email verified.")).toBeVisible();
+    await page.goto("/profile");
+    await expect(page.getByLabel("Display name")).toHaveValue(
+      owner.displayName,
+    );
+    for (const [width, height] of [
+      [1280, 1400],
+      [1920, 880],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.screenshot({
+        path: "test-results/profile-" + width + ".png",
+        fullPage: true,
+      });
+      const panel = await page.locator("aside").boundingBox();
+      const caption = await page.locator("aside footer").boundingBox();
+      for (const label of await page.locator(".map text").all()) {
+        const rect = await label.boundingBox();
+        expect(rect.x).toBeGreaterThan(panel.x);
+        expect(rect.x + rect.width).toBeLessThan(panel.x + panel.width);
+        expect(rect.y + rect.height).toBeLessThan(caption.y);
+      }
+    }
+    await click(page, "← My trips");
+    await page
+      .getByRole("button", { name: new RegExp(trip.title) })
+      .first()
+      .click();
+    await page.getByLabel("Email address").fill(guest.email);
+    await click(page, "Send invitation");
+    await expect(page.getByText("Pending invitations")).toBeVisible();
+    const audit = async (p) => {
+      const result = await new AxeBuilder({ page: p })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      expect(
+        result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+      ).toEqual([]);
+    };
+    await audit(page);
+    await mail("invite");
+    await expect(other.getByText("Accept invitation")).toBeVisible();
+    await audit(other);
+    await click(other, "Accept invitation");
+    await expect(
+      other.getByRole("heading", { name: trip.title }),
+    ).toBeVisible();
+    await expect(page.getByText("Members (2)")).toBeVisible({ timeout: 2000 });
+    await audit(page);
+    await click(other, "Your profile");
+    await other.getByLabel("Display name").fill("Noor Day");
+    await click(other, "Save changes");
+    await expect(
+      page.getByRole("group", { name: "Manage Noor Day" }),
+    ).toBeVisible({ timeout: 2000 });
+    await click(other, "← My trips");
+    await other
+      .getByRole("button", { name: new RegExp(trip.title) })
+      .first()
+      .click();
+    await expect(other.getByText("Members (2)")).toBeVisible();
+    await click(page, "Make editor");
+    await expect(other.getByRole("button", { name: "Edit trip" })).toBeVisible({
+      timeout: 2000,
+    });
+    await click(page, "Edit trip");
+    await page.getByLabel("Trip title").fill("Coastal paths");
+    await click(page, "Save changes");
+    await expect(
+      other.getByRole("heading", { name: "Coastal paths" }),
+    ).toBeVisible({ timeout: 2000 });
+    await other.context().setOffline(true);
+    await expect(other.getByText(/Offline. Reconnect/)).toBeVisible();
+    await click(page, "Edit trip");
+    await page.getByLabel("Trip title").fill("Cliff walks");
+    await click(page, "Save changes");
+    await expect(
+      page.getByRole("heading", { name: "Cliff walks" }),
+    ).toBeVisible();
+    await other.context().setOffline(false);
+    await expect(
+      other.getByRole("heading", { name: "Cliff walks" }),
+    ).toBeVisible();
+    page.once("dialog", (d) => d.accept());
+    await click(page, "Remove");
+    await expect(
+      other.getByText("You no longer have access to this trip."),
+    ).toBeVisible({ timeout: 1000 });
+    await expect(other.getByText("Cliff walks")).toHaveCount(0);
+  } finally {
+    await context.close();
+    smtp.close();
+  }
+});

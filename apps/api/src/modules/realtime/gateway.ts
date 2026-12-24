@@ -1,3 +1,4 @@
+import { ExpiredAccess } from "../identity/security";
 import { Injectable } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
 import { Server, type Socket } from "socket.io";
@@ -40,10 +41,15 @@ export class Gateway {
         await this.authenticate(s, input.token);
         s.data.device = s.data.user + ":" + input.deviceId;
         next();
-      } catch {
+      } catch (error) {
         next(
           Object.assign(new Error("Authentication failed"), {
-            data: { code: "UNAUTHENTICATED" },
+            data: {
+              code:
+                error instanceof ExpiredAccess
+                  ? "TOKEN_EXPIRED"
+                  : "UNAUTHENTICATED",
+            },
           }),
         );
       }

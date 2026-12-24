@@ -1,13 +1,19 @@
 import { NextRequest } from "next/server";
 
 async function proxy(req: NextRequest) {
-  const path = req.nextUrl.pathname.slice(4);
+  let path = req.nextUrl.pathname.slice(4);
   if (
-    !/^\/(auth\/[a-z0-9/-]+|users\/me|trips(?:\/[a-f0-9-]{36}(?:\/(?:summary|members|archive|unarchive))?)?)$/.test(
+    !/^\/(auth\/[a-z0-9/-]+|users\/me(?:\/invitations)?|invitation(?:\/(?:accept|decline))?|trips(?:\/[a-f0-9-]{36}(?:\/(?:summary|(?:members|invitations)(?:\/[a-f0-9-]{36})?|leave|transfer-ownership|archive|unarchive))?)?)$/.test(
       path,
     )
   )
     return new Response(null, { status: 404 });
+  if (path.startsWith("/invitation")) {
+    const code = req.headers.get("x-invitation") || "";
+    if (!/^[A-Za-z0-9_-]{43}$/.test(code))
+      return Response.json({ title: "Invalid invitation." }, { status: 404 });
+    path = path.replace("/invitation", "/invitations/" + code);
+  }
   const origin = process.env.WEB_ORIGIN || "http://localhost:3001";
   if (
     req.method !== "GET" &&

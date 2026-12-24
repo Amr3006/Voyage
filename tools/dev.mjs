@@ -149,6 +149,7 @@ try {
   const web = {
     WEB_ORIGIN: "http://localhost:3001",
     API_ORIGIN: "http://127.0.0.1:3000",
+    REALTIME_ORIGIN: "http://127.0.0.1:3000",
   };
   launch(process.execPath, ["apps/api/dist/main.js"], {
     ...web,

@@ -297,6 +297,25 @@ test(
           });
           assert.equal(failure.data.code, "UNAUTHENTICATED");
           bad.close();
+          const { SignJWT } = require("jose");
+          const expiredAccess = await new SignJWT({ sid: v7() })
+            .setProtectedHeader({ alg: "EdDSA", kid: "v1" })
+            .setIssuer("voyage")
+            .setSubject(other.user.id)
+            .setAudience("voyage-api")
+            .setIssuedAt()
+            .setExpirationTime(Math.floor(Date.now() / 1000) - 1)
+            .sign(
+              require("node:crypto").createPrivateKey(
+                Buffer.from(process.env.JWT_PRIVATE_KEY, "base64"),
+              ),
+            );
+          const stale = connect(expiredAccess);
+          const [expiredError] = await once(stale, "connect_error", {
+            signal: AbortSignal.timeout(2000),
+          });
+          assert.equal(expiredError.data.code, "TOKEN_EXPIRED");
+          stale.close();
           const socket = connect(other.accessToken);
           t.after(() => socket.close());
           await once(socket, "connect", { signal: AbortSignal.timeout(2000) });

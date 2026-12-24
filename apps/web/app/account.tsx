@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { Invitation } from "./invitation";
 import { Atlas } from "./atlas";
 import { Avatar } from "./avatar";
 import { Brand } from "./brand";
@@ -69,7 +70,7 @@ async function refresh(): Promise<Session> {
     ? navigator.locks.request("voyage-session", run)
     : run();
 }
-export default function Account() {
+export default function Account({ realtime }: { realtime: string }) {
   const [mode, setMode] = useState<Mode>("login"),
     [session, setSession] = useState<Session | null>(null),
     [busy, setBusy] = useState(true),
@@ -79,6 +80,7 @@ export default function Account() {
     [visible, setVisible] = useState(false);
   const [title, subtitle, label] = modes[mode];
   const account = session?.user;
+  const [invite, setInvite] = useState("");
   const [profile, setProfile] = useState(false);
   function openProfile(value: boolean) {
     history.replaceState(null, "", value ? "/profile" : "/");
@@ -93,8 +95,18 @@ export default function Account() {
     setVisible(false);
   }
   useEffect(() => {
+    const handleInvite = () => {
+      const link = new URLSearchParams(location.hash.slice(1));
+      if (link.has("invite")) {
+        setInvite(link.get("invite") || "");
+        setProfile(false);
+        history.replaceState(null, "", "/");
+      }
+    };
+    window.addEventListener("hashchange", handleInvite);
     const timer = setTimeout(async () => {
       const link = new URLSearchParams(location.hash.slice(1));
+      handleInvite();
       const action = link.has("reset")
         ? "reset"
         : link.has("verify")
@@ -117,8 +129,12 @@ export default function Account() {
         }
       setBusy(false);
     }, 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", handleInvite);
+    };
   }, []);
+  const [renewal, renew] = useState(0);
   // Profile edits change the user object but do not extend JWT lifetime.
   const accessToken = session?.accessToken;
   const userId = session?.user.id;
@@ -129,6 +145,7 @@ export default function Account() {
       async () => {
         try {
           const renewed = await refresh();
+          if (active) renew(0);
           if (active) {
             if (renewed.user.id !== userId) {
               setSession(null);
@@ -142,13 +159,13 @@ export default function Account() {
           }
         }
       },
-      14 * 60 * 1000,
+      renewal ? 0 : 14 * 60 * 1000,
     );
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [accessToken, userId]);
+  }, [accessToken, userId, renewal]);
   async function run(task: () => Promise<void>) {
     setBusy(true);
     setError("");
@@ -236,7 +253,11 @@ export default function Account() {
   if (session && !profile)
     return (
       <Workspace
+        realtime={realtime}
         key={session.user.id}
+        invite={invite}
+        dismiss={() => setInvite("")}
+        onExpired={() => renew(1)}
         token={session.accessToken}
         name={session.user.displayName}
         avatarUrl={session.user.avatarUrl}
@@ -252,6 +273,9 @@ export default function Account() {
             <button className="back" onClick={() => openProfile(false)}>
               ← My trips
             </button>
+          )}
+          {invite && !session && (
+            <Invitation code={invite} close={() => setInvite("")} />
           )}
           <h1>{title}</h1>
           <p className={account ? "identity" : undefined}>

@@ -7,7 +7,7 @@ import {
 } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import { dictionary } from "@zxcvbn-ts/language-common";
-import { SignJWT, jwtVerify, decodeProtectedHeader } from "jose";
+import { SignJWT, jwtVerify, decodeProtectedHeader, errors } from "jose";
 import { z } from "zod";
 
 const common = new Set(dictionary["passwords-common"].slice(0, 10000));
@@ -80,7 +80,8 @@ export async function principal(header?: string) {
       maxTokenAge: "15m",
     });
     return z.object({ sub: z.uuid(), sid: z.uuid() }).parse(payload);
-  } catch {
+  } catch (error) {
+    if (error instanceof errors.JWTExpired) throw new ExpiredAccess();
     throw unauthorized();
   }
 }
@@ -120,6 +121,11 @@ export class Problem extends Error {
   }
   get status() {
     return catalogue[this.code][0];
+  }
+}
+export class ExpiredAccess extends Problem {
+  constructor() {
+    super("UNAUTHENTICATED");
   }
 }
 export const invalid = () => new Problem("VALIDATION_FAILED");

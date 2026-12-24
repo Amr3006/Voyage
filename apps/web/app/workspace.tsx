@@ -1,4 +1,6 @@
-import { useEffect, useState, useRef } from "react";
+import { io } from "socket.io-client";
+import { Invitation } from "./invitation";
+import { useEffectEvent, useEffect, useState, useRef } from "react";
 import { Avatar } from "./avatar";
 import { Brand } from "./brand";
 import { Postcard } from "./postcard";
@@ -20,6 +22,7 @@ export type Trip = {
   version: number;
 };
 type Member = {
+  version: number;
   id: string;
   displayName: string;
   avatarUrl: string | null;
@@ -33,6 +36,7 @@ type View = {
   trip: Trip;
   itemCount: number;
   unscheduledCount: number;
+  invitations: { id: string; email: string; role: string; expiresAt: string }[];
   members: Member[];
 };
 const buckets = ["all", "ongoing", "upcoming", "past", "archived"];
@@ -91,18 +95,29 @@ async function api<T>(
   if (response.status === 204) return undefined as T;
   const result = await response.json().catch(() => null);
   if (!response.ok)
-    throw Error(
-      result?.title ||
-        "Could not reach Voyage. Check your connection and retry.",
+    throw Object.assign(
+      Error(
+        result?.title ||
+          "Could not reach Voyage. Check your connection and retry.",
+      ),
+      { status: response.status },
     );
   return result;
 }
 export function Workspace({
+  onExpired,
+  realtime,
+  invite,
+  dismiss,
   name,
   avatarUrl,
   token,
   profile,
 }: {
+  onExpired: () => void;
+  realtime: string;
+  invite: string;
+  dismiss: () => void;
   name: string;
   avatarUrl: string | null;
   token: string;
@@ -116,7 +131,7 @@ export function Workspace({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [view, setView] = useState<View | null>(null);
-  const [edit, setEdit] = useState(false);
+  const [edit, setEdit] = useState<Trip | boolean>(false);
   const [grid, setGrid] = useState(false);
   const [revision, reload] = useState(0);
   const [undo, setUndo] = useState<Trip | null>(null);
@@ -194,15 +209,35 @@ export function Workspace({
       setPending(false);
     }
   }
-  async function open(id: string) {
+  const generation = useRef(0);
+  async function open(id: string, live = false) {
+    const request = ++generation.current;
     const [summary, members] = await Promise.all([
-      api<Omit<View, "members">>(token, "/" + id + "/summary"),
+      api<Omit<View, "members" | "invitations">>(token, "/" + id + "/summary"),
       api<{ data: Member[] }>(token, "/" + id + "/members"),
     ]);
-    setView({ ...summary, members: members.data });
+    const invitations =
+      summary.trip.myRole === "owner"
+        ? (
+            await api<{ data: View["invitations"] }>(
+              token,
+              "/" + id + "/invitations",
+            )
+          ).data
+        : [];
+    if (request !== generation.current) return;
+    setView({ ...summary, members: members.data, invitations });
+    if (live) {
+      if (summary.trip.myRole === "viewer" || summary.trip.archivedAt)
+        setEdit(false);
+      return;
+    }
     setUndo(null);
   }
   function back() {
+    generation.current++;
+    setItems([]);
+    setEdit(false);
     setError("");
     setNotice("");
     setUndo(null);
@@ -216,7 +251,7 @@ export function Workspace({
       trip ? "/" + trip.id : "",
       trip ? "PATCH" : "POST",
       body,
-      trip?.version,
+      typeof edit === "object" ? edit.version : trip?.version,
     );
     setEdit(false);
     setNotice("");
@@ -271,6 +306,91 @@ export function Workspace({
       );
     });
   }
+  const refresh = useEffectEvent(async (id: string) => {
+    if (trip?.id !== id || pending) return;
+    try {
+      await open(id, true);
+    } catch (e) {
+      if ((e as { status?: number }).status === 404) revoked(id);
+      else setError((e as Error).message);
+    }
+  });
+  const revoked = useEffectEvent((id: string) => {
+    if (trip?.id === id) {
+      back();
+      setNotice("You no longer have access to this trip.");
+    }
+  });
+  const expire = useEffectEvent(onExpired);
+  const id = trip?.id;
+  useEffect(() => {
+    if (!id || !online) return;
+    const socket = io(realtime + "/realtime", {
+      auth: { token, deviceId: crypto.randomUUID() },
+      transports: ["websocket", "polling"],
+      tryAllTransports: true,
+      reconnectionDelayMax: 30000,
+    });
+    let seq = -1;
+    function join() {
+      socket.emit(
+        "trip:join",
+        { tripId: id },
+        (reply: { ok: boolean; seq: number }) => {
+          if (!socket.connected) return;
+          if (reply.ok) seq = reply.seq;
+          void refresh(id!);
+        },
+      );
+    }
+    socket.on("connect", join);
+    socket.on("connect_error", (error) => {
+      if (
+        "data" in error &&
+        (error.data as { code?: string })?.code === "TOKEN_EXPIRED"
+      )
+        expire();
+    });
+    socket.on("trip.changed", (event) => {
+      if (event.tripId === id && event.seq > seq) {
+        seq = event.seq;
+        void refresh(id);
+      }
+    });
+    socket.on("member.changed", (event) => {
+      if (event.tripId === id) {
+        if (event.change === "joined") setNotice("A member joined the trip.");
+        join();
+      }
+    });
+    socket.on("access.revoked", (event) => {
+      if (event.tripId === id) revoked(id);
+    });
+    const poll = setInterval(() => {
+      if (!document.hidden) void refresh(id);
+    }, 60000);
+    return () => {
+      clearInterval(poll);
+      socket.disconnect();
+    };
+  }, [id, token, online, realtime]);
+  function manage(
+    path: string,
+    method: string,
+    body?: object,
+    version?: number,
+  ) {
+    if (!trip) return;
+    void run(async () => {
+      await api(token, "/" + trip.id + "/" + path, method, body, version);
+      if (path === "leave") back();
+      else {
+        await open(trip.id);
+        if (path === "invitations")
+          setNotice("Invitation queued for delivery.");
+      }
+    });
+  }
   const hero = items.find(
     (t) => bucket(t) === "ongoing" || bucket(t) === "upcoming",
   );
@@ -301,7 +421,7 @@ export function Workspace({
           {!trip ? (
             <button
               className="solid"
-              onClick={() => setEdit(true)}
+              onClick={() => setEdit(trip ?? true)}
               disabled={pending || !online}
             >
               ＋ New trip
@@ -312,13 +432,24 @@ export function Workspace({
               <button
                 className="solid"
                 disabled={pending || !online}
-                onClick={() => setEdit(true)}
+                onClick={() => setEdit(trip ?? true)}
               >
                 Edit trip
               </button>
             )
           )}
         </div>
+        {invite && (
+          <Invitation
+            key={invite}
+            code={invite}
+            token={token}
+            close={(id) => {
+              dismiss();
+              if (id) void run(() => open(id));
+            }}
+          />
+        )}
         {!online && <p role="alert">Offline. Reconnect to make changes.</p>}
         {error && (
           <p role="alert">
@@ -383,9 +514,160 @@ export function Workspace({
                         <p>Joined {date(m.joinedAt)}</p>
                       </div>
                       <b>{m.role}</b>
+                      {trip.myRole === "owner" &&
+                        !trip.archivedAt &&
+                        m.role !== "owner" &&
+                        m.kind === "user" && (
+                          <fieldset
+                            disabled={pending || !online}
+                            className="sharing"
+                            aria-label={"Manage " + m.displayName}
+                          >
+                            <button
+                              onClick={() =>
+                                manage(
+                                  "members/" + m.id,
+                                  "PATCH",
+                                  {
+                                    role:
+                                      m.role === "viewer" ? "editor" : "viewer",
+                                  },
+                                  m.version,
+                                )
+                              }
+                            >
+                              Make {m.role === "viewer" ? "editor" : "viewer"}
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (
+                                  confirm(
+                                    "Transfer ownership to " +
+                                      m.displayName +
+                                      "? You will become an editor.",
+                                  )
+                                )
+                                  manage("transfer-ownership", "POST", {
+                                    newOwnerMemberId: m.id,
+                                  });
+                              }}
+                            >
+                              Transfer ownership
+                            </button>
+                            <button
+                              className="danger"
+                              onClick={() => {
+                                if (
+                                  confirm(
+                                    "Remove " +
+                                      m.displayName +
+                                      " from this trip?",
+                                  )
+                                )
+                                  manage("members/" + m.id, "DELETE");
+                              }}
+                            >
+                              Remove
+                            </button>
+                          </fieldset>
+                        )}
                     </li>
                   ))}
                 </ul>
+                {!trip.archivedAt &&
+                  (trip.myRole === "owner" ? (
+                    <>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const data = new FormData(e.currentTarget);
+                          manage("invitations", "POST", {
+                            kind: "email",
+                            email: data.get("email"),
+                            role: data.get("role"),
+                            expiresInDays: Number(data.get("expiry")),
+                          });
+                        }}
+                      >
+                        <fieldset
+                          disabled={pending || !online}
+                          className="sharing"
+                        >
+                          <legend>Invite by email</legend>
+                          <label>
+                            Email address
+                            <input
+                              name="email"
+                              type="email"
+                              required
+                              maxLength={254}
+                            />
+                          </label>
+                          <label>
+                            Role
+                            <select name="role">
+                              <option value="viewer">Viewer</option>
+                              <option value="editor">Editor</option>
+                            </select>
+                          </label>
+                          <label>
+                            Expires in days
+                            <input
+                              name="expiry"
+                              type="number"
+                              required
+                              min={1}
+                              max={30}
+                              defaultValue={7}
+                            />
+                          </label>
+                          <button className="solid">Send invitation</button>
+                        </fieldset>
+                        <p>
+                          Viewers can read the trip. Editors can also change
+                          trip details.
+                        </p>
+                      </form>
+                      {view.invitations.length > 0 && (
+                        <>
+                          <h3>Pending invitations</h3>
+                          {view.invitations.map((i) => (
+                            <div className="person" key={i.id}>
+                              <span>
+                                {i.email} · {i.role}
+                                <br />
+                                Expires {date(i.expiresAt)}
+                              </span>
+                              <button
+                                disabled={pending || !online}
+                                onClick={() =>
+                                  confirm(
+                                    "Revoke the invitation to " + i.email + "?",
+                                  ) && manage("invitations/" + i.id, "DELETE")
+                                }
+                              >
+                                Revoke
+                              </button>
+                            </div>
+                          ))}
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <button
+                      disabled={pending || !online}
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Leave this trip? You will need a new invitation to return.",
+                          )
+                        )
+                          manage("leave", "POST");
+                      }}
+                    >
+                      Leave trip
+                    </button>
+                  ))}
               </article>
             </div>
             {trip.archivedAt && <p>Archived trips are read-only.</p>}
@@ -526,7 +808,11 @@ export function Workspace({
           </>
         )}
         {edit && (
-          <Editor trip={trip} save={save} close={() => setEdit(false)} />
+          <Editor
+            trip={typeof edit === "object" ? edit : undefined}
+            save={save}
+            close={() => setEdit(false)}
+          />
         )}
       </main>
     </div>
