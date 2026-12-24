@@ -4,6 +4,8 @@
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).
 
+The local R1 implementation supports the seven item operations. Use If-Match on edits, moves and deletes. The server assigns fractional keys under the trip lock. Lists accept cursor and limit. Only editors and owners can include tombstones. Restore retains position and sends an entry to Ideas if the original date is now outside the trip. Bookings stay deferred.
+
 ## Operations summary
 
 | operationId | Method | Path | Min access | Release |

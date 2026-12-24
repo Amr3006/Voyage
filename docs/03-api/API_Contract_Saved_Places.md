@@ -6,6 +6,8 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 
 > This contract covers **Saved Places** and the **geo proxy** (search, reverse geocoding, routing).
 
+Local R1 serves saved place listing and creation plus search and reverse lookup. The geonames adapter searches populated places and returns the nearest town for reverse lookup. Coordinates are a bias for search. The per-user limit is 60 geo requests per minute. The process caches up to 256 results for one hour. Repeated save of an active provider ID returns the existing place with HTTP 200.
+
 ## Operations summary
 
 | operationId | Method | Path | Min access | Release |

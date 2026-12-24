@@ -82,3 +82,9 @@ Prefer permissive open-source licences. CI runs a licence report (`license-check
 ## 5. Version policy
 
 Pin exact versions in the lockfile; Renovate/Dependabot weekly PRs; security patches within 7 days; Expo SDK upgrades once per SDK release after the compatibility matrix is green. Any new dependency requires a one-line justification in the PR and, if architectural, an ADR.
+
+## S4 local compatibility check, 2026-12-24
+
+The published versions in the earlier table were candidates. Expo 58.1.4's bundled module manifest pairs React Native 0.88.2 with React 19.3.0 and expo-sqlite ~58.0.19. Use those versions for the first native build. A temporary project with SQLite 58.0.19 and @maplibre/maplibre-react-native 11.5.2 passed Expo prebuild without installing native dependencies and Metro export for both Android and iOS. Its entry point mounted a Map under SQLiteProvider with WAL initialization. Offline version checking used the installed Expo manifest. A native development build, SQLite persistence and map behavior on devices remain to be verified.
+
+Web uses MapLibre GL 6.23.0, dnd-kit and locally served cartography. See ADR-009 and the Setup Guide for coverage and attribution.

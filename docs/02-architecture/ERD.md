@@ -4,6 +4,8 @@
 
 Reading guide: `||--o{` is a mandatory one-to-many, `|o--o{` an optional one-to-many (nullable foreign key), `||--o|` a one-to-one. Entity names are table names.
 
+Migration 004 implements the optional saved place relationship with a composite key on trip and place. Multiple itinerary entries can reference a single saved place in the same trip.
+
 ## 1. Overview (all entities, relationships only)
 
 ```mermaid

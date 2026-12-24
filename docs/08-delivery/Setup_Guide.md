@@ -26,6 +26,17 @@ Run `node tools/demo.cjs` to print a fresh pair of fictional accounts and a trip
 
 The launcher pins the browser socket to the loopback API with `REALTIME_ORIGIN`. The API accepts the configured web origin. Mail links carry a fragment, which the browser removes before forwarding the code through the local proxy. Never share a live Mailpit link.
 
+## Day planner
+
+Restart the launcher after installing the locked dependencies. Migration 004 runs after 003. Open a trip and choose **Day planner**. Owners and editors can write. Viewers and archived trips are read-only.
+
+1. Choose a day or Ideas. Add a stop with local times in the trip timezone. Both times calculate the duration. For a stop crossing midnight, enter a start and duration. An overlap warns without blocking the save. Enter estimates in integer minor units.
+2. Drag the handle onto another entry or day. The up and down buttons and day selector also work from the keyboard. Delete offers Undo. Recently deleted entries can be restored for 30 days.
+3. Search for a city or town, enter coordinates manually, or hold or right-click the map. Save a place and add it to the selected day. Numbered markers correspond to the list order. Stars show the shortlist. The list works without WebGL.
+4. Keep a second signed-in member on the same day to see the new entry arrive. After reconnecting the planner refetches the server state. Offline editing belongs to the mobile milestone.
+
+MapLibre loads its worker, geometry and labels locally. Geometry comes from [Natural Earth](https://www.naturalearthdata.com/) through world-atlas. Town search and labels use [GeoNames](https://www.geonames.org/) through all-the-cities, attributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app groups labels by longitude and ranks search results locally. This regional map has no street or business database.
+
 ## Verification
 
 Use a disposable local PostgreSQL database for TEST_DATABASE_URL. Run pnpm lint, pnpm typecheck, pnpm build and pnpm test. For browser checks, apply the numbered migrations to an empty test database, install Chromium with pnpm exec playwright install chromium from apps/web and run pnpm exec playwright test there. Do not point tests at your personal development data.

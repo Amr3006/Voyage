@@ -4,6 +4,8 @@ Run `npm run dev` from the repository root after [one-time setup](docs/08-delive
 
 The sections below describe the wider product roadmap. The current implementation covers email accounts, trip management, email invitations, ownership transfers and live collaboration in an open trip. See the [two-browser demo](docs/08-delivery/Setup_Guide.md#local-collaboration-demo).
 
+Open a trip and select **Day planner** to schedule stops, move them between days and Ideas, restore deleted stops, or save places. The local regional map uses Natural Earth geometry and GeoNames town labels. Search covers cities and towns. Use coordinates or a map long press for a specific address or attraction. See the [planner guide](docs/08-delivery/Setup_Guide.md#day-planner).
+
 ## What Voyage is
 
 Plan a trip day by day on a real map, split costs exactly, keep tickets and documents available offline, collaborate with roles and live updates, and (optionally) let AI propose itinerary changes that you approve. The product is fully functional without AI. Visual identity: **Editorial Cartography** — travel-journal typography, contour lines, warm paper, forest and clay.
@@ -88,4 +90,4 @@ IDs: `FR-*`, `NFR-*`, `UC-*`, `BR-*`, `US-*`, `TC-*`, `ADR-*`, `R-*` (risks), `M
 
 ## Status and ownership
 
-Owner: Amr · Phase 2 · Sprint 3. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).
+Owner: Amr · Phase 2 · Sprint 4. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).

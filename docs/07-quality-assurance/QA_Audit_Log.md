@@ -129,3 +129,13 @@ Node 24, PostgreSQL 18 on loopback, Chromium headless shell 1259. Used only disp
 - The first contract run exposed a trip-only conflict schema. Added the member alternative. Earlier browser runs needed an explicit second browser context for axe and a role-based locator for the updated member name. Reusing one database for consecutive runs hit auth throttling. Reran with fresh databases and unchanged rate limits.
 - A temporary Prisma project initially included an unrelated role SQL script, causing a cluster role collision. Repeating with only numbered migrations in a fresh database passed deploy, status and introspection. No hosted database was accessed.
 - Documentation verification and OpenAPI validation passed. The committed API examples numbered 149 and the working documents had 150. Native assistive technology, mobile sync, historical ledger balances and production load remain unverified.
+
+## 2026-12-24 — Local S4 at 847c750
+
+Tested a clean Git archive on Node 24, pnpm 12.30.1, disposable PostgreSQL 18 and Chromium headless shell 1259. Ran offline frozen installation, lint and dependency boundaries, typecheck, build, pnpm test, migrations 001–004 and Playwright. All passed. The 12 API and three web unit tests covered time boundaries, order, concurrent moves, rebalance, version checks, role restrictions, place snapshots, duplicate provider IDs and restoration. Separate API coverage measured 97.15% lines. The clean 20-edit REST-to-socket run measured 260 ms p95.
+
+Four browser tests passed. A viewer received a live itinerary addition. The planner scenario checked seven days plus Ideas, six pins, marker focus, keyboard and pointer movement, edits, deletion, undo, debounced search, shortlist creation, map context menu, narrow layout and selected axe checks. A local pan with 300 synthetic saved places recorded 60 animation callbacks per second for one second. This measures browser scheduling only. Physical device frame rate, mobile gestures and full screen reader operation remain unverified.
+
+The initial drag check started offscreen after keyboard movement. Scrolling the timeline into view and asserting the active drop target fixed the test. A build using dynamic server package resolution failed to prerender town files. Declaring the package as a server external and importing it statically fixed the build. The Expo compatibility check used the installed module manifest, native prebuild without installation and Metro export for both platforms. No native executable was run.
+
+The documentation checker, OpenAPI validator and 150 JSON examples passed. No hosted services were used to run the app or tests.

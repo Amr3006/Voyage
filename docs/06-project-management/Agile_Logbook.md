@@ -90,3 +90,9 @@ Test trip creation, replay, bucket search, stale writes, date changes, roles, so
 Added owner-only email invitations, verified acceptance, decline and revocation. Owners can change roles, remove people and transfer ownership. Leaving and removal retain membership history. S7 will exercise attribution against real balances. The web client refreshes an open trip on authorized Socket.IO hints and after reconnect. Membership and profile updates use the existing trip sequence. Presence stays deferred.
 
 The demo uses two browser profiles and local SMTP. TE-10 provides generated identities and a trip shared with Playwright. Native Maestro execution awaits a mobile app. Local PostgreSQL 18 rehearsal verified Prisma migration order. No deployment, hosted credentials or external email delivery were needed.
+
+## 2026-12-24 — S4 day planning and local geography
+
+Rechecked S3 first on a new local database. All 10 API tests and three browser tests passed. Implemented ITN-001/002/003/004/006, MAP-001/002/005 and PLC-001 on the web and API. The itinerary shares membership checks, optimistic versions and change hints with the trip workspace. Date changes move affected items to Ideas. Selection, ordering and saved place creation have keyboard paths.
+
+ADR-009 keeps providers replaceable. For local use the selected sources are Natural Earth and GeoNames. No provider accounts or service keys are required. The mobile spike identified the Expo-matched package versions and exported Android and iOS bundles. Before S5 storage work, check a native development build on an available device. Street-level map data, external geocoding and routing are outside this local implementation.

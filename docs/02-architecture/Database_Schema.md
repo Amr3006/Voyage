@@ -2,6 +2,10 @@
 
 > **Status:** Proposed revision. The current [schema.sql](schema.sql) passed 22 scenarios and six additional assertions on PostgreSQL 18.7 with pgvector 1.0.0. The original 32-table baseline ran on PostgreSQL 16.16. See [QA_Audit_Log.md](../07-quality-assurance/QA_Audit_Log.md). The catalogue below describes that baseline with the following changes taking precedence.
 
+### Local S4 migration
+
+`004_planner.sql` adds saved places and constrains each linked item to the same trip. Removing a place clears only the reference. The item keeps its location snapshot. Active provider IDs are unique by trip and provider. The API caps active items at 2,000 and places at 1,000. Restores close after 30 days and the retention job clears item tombstones at 90 days.
+
 ### Local S3 migration
 
 Apply only numbered SQL migrations from `apps/api/sql` in order. Migration 003 adds single-use email invitations. The inviter membership is retained through soft removal. Delivery uses retry and sent timestamps on the invitation. The worker regenerates a domain-separated 256-bit HMAC token from the invitation UUID and private mail key. Only its SHA-256 digest is stored. Expired invitations are excluded at read and claim time. Trip locks serialize acceptance, revocation, transfers and removal. Member changes and the corresponding outbox rows commit together.
@@ -772,7 +776,7 @@ Checks:
 - `CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision)))`
 - `CHECK (((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision)))`
 - `CHECK (((char_length(name) >= 1) AND (char_length(name) <= 160)))`
-- `CHECK ((provider = ANY (ARRAY['manual'::text, 'osm'::text, 'photon'::text, 'nominatim'::text])))`
+- `CHECK ((provider = ANY (ARRAY['manual'::text, 'osm'::text, 'photon'::text, 'nominatim'::text, 'geonames'::text])))`
 
 Indexes:
 
@@ -1235,7 +1239,7 @@ CREATE INDEX documents_booking_idx ON documents (booking_id) WHERE booking_id IS
 CREATE TABLE saved_places (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   trip_id            uuid NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
-  provider           text NOT NULL DEFAULT 'manual' CHECK (provider IN ('manual','osm','photon','nominatim')),
+  provider           text NOT NULL DEFAULT 'manual' CHECK (provider IN ('manual','osm','photon','nominatim','geonames')),
   provider_place_id  text,
   name               text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 160),
   category           text,

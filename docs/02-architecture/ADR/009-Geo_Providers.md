@@ -25,4 +25,4 @@ Use **MapLibre** clients and isolate vendors behind `GeocodingProvider`, `Routin
 
 ## Verification
 
-Traceable through the requirements listed in the RTM; tests are defined in Test_Cases.md. Nothing in this ADR has been implemented yet.
+Traceable through the requirements listed in the RTM; tests are defined in Test_Cases.md. The S4 local adapter uses a GeoNames index and a MapLibre style backed by Natural Earth geometry and town labels served by the web process. This keeps the local installation independent of public endpoints and hosted credentials. The geocoding port supports replacing this limited regional dataset later. The hosted tile, geocoder and routing decisions remain open for deployment.
