@@ -1,3 +1,4 @@
+import { Gateway } from "./modules/realtime/gateway";
 import { TripsModule } from "./modules/trips/trips";
 import { IdentityModule } from "./modules/identity/identity";
 import {
@@ -74,5 +75,6 @@ class HealthController {
 @Module({
   imports: [IdentityModule, TripsModule],
   controllers: [HealthController],
+  providers: [Gateway],
 })
 export class AppModule {}

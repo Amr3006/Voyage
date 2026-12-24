@@ -283,6 +283,26 @@ test(
       await t.test(
         "TC-INV-001.1 TC-INV-003.1 TC-INV-004.1 TC-INV-005.1 verified single-use invitations",
         async () => {
+          const { io } = require("socket.io-client");
+          const { once } = require("node:events");
+          const connect = (token) =>
+            io(origin + "/realtime", {
+              auth: { token, deviceId: v7() },
+              transports: ["websocket"],
+              reconnection: false,
+            });
+          const bad = connect("invalid");
+          const [failure] = await once(bad, "connect_error", {
+            signal: AbortSignal.timeout(2000),
+          });
+          assert.equal(failure.data.code, "UNAUTHENTICATED");
+          bad.close();
+          const socket = connect(other.accessToken);
+          t.after(() => socket.close());
+          await once(socket, "connect", { signal: AbortSignal.timeout(2000) });
+          const join = () =>
+            socket.timeout(1500).emitWithAck("trip:join", { tripId: a.id });
+          assert.deepEqual(await join(), { ok: false, code: "NOT_FOUND" });
           const invites = path + "/invitations";
           const input = {
             kind: "email",
@@ -328,6 +348,12 @@ test(
           await request(other, link(invite.id) + "/accept", 410, "POST");
           const issue = async () =>
             link((await request(owner, invites, 201, "POST", input)).id);
+          const expired = await issue();
+          await pool.query(
+            "UPDATE invitations SET expires_at=now() WHERE status='pending'",
+          );
+          await request(null, expired, 410);
+          await request(null, "invitations/invalid", 404);
           const declined = await issue();
           await request(other, declined + "/decline", 204, "POST");
           await request(null, declined, 410);
@@ -368,7 +394,27 @@ test(
           await request(other, transfer, 200, "POST", {
             newOwnerMemberId: people.data[0].id,
           });
+          assert.ok((await join()).ok);
+          assert.ok(
+            (
+              await socket
+                .timeout(1000)
+                .emitWithAck("auth:refresh", { token: other.accessToken })
+            ).ok,
+          );
+          const revoked = once(socket, "access.revoked", {
+            signal: AbortSignal.timeout(1000),
+          });
           await request(owner, route, 204, "DELETE");
+          assert.deepEqual(await revoked, [{ tripId: a.id }]);
+          assert.equal((await join()).ok, false);
+          const limited = new Promise((resolve) =>
+            socket.once("error", resolve),
+          );
+          for (let i = 0; i < 35; i++)
+            socket.emit("trip:leave", { tripId: a.id });
+          assert.equal((await limited).code, "RATE_LIMITED");
+          socket.close();
           await request(other, path, 404);
           assert.equal(
             (
@@ -379,9 +425,79 @@ test(
             ).rowCount,
             1,
           );
-          await request(other, (await issue()) + "/accept", 200, "POST");
+          const retry = (await issue()) + "/accept";
+          const retryHeaders = { "Idempotency-Key": v7() };
+          const joined = await request(
+            other,
+            retry,
+            200,
+            "POST",
+            null,
+            retryHeaders,
+          );
+          assert.deepEqual(
+            await request(other, retry, 200, "POST", null, retryHeaders),
+            joined,
+          );
           await request(other, path + "/leave", 204, "POST");
           await request(other, path, 404);
+        },
+      );
+      await t.test(
+        "TC-RT-001.1 TC-RT-001.3 committed edits reach a second member",
+        async () => {
+          const { io } = require("socket.io-client");
+          const { once } = require("node:events");
+          const socket = io(origin + "/realtime", {
+            auth: { token: viewer.accessToken, deviceId: v7() },
+            transports: ["websocket"],
+            reconnection: false,
+          });
+          try {
+            await once(socket, "connect", {
+              signal: AbortSignal.timeout(2000),
+            });
+            const joined = await socket
+              .timeout(1500)
+              .emitWithAck("trip:join", { tripId: a.id });
+            assert.ok(joined.ok);
+            let seq = joined.seq;
+            let current = await request(owner, path, 200);
+            const samples = [];
+            for (let i = 0; i < 20; i++) {
+              const start = performance.now();
+              const hint = new Promise((resolve, reject) => {
+                const timer = setTimeout(
+                  () => reject(Error("Missing change hint")),
+                  3000,
+                );
+                function receive(event) {
+                  if (event.seq <= seq) return;
+                  clearTimeout(timer);
+                  socket.off("trip.changed", receive);
+                  resolve(event);
+                }
+                socket.on("trip.changed", receive);
+              });
+              current = await request(
+                owner,
+                path,
+                200,
+                "PATCH",
+                { description: "Route " + i },
+                match(current.version),
+              );
+              assert.deepEqual(await hint, { tripId: a.id, seq: ++seq });
+              samples.push(performance.now() - start);
+            }
+            const p95 = samples.sort((x, y) => x - y)[18];
+            t.diagnostic(
+              "20 local REST-to-socket samples, p95 " + Math.round(p95) + " ms",
+            );
+            assert.ok(p95 < 2000);
+          } finally {
+            socket.close();
+          }
         },
       );
       const archived = await request(owner, path + "/archive", 200, "POST");

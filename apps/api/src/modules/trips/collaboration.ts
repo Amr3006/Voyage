@@ -26,7 +26,7 @@ import {
   invalid,
 } from "../identity/security";
 import { members, read } from "./store";
-import { record } from "./mutations";
+import { record } from "../../platform/changes";
 
 const role = z.enum(["viewer", "editor"]);
 const create = z.strictObject({

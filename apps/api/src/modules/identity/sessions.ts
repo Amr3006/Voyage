@@ -1,3 +1,4 @@
+import { record } from "../../platform/changes";
 import { setTimeout as delay } from "node:timers/promises";
 import { Injectable } from "@nestjs/common";
 import type { PoolClient } from "pg";
@@ -199,7 +200,8 @@ export class Sessions {
   }
   me(header?: string, patch?: z.infer<typeof profile>) {
     return this.authorized(header, async (db, id) => {
-      if (patch)
+      if (patch) {
+        const before = await user(db, id);
         await db.query(
           `UPDATE users SET display_name=coalesce($2,display_name),locale=coalesce($3,locale),
  timezone=CASE WHEN $4 THEN $5 ELSE timezone END,avatar_url=CASE WHEN $6 THEN $7 ELSE avatar_url END,updated_at=now() WHERE id=$1`,
@@ -213,6 +215,35 @@ export class Sessions {
             patch.avatarUrl,
           ],
         );
+        const after = await user(db, id);
+        if (
+          before.displayName !== after.displayName ||
+          before.avatarUrl !== after.avatarUrl
+        ) {
+          // Acquire trip locks in a stable order, then recheck active membership.
+          const trips = await db.query(
+            "SELECT t.id FROM trips t JOIN trip_members m ON t.id=m.trip_id WHERE m.user_id=$1 AND m.deleted_at IS NULL AND t.deleted_at IS NULL ORDER BY t.id FOR UPDATE OF t",
+            [id],
+          );
+          for (const trip of trips.rows) {
+            const member = await db.query(
+              "UPDATE trip_members SET display_name=$3,version=version+1,updated_at=now() WHERE trip_id=$1 AND user_id=$2 AND deleted_at IS NULL RETURNING id",
+              [trip.id, id, after.displayName],
+            );
+            if (member.rowCount)
+              await record(
+                db,
+                trip.id,
+                id,
+                "member",
+                member.rows[0].id,
+                false,
+                true,
+              );
+          }
+        }
+        return after;
+      }
       return user(db, id);
     });
   }
