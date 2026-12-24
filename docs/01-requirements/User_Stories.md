@@ -123,7 +123,7 @@
 **As a** user, **I want to** create a trip, **so that** I can start planning.
 
 - Requirement: FR-TRP-001 · Priority: MVP · Release: R1 · Sprint: S2 · Size: M · Use case: UC-04
-- **Acceptance:** Given valid input, When created, Then the creator is the sole owner and the trip appears in the list; creating offline reuses the client id idempotently.
+- **Acceptance:** Given valid input, When created, Then the creator is the sole owner and the trip appears in the list. A basic trip summary opens showing at least the title, destination and dates. Creating offline reuses the client id idempotently.
 
 ### US-TRP-002 — Trip list and search
 
@@ -395,7 +395,7 @@
 **As a** editor, **I want to** log what I paid, **so that** costs are shared fairly.
 
 - Requirement: FR-EXP-001 · Priority: MVP · Release: R2 · Sprint: S7 · Size: M · Use case: UC-10
-- **Acceptance:** Given valid input, When saved, Then an expense and its splits exist atomically and balances change.
+- **Acceptance:** Given valid input, When saved, Then an expense and its splits exist atomically and balances change. The saved expense appears as a row in the trip's unfiltered expense list.
 
 ### US-EXP-002 — Split methods
 

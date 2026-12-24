@@ -32,7 +32,7 @@
 | US-USR-004 | Account deletion | R3 | Given no blocking trips, When the grace period elapses, Then personal data is erased and authored shared content is anonymised to "Former member". | TC-USR-004.1, TC-USR-004.2, TC-USR-004.3 |
 | US-USR-005 | Personal data export | R4+ | Given an export request, When processing completes, Then a signed URL valid for 24 hours is available. | TC-USR-005.1, TC-USR-005.2 |
 | US-USR-006 | Device registration | R4+ | Given sign-out, When the device is unregistered, Then no further pushes target it. | TC-USR-006.1, TC-USR-006.2 |
-| US-TRP-001 | Create a trip | R1 | Given valid input, When created, Then the creator is the sole owner and the trip appears in the list; creating offline reuses the client id idempotently. | TC-TRP-001.1, TC-TRP-001.2, TC-TRP-001.3 |
+| US-TRP-001 | Create a trip | R1 | Given valid input, When created, Then the creator is the sole owner and the trip appears in the list. A basic trip summary opens showing at least the title, destination and dates. Creating offline reuses the client id idempotently. | TC-TRP-001.1, TC-TRP-001.2, TC-TRP-001.3 |
 | US-TRP-002 | Trip list and search | R1 | Given trips in several states, When listing, Then each trip appears in exactly one bucket derived from dates and archive state. | TC-TRP-002.1, TC-TRP-002.2, TC-TRP-002.3 |
 | US-TRP-003 | Edit trip details | R1 | Given dates shortened, When saved, Then outside-range items are moved to the Ideas bucket flagged "outside dates" and an undo is offered. | TC-TRP-003.1, TC-TRP-003.2, TC-TRP-003.3 |
 | US-TRP-004 | Archive and delete trips | R1 | Given an archived trip, When any write is attempted, Then 409 TRIP_ARCHIVED is returned. | TC-TRP-004.1, TC-TRP-004.2, TC-TRP-004.3 |
@@ -69,7 +69,7 @@
 | US-PLC-003 | De-duplicate places | R4+ | Given a place already saved, When saved again, Then the existing record is returned with 200. | TC-PLC-003.1, TC-PLC-003.2 |
 | US-BUD-001 | Trip budget | R4+ | Given limits set, When viewing budget, Then each line shows limit, spent and planned. | TC-BUD-001.1, TC-BUD-001.2 |
 | US-BUD-002 | Spend versus budget | R4+ | Given spend at 85% of a limit, When viewed, Then state=warning. | TC-BUD-002.1, TC-BUD-002.2 |
-| US-EXP-001 | Record an expense | R2 | Given valid input, When saved, Then an expense and its splits exist atomically and balances change. | TC-EXP-001.1, TC-EXP-001.2, TC-EXP-001.3 |
+| US-EXP-001 | Record an expense | R2 | Given valid input, When saved, Then an expense and its splits exist atomically and balances change. The saved expense appears as a row in the trip's unfiltered expense list. | TC-EXP-001.1, TC-EXP-001.2, TC-EXP-001.3 |
 | US-EXP-002 | Split methods | R2 | Given 100.00 split equally among 3, When saved, Then shares are 33.34, 33.33, 33.33 and sum to 100.00. | TC-EXP-002.1, TC-EXP-002.2, TC-EXP-002.3 |
 | US-EXP-003 | Multi-currency expenses | R3 | Given JPY 12,000 at 0.00670000 to USD, When saved, Then base amount is USD 80.40 (8040 minor units). | TC-EXP-003.1, TC-EXP-003.2, TC-EXP-003.3 |
 | US-EXP-004 | Edit, delete, restore expenses | R2 | Given an edited amount, When saved, Then splits and balances update in one transaction and conflicting concurrent edits raise a conflict. | TC-EXP-004.1, TC-EXP-004.2, TC-EXP-004.3 |

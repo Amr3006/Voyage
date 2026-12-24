@@ -11,7 +11,7 @@ The index dates the first usable version of each screen. Specifications include 
 | WP-01 | [Landing page](#wp-01) | R4+ | FR-LND-001, NFR-PERF-006 |
 | WP-02 | [Sign in / sign up](#wp-02) | R1 | FR-AUTH-001..005 |
 | WP-03 | [Verify e-mail and reset password](#wp-03) | R1 | FR-AUTH-006, FR-AUTH-007 |
-| WP-04 | [Trips dashboard](#wp-04) | R1 | FR-TRP-002, FR-TRP-006 |
+| WP-04 | [Trips dashboard](#wp-04) | R1 | FR-TRP-001, FR-TRP-002, FR-TRP-006 |
 | WP-05 | [Create / edit trip](#wp-05) | R1 | FR-TRP-001, FR-TRP-003 |
 | WP-06 | [Trip workspace shell](#wp-06) | R1 | FR-RT-001, FR-RT-002, FR-A11Y-001 |
 | WP-07 | [Itinerary and map workspace](#wp-07) | R1 | FR-ITN-001..006, FR-MAP-001..005 |
@@ -99,9 +99,11 @@ The index dates the first usable version of each screen. Specifications include 
 
 ## WP-04 — Trips dashboard
 
-**Release:** R1 · **Requirements:** FR-TRP-002, FR-TRP-006
+**Release:** R1 · **Requirements:** FR-TRP-001, FR-TRP-002, FR-TRP-006
 
 **Purpose.** Overview of all trips.
+
+**Release scope.** R1 supports trip buckets and text search. After creation, open the new trip’s basic summary with title, destination and dates. In-app notifications start in R3. The full FR-TRP-006 overview, spend versus budget and advanced search start in R4+.
 
 **Layout and components.** Persistent sidebar (Trips, Search, Notifications, Settings); main area with "Next up" editorial banner and a table-like list/grid toggle (cover, dates, members, spend vs budget, status); filters and search; "New trip" button.
 
@@ -222,6 +224,8 @@ The index dates the first usable version of each screen. Specifications include 
 **Release:** R2 · **Requirements:** FR-EXP-001, FR-EXP-006, FR-EXP-007
 
 **Purpose.** Detailed expense management.
+
+**Release scope.** R2 shows the unfiltered expense table in base currency. Show separate original and converted amounts from R3. Advanced filters, category and daily totals, budget progress, receipt indicators and CSV export start in R4+.
 
 **Layout and components.** Data table (date, title, category, payer, amount original, base amount, split summary, receipt icon) with sorting, filters, column chooser, totals row, CSV export; side panel with spend by category/day and budget progress.
 

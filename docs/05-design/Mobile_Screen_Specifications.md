@@ -14,7 +14,7 @@ The index dates the first usable version of each screen. Specifications include 
 | MS-04 | [Forgot / reset password](#ms-04) | R1 | FR-AUTH-007 |
 | MS-05 | [Trips home](#ms-05) | R2 | FR-TRP-002, FR-TRP-006, FR-OFF-007 |
 | MS-06 | [Create trip](#ms-06) | R2 | FR-TRP-001 |
-| MS-07 | [Trip overview](#ms-07) | R2 | FR-TRP-006, FR-MEM-002 |
+| MS-07 | [Trip overview](#ms-07) | R2 | FR-TRP-001, FR-TRP-006, FR-MEM-002 |
 | MS-08 | [Itinerary — day view](#ms-08) | R2 | FR-ITN-001..006, FR-ITN-009 |
 | MS-09 | [Add / edit item](#ms-09) | R2 | FR-ITN-002, FR-ITN-004, FR-ITN-005 |
 | MS-10 | [Day map](#ms-10) | R2 | FR-MAP-001, FR-MAP-003, FR-MAP-005, FR-ITN-009 |
@@ -162,9 +162,11 @@ The index dates the first usable version of each screen. Specifications include 
 
 ## MS-07 — Trip overview
 
-**Release:** R2 · **Requirements:** FR-TRP-006, FR-MEM-002
+**Release:** R2 · **Requirements:** FR-TRP-001, FR-TRP-006, FR-MEM-002
 
 **Purpose.** Glance: what is next and what needs attention.
+
+**Release scope.** R2 opens the basic summary with title, destination and dates. It can also show itinerary details, balances, pending settlements and sync conflicts. Notes and checklists start in R3. The full FR-TRP-006 overview, budget comparison, presence and Docs start in R4+.
 
 **Layout and components.** Cover header with Fraunces title, dates and mono coordinates; "Up next" card; stat strip (days, items, spend vs budget, your balance); attention list (pending settlement, conflicts, unscheduled ideas); trip tab bar (Plan, Map, Money, Docs, People). Hide Docs until R4+. Open Notes and checklists from the trip overview starting in R3.
 
@@ -285,6 +287,8 @@ The index dates the first usable version of each screen. Specifications include 
 **Release:** R2 · **Requirements:** FR-EXP-006, FR-EXP-001
 
 **Purpose.** Review spending.
+
+**Release scope.** R2 shows the unfiltered expense list in base currency. Show separate original and converted amounts from R3. Category bars, daily spending trends and advanced filters start in R4+.
 
 **Layout and components.** Summary header (total in base currency, by category mini-bars, per-day sparkline); list grouped by day with expense rows (payer avatar, amount original + base in mono, split chip); filters; FAB "Add expense".
 

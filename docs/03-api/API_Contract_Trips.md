@@ -397,7 +397,35 @@ Access: **editor** · Success: **201** · Release: R4+
 
 Access: **viewer** · Success: **200** · Release: R1
 
-**Response 200:** [TripSummary](#schema-tripsummary)
+**Response 200:** [TripSummary](#schema-tripsummary) · R1 immediately after creation
+
+```json
+{
+  "trip": {
+    "id": "018f3c2a-0000-7000-8000-0000000000b1",
+    "title": "Kyoto in Spring",
+    "description": "Temples, food and hanami.",
+    "destinationName": "Kyoto, Japan",
+    "destinationLat": 35.0116,
+    "destinationLng": 135.7681,
+    "coverImageUrl": null,
+    "startDate": "2027-04-12",
+    "endDate": "2027-04-19",
+    "timezone": "Asia/Tokyo",
+    "baseCurrency": "USD",
+    "archivedAt": null,
+    "myRole": "owner",
+    "memberCount": 1,
+    "version": 1,
+    "createdAt": "2027-01-05T09:30:00Z",
+    "updatedAt": "2027-01-05T09:30:00Z"
+  },
+  "itemCount": 0,
+  "unscheduledCount": 0
+}
+```
+
+**Response 200:** [TripSummary](#schema-tripsummary) · R4+ with a budget
 
 ```json
 {
@@ -463,7 +491,7 @@ A trip aggregate root.
 | `id` | `uuid` | ✓ |  |  |
 | `title` | `str` | ✓ | 1-120 | `Kyoto in Spring` |
 | `description` | `str?` |  | <= 2000 | `Temples, food and hanami.` |
-| `destinationName` | `str?` |  |  | `Kyoto, Japan` |
+| `destinationName` | `str` | ✓ | Nonblank | `Kyoto, Japan` |
 | `destinationLat` | `num?` |  | -90..90 | `35.0116` |
 | `destinationLng` | `num?` |  | -180..180 | `135.7681` |
 | `coverImageUrl` | `url?` |  |  |  |
@@ -488,7 +516,7 @@ Create a trip. The caller becomes owner.
 | `id` | `uuid` |  | Optional client-generated UUIDv7 (offline create) |  |
 | `title` | `str` | ✓ | 1-120 | `Kyoto in Spring` |
 | `description` | `str` |  | <= 2000 | `Temples, food and hanami.` |
-| `destinationName` | `str` |  |  | `Kyoto, Japan` |
+| `destinationName` | `str` | ✓ | Nonblank | `Kyoto, Japan` |
 | `destinationLat` | `num` |  |  | `35.0116` |
 | `destinationLng` | `num` |  |  | `135.7681` |
 | `startDate` | `date` | ✓ |  | `2027-04-12` |
@@ -505,7 +533,7 @@ Partial update; requires If-Match.
 |---|---|:-:|---|---|
 | `title` | `str` |  |  | `Kyoto in Spring` |
 | `description` | `str?` |  |  |  |
-| `destinationName` | `str?` |  |  | `Kyoto, Japan` |
+| `destinationName` | `str` |  | Nonblank if supplied | `Kyoto, Japan` |
 | `destinationLat` | `num?` |  |  | `35.0116` |
 | `destinationLng` | `num?` |  |  | `135.7681` |
 | `startDate` | `date` |  |  | `2027-04-12` |
@@ -525,11 +553,11 @@ Dashboard aggregate for a trip.
 | `itemCount` | `int` | ✓ |  | `18` |
 | `unscheduledCount` | `int` | ✓ |  | `4` |
 | `nextItem` | `→ ItineraryItem?` |  | Next upcoming scheduled item |  |
-| `spent` | `→ Money` | ✓ | Sum of base amounts |  |
+| `spent` | `→ Money` |  | Sum of base amounts. Omit in R1. Required from R2 onward. |  |
 | `budget` | `→ Money?` |  | Overall budget if set |  |
 | `openBalance` | `→ Money?` |  | Caller's net balance (positive = owed to caller) |  |
-| `pendingSettlements` | `int` | ✓ |  | `1` |
-| `openConflicts` | `int` | ✓ |  | `0` |
+| `pendingSettlements` | `int` |  | Omit in R1. Required from R2 onward. | `1` |
+| `openConflicts` | `int` |  | Omit in R1. Required from R2 onward. | `0` |
 
 <a id="schema-itineraryitem"></a>
 ### Schema: ItineraryItem

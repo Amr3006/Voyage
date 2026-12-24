@@ -429,7 +429,7 @@ A trip aggregate root.
 | `id` | `uuid` | ✓ |  |  |
 | `title` | `str` | ✓ | 1-120 | `Kyoto in Spring` |
 | `description` | `str?` |  | <= 2000 | `Temples, food and hanami.` |
-| `destinationName` | `str?` |  |  | `Kyoto, Japan` |
+| `destinationName` | `str` | ✓ | Nonblank | `Kyoto, Japan` |
 | `destinationLat` | `num?` |  | -90..90 | `35.0116` |
 | `destinationLng` | `num?` |  | -180..180 | `135.7681` |
 | `coverImageUrl` | `url?` |  |  |  |

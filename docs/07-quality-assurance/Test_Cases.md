@@ -75,7 +75,7 @@
 |---|---|---|---|---|
 | TC-TRP-001.1 | FR-TRP-001 | Unit | date/span/currency validation | Defined |
 | TC-TRP-001.2 | FR-TRP-001 | Integration | create + idempotent replay | Defined |
-| TC-TRP-001.3 | FR-TRP-001 | End-to-end | create trip wizard web and mobile | Defined |
+| TC-TRP-001.3 | FR-TRP-001 | End-to-end | complete the create trip wizard on web and mobile and verify the summary opens with the title, destination and dates | Defined |
 | TC-TRP-002.1 | FR-TRP-002 | Unit | bucket derivation | Defined |
 | TC-TRP-002.2 | FR-TRP-002 | Integration | pagination and search | Defined |
 | TC-TRP-002.3 | FR-TRP-002 | End-to-end | trip list rendering | Defined |
@@ -184,7 +184,7 @@
 | TC-BUD-002.2 | FR-BUD-002 | Integration | budget status | Defined |
 | TC-EXP-001.1 | FR-EXP-001 | Unit | validation | Defined |
 | TC-EXP-001.2 | FR-EXP-001 | Integration | create transactional | Defined |
-| TC-EXP-001.3 | FR-EXP-001 | End-to-end | add expense offline then sync | Defined |
+| TC-EXP-001.3 | FR-EXP-001 | End-to-end | add an expense offline, sync and verify the saved row appears in the trip's unfiltered expense list | Defined |
 | TC-EXP-002.1 | FR-EXP-002 | Unit | allocation properties (sum, determinism, bounds) | Defined |
 | TC-EXP-002.2 | FR-EXP-002 | Unit | property-based tests with fast-check | Defined |
 | TC-EXP-002.3 | FR-EXP-002 | Database | ledger trigger | Defined |

@@ -81,7 +81,7 @@ Every requirement uses *shall* (mandatory within its priority) or *should/could*
 
 | ID | Priority | Release | Requirement |
 |---|---|---|---|
-| FR-TRP-001 | MVP | R1 | **Create a trip.** The system shall create a trip with title, destination, dates (end >= start, span <= 180 days), IANA timezone and base currency, and make the creator the owner. |
+| FR-TRP-001 | MVP | R1 | **Create a trip.** The system shall create a trip with title, destination, dates (end >= start, span <= 180 days), IANA timezone and base currency, and make the creator the owner. In R1, the system shall also open a basic trip summary after creation showing at least the trip's title, destination and dates. |
 | FR-TRP-002 | MVP | R1 | **Trip list and search.** The system shall list the user's trips bucketed as ongoing, upcoming, past and archived with text search. |
 | FR-TRP-003 | MVP | R1 | **Edit trip details.** The system shall let editors edit trip details with optimistic concurrency, and flag (not delete) itinerary items that fall outside new dates. |
 | FR-TRP-004 | MVP | R1 | **Archive and delete trips.** The system shall let the owner archive (read-only) or soft-delete a trip, retaining deleted trips for 30 days before purge. |
@@ -134,7 +134,7 @@ Every requirement uses *shall* (mandatory within its priority) or *should/could*
 |---|---|---|---|
 | FR-BUD-001 | Improvement | R4+ | **Trip budget.** The system shall store an overall budget and optional per-category limits in the trip base currency. |
 | FR-BUD-002 | Improvement | R4+ | **Spend versus budget.** The system shall compute actual spend from expenses and planned spend from item estimates and bookings not yet expensed, flagging warning at >= 80% and over at > 100%. |
-| FR-EXP-001 | MVP | R2 | **Record an expense.** The system shall record an expense with title, amount, currency, payer, date and category, assigning the creator and a client-generated id. |
+| FR-EXP-001 | MVP | R2 | **Record an expense.** The system shall record an expense with title, amount, currency, payer, date and category, assigning the creator and a client-generated id. In R2, the system shall also provide an unfiltered list of the trip's expenses. |
 | FR-EXP-002 | MVP | R2 | **Split methods.** The system shall split an expense equally, by exact amounts, by percentage (basis points) or by shares among selected members, allocating minor units deterministically with the largest-remainder method so shares sum exactly to the amount. |
 | FR-EXP-003 | Flagship | R3 | **Multi-currency expenses.** The system shall accept expenses in any supported currency with an explicit user-confirmed FX rate, convert to the base currency using integer arithmetic with round-half-even, and store the rate. |
 | FR-EXP-004 | MVP | R2 | **Edit, delete, restore expenses.** The system shall allow editing, soft-deleting and restoring expenses with optimistic concurrency, recomputing splits atomically and recording an audit event. |

@@ -5577,9 +5577,8 @@ components:
           - 'null'
           description: <= 2000
         destinationName:
-          type:
-          - string
-          - 'null'
+          type: string
+          pattern: '\S'
         destinationLat:
           type:
           - number
@@ -5636,6 +5635,7 @@ components:
       required:
       - id
       - title
+      - destinationName
       - startDate
       - endDate
       - timezone
@@ -5661,6 +5661,7 @@ components:
           description: <= 2000
         destinationName:
           type: string
+          pattern: '\S'
         destinationLat:
           type: number
         destinationLng:
@@ -5680,6 +5681,7 @@ components:
       additionalProperties: false
       required:
       - title
+      - destinationName
       - startDate
       - endDate
       - timezone
@@ -5695,9 +5697,8 @@ components:
           - string
           - 'null'
         destinationName:
-          type:
-          - string
-          - 'null'
+          type: string
+          pattern: '\S'
         destinationLat:
           type:
           - number
@@ -5741,7 +5742,7 @@ components:
           description: Next upcoming scheduled item
         spent:
           $ref: '#/components/schemas/Money'
-          description: Sum of base amounts
+          description: Sum of base amounts. Omit in R1. Required from R2 onward.
         budget:
           oneOf:
           - $ref: '#/components/schemas/Money'
@@ -5754,8 +5755,10 @@ components:
           description: Caller's net balance (positive = owed to caller)
         pendingSettlements:
           type: integer
+          description: Omit in R1. Required from R2 onward.
         openConflicts:
           type: integer
+          description: Omit in R1. Required from R2 onward.
       additionalProperties: false
       required:
       - trip
