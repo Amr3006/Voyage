@@ -119,3 +119,13 @@ Audited 72a6e28 and retested fixes b6f8991 and 42d8aad. Local result: the tested
 - Resolved the earlier ASVS 4.0.3 V2.1.1 minimum discrepancy for registration and reset. Consecutive ASCII spaces count once for the minimum and the original input is hashed unchanged. Existing passwords remain usable at login. No forced reset or full ASVS certification is implied.
 - [Hosted Sprint checks on cea90c0](https://github.com/Amr3006/Voyage/actions/runs/51359272456) passed on the review branch. The run included PostgreSQL 16, API coverage, Chromium with a local test inbox, documentation and OpenAPI checks.
 - The read-only deployment script passed on local production builds. Live staging and provider mail delivery remain unverified. Follow the [staging guide](../08-delivery/Deployment_Guide.md).
+
+## 2026-12-24 — Local S3 at 8c745be
+
+Node 24, PostgreSQL 18 on loopback, Chromium headless shell 1259. Used only disposable databases and local SMTP.
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm --filter @voyage/api coverage` passed. Ten API tests passed with 96.58% measured line coverage. TC-RT-001.3 measured 258 ms p95 from REST request start to the second socket hint over 20 sequential edits. This is a local latency check under light load.
+- `pnpm exec playwright test` in apps/web passed all three tests on a fresh database. Two browser contexts exercised email verification, joining, live profile and role changes, editing, reconnect and removal. The removal assertion allows one second. Axe checked selected states. Inspected profile screenshots at 1280×1400 and 1920×880 and asserted map label bounds. A separate loopback Mailpit instance captured the invitation subject.
+- The first contract run exposed a trip-only conflict schema. Added the member alternative. Earlier browser runs needed an explicit second browser context for axe and a role-based locator for the updated member name. Reusing one database for consecutive runs hit auth throttling. Reran with fresh databases and unchanged rate limits.
+- A temporary Prisma project initially included an unrelated role SQL script, causing a cluster role collision. Repeating with only numbered migrations in a fresh database passed deploy, status and introspection. No hosted database was accessed.
+- Documentation verification and OpenAPI validation passed. The committed API examples numbered 149 and the working documents had 150. Native assistive technology, mobile sync, historical ledger balances and production load remain unverified.

@@ -15,6 +15,17 @@ The launcher creates a private PostgreSQL cluster, applies pending numbered SQL 
 - Check http://127.0.0.1:3000/health/ready for database readiness.
 - Press Ctrl+C to stop. Restart after backend or migration edits. The web interface reloads during development. The database persists in .local/postgres. Keep .local and .env.identity private.
 
+## Local collaboration demo
+
+Run `node tools/demo.cjs` to print a fresh pair of fictional accounts and a trip. This is the same fixture used by Playwright. It makes no database writes.
+
+1. Register the owner in one browser and the guest in a separate browser profile. Verify the guest through Mailpit in the guest browser.
+2. Create a trip as owner. Under Members enter the guest address, choose Viewer or Editor and send the invitation. The default lifetime is seven days.
+3. Open the Mailpit invitation in the guest browser. A signed-out guest can sign in from the preview. If registration requires a verification round trip, open the invitation again after verifying.
+4. Accept and keep both trips open. Change the title, promote a viewer or transfer ownership. Removing a member returns their open workspace to My trips.
+
+The launcher pins the browser socket to the loopback API with `REALTIME_ORIGIN`. The API accepts the configured web origin. Mail links carry a fragment, which the browser removes before forwarding the code through the local proxy. Never share a live Mailpit link.
+
 ## Verification
 
 Use a disposable local PostgreSQL database for TEST_DATABASE_URL. Run pnpm lint, pnpm typecheck, pnpm build and pnpm test. For browser checks, apply the numbered migrations to an empty test database, install Chromium with pnpm exec playwright install chromium from apps/web and run pnpm exec playwright test there. Do not point tests at your personal development data.
@@ -22,11 +33,6 @@ Use a disposable local PostgreSQL database for TEST_DATABASE_URL. Run pnpm lint,
 ## Future milestones (inactive proposals)
 
 ```bash
-# S2 — trip write boundary after DDL verification
-mkdir -p packages/{permissions,sync-protocol,design-tokens/src} apps/api/prisma/sql
-# Prepare an incremental migration after reconciling 001_identity.sql.
-cp docs/05-design/design-tokens.json packages/design-tokens/src/
-
 # S4 — native map and SQLite compatibility
 npx create-expo-app@latest apps/mobile --template default
 

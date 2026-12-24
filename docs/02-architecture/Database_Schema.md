@@ -2,6 +2,12 @@
 
 > **Status:** Proposed revision. The current [schema.sql](schema.sql) passed 22 scenarios and six additional assertions on PostgreSQL 18.7 with pgvector 1.0.0. The original 32-table baseline ran on PostgreSQL 16.16. See [QA_Audit_Log.md](../07-quality-assurance/QA_Audit_Log.md). The catalogue below describes that baseline with the following changes taking precedence.
 
+### Local S3 migration
+
+Apply only numbered SQL migrations from `apps/api/sql` in order. Migration 003 adds single-use email invitations. The inviter membership is retained through soft removal. Delivery uses retry and sent timestamps on the invitation. The worker regenerates a domain-separated 256-bit HMAC token from the invitation UUID and private mail key. Only its SHA-256 digest is stored. Expired invitations are excluded at read and claim time. Trip locks serialize acceptance, revocation, transfers and removal. Member changes and the corresponding outbox rows commit together.
+
+The local Prisma 7.10.1 rehearsal copied each numbered SQL file into a separate migration directory as `migration.sql`. Deploy, status and introspection succeeded on empty PostgreSQL 18. Preserve raw SQL for check constraints, partial indexes and deferred owner triggers when adopting generated models.
+
 ### Integrity changes verified on PostgreSQL 18.7
 
 - The owner index limits active owners to one. Deferred triggers check existence on trip creation and membership writes, including deletion of the last owner. A hard-purged trip no longer requires an owner. Insert a trip and its first membership in one transaction.

@@ -1,8 +1,8 @@
 # Voyage — local travel planner
 
-Run `npm run dev` from the repository root after [one-time setup](docs/08-delivery/Setup_Guide.md). Open [Voyage](http://localhost:3001) and [Mailpit](http://127.0.0.1:8025) to read verification and reset emails. Press Ctrl+C to stop. Data stays on your Mac under `.local/postgres`. No payment, external database or email account required.
+Run `npm run dev` from the repository root after [one-time setup](docs/08-delivery/Setup_Guide.md). Open [Voyage](http://localhost:3001) and [Mailpit](http://127.0.0.1:8025) to read verification, invitation and reset emails. Press Ctrl+C to stop. Data stays on your Mac under `.local/postgres`. No payment, external database or email account required.
 
-The sections below describe the wider product roadmap. The current implementation covers email accounts and the S2 trip workspace.
+The sections below describe the wider product roadmap. The current implementation covers email accounts, trip management, email invitations, ownership transfers and live collaboration in an open trip. See the [two-browser demo](docs/08-delivery/Setup_Guide.md#local-collaboration-demo).
 
 ## What Voyage is
 
@@ -88,4 +88,4 @@ IDs: `FR-*`, `NFR-*`, `UC-*`, `BR-*`, `US-*`, `TC-*`, `ADR-*`, `R-*` (risks), `M
 
 ## Status and ownership
 
-Owner: Amr · Phase 2 · Sprint 2. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).
+Owner: Amr · Phase 2 · Sprint 3. Costs: free/open-source by design; paid or limited items are listed in the cost register (Technology_Stack.md).

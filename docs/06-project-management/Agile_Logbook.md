@@ -84,3 +84,9 @@ The review branch passed GitHub Actions on cea90c0. Registration and reset now r
 Scope is TRP-001 (M), TRP-002 (M), TRP-003 (M), TRP-004 (M), MEM-001 (L), MEM-002 (S) and A11Y-001. Capacity remains unmeasured. Address R-06 and R-14 with a local stack and R-10 with shared access checks. The owner selected local-only operation, including PostgreSQL and email. No staging required. Render verification is deferred because even the free account requires an authorization the owner cannot fund. No payment or new hosted service is authorized.
 
 Test trip creation, replay, bucket search, stale writes, date changes, roles, soft deletion and keyboard navigation. Update setup, migration, API and QA documentation. Demo by registering locally, creating and editing a trip, inspecting its members, then archiving and restoring it.
+
+## 2026-12-24 — S3 local collaboration
+
+Added owner-only email invitations, verified acceptance, decline and revocation. Owners can change roles, remove people and transfer ownership. Leaving and removal retain membership history. S7 will exercise attribution against real balances. The web client refreshes an open trip on authorized Socket.IO hints and after reconnect. Membership and profile updates use the existing trip sequence. Presence stays deferred.
+
+The demo uses two browser profiles and local SMTP. TE-10 provides generated identities and a trip shared with Playwright. Native Maestro execution awaits a mobile app. Local PostgreSQL 18 rehearsal verified Prisma migration order. No deployment, hosted credentials or external email delivery were needed.
