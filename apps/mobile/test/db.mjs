@@ -1,0 +1,36 @@
+import { DatabaseSync } from "node:sqlite";
+import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core";
+import { v7 } from "uuid";
+import { openStore } from "../src/store.ts";
+export const draft = {
+  title: "Nile",
+  destinationName: "Aswan",
+  startDate: "2027-01-01",
+  endDate: "2027-01-02",
+  timezone: "Africa/Cairo",
+  baseCurrency: "EGP",
+};
+export function connect(file = ":memory:", user = "me") {
+  const db = new DatabaseSync(file),
+    dialect = new SQLiteSyncDialect();
+  let step = 0;
+  function execute(q, method) {
+    const { sql, params } = dialect.sqlToQuery(q);
+    const result = db.prepare(sql)[method](...params);
+    if (step && step++ === Number(process.env.CRASH))
+      process.kill(process.pid, "SIGKILL");
+    return result;
+  }
+  const store = openStore(
+    { run: (q) => execute(q, "run"), all: (q) => execute(q, "all") },
+    user,
+    "device",
+    v7,
+  );
+  return { db, store, arm: () => (step = 1) };
+}
+if (process.env.CRASH) {
+  const { store, arm } = connect(process.argv[2]);
+  arm();
+  store.createTrip(draft);
+}

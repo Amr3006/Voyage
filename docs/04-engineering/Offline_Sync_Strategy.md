@@ -1,6 +1,6 @@
 # Offline Sync Strategy
 
-> **Status:** Proposed protocol (ADR-003, ADR-004, ADR-010). Requirements: FR-OFF-001..010. Pure logic lives in `@voyage/sync-protocol`; the server entry points are `POST /sync/push`, `POST /sync/pull`, `GET /sync/trips/{id}/snapshot` ([API_Contract_Sync.md](../03-api/API_Contract_Sync.md)). Nothing here is implemented or benchmarked yet.
+> **Status:** Proposed protocol (ADR-003, ADR-004, ADR-010). Requirements: FR-OFF-001..010. Pure logic lives in `@voyage/sync-protocol`; the server entry points are `POST /sync/push`, `POST /sync/pull`, `GET /sync/trips/{id}/snapshot` ([API_Contract_Sync.md](../03-api/API_Contract_Sync.md)). S5 implements local persistence and initial REST import in apps/mobile. Network replay and cursor pulls remain S6.
 
 ## 1. Design goals
 
@@ -182,3 +182,9 @@ Client metrics (sent via batched, privacy-safe telemetry when enabled): outbox d
 - **Crash injection:** kill the process at every await in the outbox write path and push loop.
 - **Protocol contract tests:** every `status` combination from the server is fed to the client reducer.
 - **Soak:** 24-hour randomised sync against staging (R2 exit).
+
+### Sprint 5 storage notes
+
+One SQLite file per account. Migration 1 uses SQLite user_version, a composite trip and entity key, a JSON body for each REST projection, and separate version and deletion columns. Pending is an indexed EXISTS query. The store uses synchronous Drizzle statements under BEGIN IMMEDIATE with WAL and FULL durability. An unconfirmed row has version zero locally. An edit to a never-attempted stop create folds into that create. An acknowledged row retains its server version across edits. Read outbox in created_seq order, parse patch and omit null base_version for creates. Never send provisional member IDs.
+
+REST imports have no sequence guarantee. Only seed missing trips and leave cursors absent until S6. Keep provisional trips out of discovery. A successful import timestamp records completion of discovery, not push acknowledgement. Migration failures must preserve the original file. Recovery export, cursor rebuild, conflict handling and replay are still pending.

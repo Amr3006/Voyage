@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { connect, draft } from "./db.mjs";
+function temp(t) {
+  const dir = mkdtempSync(tmpdir() + "/voyage-");
+  t.after(() => rmSync(dir, { recursive: true }));
+  return dir + "/offline.db";
+}
+test("TC-OFF-002.2 SIGKILL after BEGIN, owner, trip, outbox and COMMIT", (t) => {
+  for (let i = 1; i <= 5; i++) {
+    const file = temp(t);
+    const result = spawnSync(process.execPath, ["test/db.mjs", file], {
+      env: { ...process.env, CRASH: String(i) },
+    });
+    assert.equal(result.signal, "SIGKILL", result.stderr.toString());
+    const { db, store } = connect(file);
+    assert.equal(db.prepare("pragma journal_mode").get().journal_mode, "wal");
+    for (const table of ["member", "trip", "outbox"])
+      assert.equal(
+        db.prepare("select count(*) n from " + table).get().n,
+        Number(i === 5),
+      );
+    assert.equal(store.status().count, Number(i === 5));
+    db.close();
+  }
+});
+test("TC-OFF-002.1 rollback and TC-OFF-007.1 durable 3 pending", (t) => {
+  const file = temp(t);
+  const { db, store } = connect(file);
+  assert.throws(() => store.createTrip({ ...draft, endDate: "2026-01-01" }));
+  const id = store.createTrip(draft);
+  db.exec(
+    "CREATE TRIGGER fail BEFORE INSERT ON outbox BEGIN SELECT RAISE(ABORT,'disk full'); END",
+  );
+  assert.throws(() => store.addStop(id, "Museum", null), /disk full/);
+  assert.equal(store.detail(id).items.length, 0);
+  db.exec("DROP TRIGGER fail");
+  const item = store.addStop(id, "Museum", null);
+  store.rename(id, item, "Nubian Museum");
+  store.savePlace(id, { name: "Island", lat: 24, lng: 32 });
+  const ops = db.prepare("select * from outbox order by created_seq").all();
+  assert.deepEqual(
+    ops.map((o) => o.entity_type),
+    ["trip", "itinerary_item", "saved_place"],
+  );
+  assert.equal(ops[0].entity_id, id);
+  assert.equal(JSON.parse(ops[1].patch).title, "Nubian Museum");
+  assert.ok(
+    ops.every(
+      (o) => o.op_id[14] === "7" && o.base_version === null && o.trip_id === id,
+    ),
+  );
+  db.close();
+  const reopened = connect(file);
+  assert.deepEqual(
+    reopened.db.prepare("select * from outbox order by created_seq").all(),
+    ops,
+  );
+  assert.equal(reopened.store.status().count, 3);
+  const view = reopened.store.detail(id);
+  assert.equal(view.members.length, 1);
+  assert.equal(view.members[0].userId, "me");
+  assert.equal(view.items[0].title, "Nubian Museum");
+  assert.ok(
+    view.trip.pending && view.items[0].pending && view.places[0].pending,
+  );
+  reopened.db.close();
+  assert.throws(() => connect(file, "other"), /Account mismatch/);
+});
+test("TC-OFF-001.2 local 500 item read, seed isolation, permission checks and base versions", (t) => {
+  const { store, db } = connect();
+  for (const myRole of ["viewer", "editor", "owner"]) {
+    const trip = {
+      ...draft,
+      id: myRole,
+      myRole,
+      version: 4,
+      archivedAt: myRole === "owner" ? "today" : null,
+    };
+    const snapshot = {
+      trip,
+      members: [],
+      places: [],
+      items: Array.from({ length: 500 }, (_, id) => ({
+        id: String(id),
+        version: 3,
+        title: "Stop",
+        position: String(id),
+        dayDate: null,
+      })),
+    };
+    store.seed(snapshot);
+    const start = performance.now();
+    assert.equal(store.detail(myRole).items.length, 500);
+    t.diagnostic("SQLite read + sort ms " + (performance.now() - start));
+    if (myRole !== "editor") {
+      assert.throws(() => store.rename(myRole, "1", "Changed"), /Read only/);
+      continue;
+    }
+    store.rename(myRole, "1", "Changed");
+    store.rename(myRole, "1", "Again");
+    store.seed(snapshot);
+    assert.equal(
+      store.detail(myRole).items.find((i) => i.id === "1").title,
+      "Again",
+    );
+    assert.deepEqual(
+      db
+        .prepare("SELECT base_version FROM outbox")
+        .all()
+        .map((o) => o.base_version),
+      [3, 3],
+    );
+  }
+  db.close();
+});

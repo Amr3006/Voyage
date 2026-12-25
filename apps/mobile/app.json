@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Voyage",
+    "slug": "voyage",
+    "scheme": "voyage",
+    "version": "0.1.0",
+    "android": { "package": "local.voyage.planner", "allowBackup": false },
+    "ios": {
+      "bundleIdentifier": "local.voyage.planner",
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "@maplibre/maplibre-react-native"
+    ]
+  }
+}

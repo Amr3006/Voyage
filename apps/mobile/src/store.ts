@@ -1,0 +1,285 @@
+import { sql, type SQL } from "drizzle-orm";
+import { can, type Role } from "@voyage/permissions";
+import { generateKeyBetween } from "fractional-indexing";
+import { z } from "zod";
+
+type Database = { run(query: SQL): unknown; all<T>(query: SQL): T[] };
+type Row = {
+  id: string;
+  version: number;
+  pending?: boolean;
+  deletedAt?: string | null;
+};
+export type Trip = Row & {
+  title: string;
+  destinationName: string;
+  timezone: string;
+  baseCurrency: string;
+  startDate: string;
+  endDate: string;
+  myRole: Role;
+  archivedAt?: string | null;
+  description?: string;
+};
+export type Stop = Row & {
+  title: string;
+  position: string;
+  dayDate: string | null;
+  notes?: string;
+  startTime?: string;
+  outsideDates?: boolean;
+  lat?: number;
+  lng?: number;
+};
+export type Place = Row & { name: string; lat: number; lng: number };
+export type Member = Row & { displayName: string; role: Role; userId?: string };
+export type Snapshot = {
+  trip: Trip;
+  members: Member[];
+  items: Stop[];
+  places: Place[];
+};
+const tables = {
+  trip: sql.raw("trip"),
+  member: sql.raw("member"),
+  itinerary_item: sql.raw("itinerary_item"),
+  saved_place: sql.raw("saved_place"),
+};
+type Kind = keyof typeof tables;
+const title = z.string().trim().min(1).max(160);
+const date = z.iso.date().refine((v) => !v.startsWith("0000"));
+const draft = z
+  .strictObject({
+    title: title.max(120),
+    destinationName: title.max(200),
+    timezone: z
+      .string()
+      .min(1)
+      .max(100)
+      .refine((v) => {
+        try {
+          return (
+            !/^[+-]/.test(v) && !!new Intl.DateTimeFormat("en", { timeZone: v })
+          );
+        } catch {
+          return false;
+        }
+      }),
+    baseCurrency: z
+      .string()
+      .refine((v) => Intl.supportedValuesOf("currency").includes(v)),
+    startDate: date,
+    endDate: date,
+  })
+  .refine(
+    (v) =>
+      v.startDate <= v.endDate &&
+      Date.parse(v.endDate) - Date.parse(v.startDate) <= 180 * 86400000,
+  );
+export function openStore(
+  db: Database,
+  user: string,
+  device: string,
+  uuid: () => string,
+) {
+  function atomic<T>(fn: () => T) {
+    db.run(sql`BEGIN IMMEDIATE`);
+    try {
+      const value = fn();
+      db.run(sql`COMMIT`);
+      return value;
+    } catch (error) {
+      db.run(sql`ROLLBACK`);
+      throw error;
+    }
+  }
+  db.all(sql`PRAGMA journal_mode=WAL`);
+  db.run(sql`PRAGMA synchronous=FULL`);
+  atomic(() => {
+    const [{ user_version: v }] = db.all<{ user_version: number }>(
+      sql`PRAGMA user_version`,
+    );
+    if (v > 1) throw Error("Newer local database");
+    if (!v) {
+      for (const table of Object.values(tables))
+        db.run(
+          sql`CREATE TABLE ${table}(trip_id TEXT NOT NULL,id TEXT NOT NULL,version INTEGER NOT NULL,deleted_at TEXT,body TEXT NOT NULL,PRIMARY KEY(trip_id,id))`,
+        );
+      db.run(
+        sql`CREATE TABLE sync_state(user_id TEXT PRIMARY KEY,device_id TEXT NOT NULL,last_pull_at TEXT,last_error TEXT)`,
+      );
+      db.run(
+        sql`INSERT INTO sync_state(user_id,device_id) VALUES(${user},${device})`,
+      );
+      db.run(
+        sql`CREATE TABLE sync_cursor(trip_id TEXT PRIMARY KEY,seq INTEGER NOT NULL)`,
+      );
+      db.run(
+        sql`CREATE TABLE conflict(id TEXT PRIMARY KEY,trip_id TEXT NOT NULL,body TEXT NOT NULL)`,
+      );
+      db.run(
+        sql`CREATE TABLE outbox(created_seq INTEGER PRIMARY KEY AUTOINCREMENT,op_id TEXT NOT NULL UNIQUE,trip_id TEXT NOT NULL,entity_type TEXT NOT NULL,entity_id TEXT NOT NULL,action TEXT NOT NULL,base_version INTEGER,patch TEXT,status TEXT NOT NULL DEFAULT 'queued',attempts INTEGER NOT NULL DEFAULT 0,next_attempt_at TEXT,error_code TEXT,client_created_at TEXT NOT NULL)`,
+      );
+      db.run(
+        sql`CREATE INDEX pending ON outbox(trip_id,entity_type,entity_id,status)`,
+      );
+      db.run(sql`PRAGMA user_version=1`);
+    }
+    if (!db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length)
+      throw Error("Account mismatch");
+    db.run(sql`UPDATE sync_state SET device_id=${device}`);
+  });
+  function put(kind: Kind, trip: string, row: Row) {
+    db.run(
+      sql`INSERT OR REPLACE INTO ${tables[kind]} VALUES(${trip},${row.id},${row.version},${row.deletedAt ?? null},${JSON.stringify({ ...row, pending: undefined })})`,
+    );
+  }
+  function rows<T extends Row>(kind: Kind, trip?: string, id?: string): T[] {
+    return db
+      .all<{ body: string; dirty: number }>(
+        sql`SELECT body,EXISTS(SELECT 1 FROM outbox o WHERE o.trip_id=r.trip_id AND entity_type=${kind} AND entity_id=r.id AND status!='done') dirty FROM ${tables[kind]} r WHERE deleted_at IS NULL ${trip ? sql`AND r.trip_id=${trip}` : sql.empty()} ${id ? sql`AND r.id=${id}` : sql.empty()} ORDER BY r.id DESC`,
+      )
+      .map((r) => ({ ...JSON.parse(r.body), pending: !!r.dirty }));
+  }
+  function writable(id: string) {
+    const [trip] = rows<Trip>("trip", id);
+    if (!trip || trip.archivedAt || !can(trip.myRole, "planner.write"))
+      throw Error("Read only");
+    return trip;
+  }
+  function enqueue(
+    trip: string,
+    kind: Kind,
+    row: Row,
+    patch: object,
+    action = "create",
+  ) {
+    put(kind, trip, row);
+    db.run(
+      sql`INSERT INTO outbox(op_id,trip_id,entity_type,entity_id,action,base_version,patch,client_created_at) VALUES(${uuid()},${trip},${kind},${row.id},${action},${action === "create" ? null : row.version},${JSON.stringify(patch)},${new Date().toISOString()})`,
+    );
+  }
+  function status() {
+    return db.all<{ count: number; errors: number; last: string | null }>(
+      sql`SELECT count(*) count,count(CASE WHEN status IN ('deadletter','conflicted','skipped') THEN 1 END) errors,(SELECT last_pull_at FROM sync_state) last FROM outbox WHERE status!='done'`,
+    )[0];
+  }
+  return {
+    status,
+    trips: () => rows<Trip>("trip"),
+    detail: (id: string): Snapshot => ({
+      trip: rows<Trip>("trip", id)[0],
+      members: rows<Member>("member", id),
+      items: rows<Stop>("itinerary_item", id).sort((a, b) => {
+        const x = [a.dayDate ?? "~", a.position, a.id].join("!"),
+          y = [b.dayDate ?? "~", b.position, b.id].join("!");
+        return x < y ? -1 : x > y ? 1 : 0;
+      }),
+      places: rows<Place>("saved_place", id),
+    }),
+    // S4 REST has no cursor watermark. Seed only missing trips, never overwrite local edits.
+    seed: ({ trip, members, items, places }: Snapshot) =>
+      atomic(() => {
+        if (rows("trip", trip.id).length) return;
+        put("trip", trip.id, trip);
+        for (const m of members) put("member", trip.id, m);
+        for (const i of items) put("itinerary_item", trip.id, i);
+        for (const p of places) put("saved_place", trip.id, p);
+      }),
+    completeImport: () =>
+      db.run(
+        sql`UPDATE sync_state SET last_pull_at=${new Date().toISOString()}`,
+      ),
+    createTrip: (input: z.input<typeof draft>) =>
+      atomic(() => {
+        const id = uuid(),
+          patch = { ...draft.parse(input), id };
+        const trip: Trip = { ...patch, version: 0, myRole: "owner" };
+        const owner: Member = {
+          id: uuid(),
+          userId: user,
+          role: "owner",
+          displayName: "You",
+          version: 0,
+        };
+        put("member", id, owner);
+        enqueue(id, "trip", trip, patch);
+        return id;
+      }),
+    addStop: (trip: string, name: string, dayDate: string | null) =>
+      atomic(() => {
+        const t = writable(trip);
+        if (
+          dayDate !== null &&
+          (date.parse(dayDate) < t.startDate || dayDate > t.endDate)
+        )
+          throw Error("Outside dates");
+        const items = rows<Stop>("itinerary_item", trip);
+        if (items.length >= 2000) throw Error("Trip full");
+        const last = items
+          .filter((i) => i.dayDate === dayDate)
+          .map((i) => i.position)
+          .sort()
+          .pop();
+        const patch = {
+          id: uuid(),
+          title: title.parse(name),
+          itemType: "activity",
+          dayDate,
+        };
+        const item = {
+          ...patch,
+          tripId: trip,
+          position: generateKeyBetween(last ?? null, null),
+          version: 0,
+        };
+        enqueue(trip, "itinerary_item", item, patch);
+        return item.id;
+      }),
+    rename: (trip: string, id: string, name: string) =>
+      atomic(() => {
+        writable(trip);
+        const [item] = rows<Stop>("itinerary_item", trip, id);
+        const patch = { title: title.parse(name) };
+        if (item.version)
+          enqueue(
+            trip,
+            "itinerary_item",
+            { ...item, ...patch },
+            patch,
+            "update",
+          );
+        else {
+          // An unsent create has no legal baseVersion. Fold the edit into its original payload.
+          const where = sql`trip_id=${trip} AND entity_type='itinerary_item' AND entity_id=${id} AND action='create' AND status='queued' AND attempts=0`;
+          const [op] = db.all<{ patch: string }>(
+            sql`SELECT patch FROM outbox WHERE ${where}`,
+          );
+          if (!op) throw Error("Awaiting acknowledgement");
+          put("itinerary_item", trip, { ...item, ...patch });
+          db.run(
+            sql`UPDATE outbox SET patch=${JSON.stringify({ ...JSON.parse(op.patch), ...patch })} WHERE ${where}`,
+          );
+        }
+      }),
+    savePlace: (trip: string, input: Pick<Place, "name" | "lat" | "lng">) =>
+      atomic(() => {
+        writable(trip);
+        if (rows("saved_place", trip).length >= 1000) throw Error("Trip full");
+        const patch = {
+          ...z
+            .strictObject({
+              name: title,
+              lat: z.number().min(-90).max(90),
+              lng: z.number().min(-180).max(180),
+            })
+            .parse(input),
+          id: uuid(),
+          provider: "manual",
+        };
+        const place = { ...patch, tripId: trip, version: 0 };
+        enqueue(trip, "saved_place", place, patch);
+      }),
+  };
+}
+export type Store = ReturnType<typeof openStore>;
