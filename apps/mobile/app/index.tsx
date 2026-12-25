@@ -142,6 +142,9 @@ function Field({
     <View style={{ gap: 5 }}>
       <Text style={s.meta}>{label}</Text>
       <TextInput
+        testID={
+          "field-" + label.split(" · ")[0].replaceAll(" ", "-").toLowerCase()
+        }
         accessibilityLabel={label}
         style={s.input}
         value={value}
@@ -598,6 +601,7 @@ function Journal({
       >
         <Pressable
           accessibilityRole="button"
+          testID="sync-details"
           accessibilityHint="Open sync details"
           style={[s.row, { minHeight: 44 }]}
           onPress={() => setDetails(true)}

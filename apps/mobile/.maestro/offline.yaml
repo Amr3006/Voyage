@@ -1,0 +1,77 @@
+appId: local.voyage.planner
+# Disposable Android emulator. Start on Trips, signed in, with no pending edits.
+# Metro must remain reachable through adb reverse for the development client.
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- assertVisible: "New trip"
+- setAirplaneMode: enabled
+- assertVisible: ".*Offline.*"
+- tapOn: "New trip"
+- tapOn:
+    id: "field-trip-title"
+- inputText: "Offline Nile"
+- hideKeyboard
+- tapOn:
+    id: "field-destination"
+- inputText: "Aswan"
+- hideKeyboard
+- tapOn:
+    id: "field-start"
+- inputText: "2027-03-01"
+- hideKeyboard
+- tapOn:
+    id: "field-end"
+- inputText: "2027-03-03"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Create trip"
+- tapOn: "Create trip"
+- scrollUntilVisible:
+    element:
+      id: "field-stop-title"
+- tapOn:
+    id: "field-stop-title"
+- inputText: "Nubian Museum"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Add stop"
+- tapOn: "Add stop"
+- scrollUntilVisible:
+    direction: UP
+    element: "Places"
+- tapOn: "Places"
+- scrollUntilVisible:
+    element:
+      id: "field-place-name"
+- tapOn:
+    id: "field-place-name"
+- inputText: "Island"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save place"
+- tapOn:
+    id: "field-latitude"
+- inputText: "24"
+- hideKeyboard
+- tapOn:
+    id: "field-longitude"
+- inputText: "32"
+- hideKeyboard
+- tapOn: "Save place"
+- assertVisible: ".*3 pending.*"
+- stopApp
+- openLink: "exp+voyage://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"
+- extendedWaitUntil:
+    visible: ".*3 pending.*"
+    timeout: 30000
+- tapOn: ".*Offline Nile.*"
+- scrollUntilVisible:
+    element: "Nubian Museum"
+- tapOn:
+    id: "sync-details"
+- assertVisible: "Sync details"
+- assertVisible: "3 pending"
+- tapOn: "Close"
+- setAirplaneMode: disabled
+- assertVisible: ".*3 pending.*"

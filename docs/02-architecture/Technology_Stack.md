@@ -88,3 +88,7 @@ Pin exact versions in the lockfile; Renovate/Dependabot weekly PRs; security pat
 The published versions in the earlier table were candidates. Expo 58.1.4's bundled module manifest pairs React Native 0.88.2 with React 19.3.0 and expo-sqlite ~58.0.19. Use those versions for the first native build. A temporary project with SQLite 58.0.19 and @maplibre/maplibre-react-native 11.5.2 passed Expo prebuild without installing native dependencies and Metro export for both Android and iOS. Its entry point mounted a Map under SQLiteProvider with WAL initialization. Offline version checking used the installed Expo manifest. A native development build, SQLite persistence and map behavior on devices remain to be verified.
 
 Web uses MapLibre GL 6.23.0, dnd-kit and locally served cartography. See ADR-009 and the Setup Guide for coverage and attribution.
+
+### S5 Android build verification
+
+Expo 58.1.4, React Native 0.88.2, React 19.3.0, expo-sqlite 58.0.19 and MapLibre RN 11.5.2 built together as a local arm64-v8a development APK. Pin react-native-worklets 0.13.3 and react-native-reanimated 4.7.1 directly. The auto-selected Worklets 0.15.0 compiled in Metro but failed native C++ compilation in expo-modules-core. Use the Expo manifest versions when updating the lockfile. The Android build used SDK 37.0, Build Tools 36 and 37 and NDK 27.1.12297006. iOS has bundle and prebuild evidence only.
