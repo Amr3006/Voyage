@@ -14,7 +14,7 @@ Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: … 
 | Item | Value |
 |---|---|
 | Current phase | Phase 2 — implementation |
-| Current sprint | S2 — trip lifecycle and accessible shell |
+| Current sprint | S5 — mobile persistence and pending writes |
 | Measured velocity | **None yet** |
 | Open risks | See Risk_Register.md |
 | Open questions | See HANDOFF.md §Open questions |
@@ -96,3 +96,11 @@ The demo uses two browser profiles and local SMTP. TE-10 provides generated iden
 Rechecked S3 first on a new local database. All 10 API tests and three browser tests passed. Implemented ITN-001/002/003/004/006, MAP-001/002/005 and PLC-001 on the web and API. The itinerary shares membership checks, optimistic versions and change hints with the trip workspace. Date changes move affected items to Ideas. Selection, ordering and saved place creation have keyboard paths.
 
 ADR-009 keeps providers replaceable. For local use the selected sources are Natural Earth and GeoNames. No provider accounts or service keys are required. The mobile spike identified the Expo-matched package versions and exported Android and iOS bundles. Before S5 storage work, check a native development build on an available device. Street-level map data, external geocoding and routing are outside this local implementation.
+
+## 2026-12-25 — Sprint 5 local implementation
+
+30ba67f adds the native workspace, migration and atomic writes. 9ac3689 connects authentication, REST discovery, trip and planner views, offline map, per-item markers and the status sheet. The public configuration handler closes the bootstrap gap for mobile. Both platforms use the Expo compatibility set established in S4.
+
+Sprint 5 reads cached data without a network round trip. REST can discover new trips but cannot establish an authoritative sync cursor. Existing snapshots stay intact. Sprint 6 must replace this bridge with push, pull, conflict handling, missed-change recovery and revocation. Review device evidence separately before accepting the three stories. No hosted verification or release.
+
+42d3d0e pins the two Expo-native peers required by the Android compiler and adds the Maestro force-stop flow. Android emulator evidence now covers offline reading, durable writes and sync status. The checklist retains iOS, screen readers and hardware performance checks.

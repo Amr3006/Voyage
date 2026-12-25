@@ -537,7 +537,7 @@ function Journal({
   const lock = useRef(false);
   const { isConnected } = useNetworkState();
   async function discover() {
-    if (lock.current || isConnected === false) return;
+    if (lock.current || !isConnected) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -564,8 +564,10 @@ function Journal({
     }
   }
   useEffect(() => {
-    if (isConnected === false) setReachable(false);
-    else if (isConnected) void discover();
+    if (isConnected === false) {
+      setReachable(false);
+      setError("");
+    } else if (isConnected) void discover();
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") void discover();
     });
@@ -668,7 +670,7 @@ function Journal({
             Saved on device · Upload unavailable
           </Text>
         )}
-        {!!error && (
+        {isConnected && !!error && (
           <Text style={[s.text, { color: c.onPrimary }]}>{error}</Text>
         )}
       </View>
@@ -720,7 +722,7 @@ function Journal({
           <Button
             quiet
             label={busy ? "Checking…" : "Load new trips"}
-            disabled={busy}
+            disabled={busy || !isConnected}
             act={discover}
           />
           <Button

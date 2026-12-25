@@ -33,9 +33,32 @@ Restart the launcher after installing the locked dependencies. Migration 004 run
 1. Choose a day or Ideas. Add a stop with local times in the trip timezone. Both times calculate the duration. For a stop crossing midnight, enter a start and duration. An overlap warns without blocking the save. Enter estimates in integer minor units.
 2. Drag the handle onto another entry or day. The up and down buttons and day selector also work from the keyboard. Delete offers Undo. Recently deleted entries can be restored for 30 days.
 3. Search for a city or town, enter coordinates manually, or hold or right-click the map. Save a place and add it to the selected day. Numbered markers correspond to the list order. Stars show the shortlist. The list works without WebGL.
-4. Keep a second signed-in member on the same day to see the new entry arrive. After reconnecting the planner refetches the server state. Offline editing belongs to the mobile milestone.
+4. Keep a second signed-in member on the same day to see the new entry arrive. After reconnecting the planner refetches the server state. Offline editing is available in the mobile client.
 
 MapLibre loads its worker, geometry and labels locally. Geometry comes from [Natural Earth](https://www.naturalearthdata.com/) through world-atlas. Town search and labels use [GeoNames](https://www.geonames.org/) through all-the-cities, attributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app groups labels by longitude and ranks search results locally. This regional map has no street or business database.
+
+## Mobile development client
+
+Use Node 24 and pnpm 12.30.1. The workspace pins Expo 58.1.4, React Native 0.88.2, React 19.3.0, expo-sqlite 58.0.19 and MapLibre RN 11.5.2. Keep Reanimated 4.7.1 and Worklets 0.13.3 pinned to the Expo manifest. MapLibre needs a development build. Native folders are generated locally. Leave the API listening on loopback port 3000. Use a disposable API and account for testing. The normal launcher above uses persistent development data.
+
+For Android, install SDK platform 37.0, Build Tools 36.0.0 and 37.0.0, NDK 27.1.12297006, CMake 3.22.1 and a compatible JDK. Start a test emulator and set ANDROID_HOME. From the repo root run
+
+```sh
+adb reverse tcp:3000 tcp:3000
+adb reverse tcp:8081 tcp:8081
+cd apps/mobile
+pnpm exec expo prebuild --no-install
+pnpm exec expo run:android --device
+```
+
+On macOS with CocoaPods and an installed iOS simulator runtime use `pnpm exec expo run:ios` instead. For a previously installed client run `pnpm start --localhost` from apps/mobile. The API address is fixed to 127.0.0.1. Physical iPhones are outside this loopback setup.
+
+1. Sign in or register while connected. Load new trips and wait for the first trip check to finish. Open a downloaded trip and inspect its members, scheduled stops, Ideas and Places. The map uses bundled regional boundaries from Natural Earth via world-atlas. Typing coordinates works without gestures.
+2. Disconnect the test device from the API. Create a trip, add one stop and save a place. Expect three pending operations on a fresh account. Rename that unsent stop and verify that the count stays at three. Tap Details to check the trip breakdown.
+3. Force-stop and reopen without access to the API. Keep Metro available over USB for development bundles. Validate the trip, its sole provisional owner, the edited stop, place and counts. Reconnect and check that loading new trips preserves these changes.
+4. Signing out locks the local copy and removes credentials. Signing back in as the same account reopens the queue. Offline logout cannot confirm server revocation. Uninstalling or clearing app data destroys unsent work.
+
+Run `pnpm --filter @voyage/mobile test` for host SQLite, process-kill, credential and status checks. From apps/mobile, `pnpm exec expo export --platform android --platform ios` checks Metro output. This does not verify a native executable. The test suite uses Node SQLite and a fake SecureStore. Native keychain, rendering, airplane mode and accessibility require separate verification.
 
 ## Verification
 
@@ -44,9 +67,6 @@ Use a disposable local PostgreSQL database for TEST_DATABASE_URL. Run pnpm lint,
 ## Future milestones (inactive proposals)
 
 ```bash
-# S4 — native map and SQLite compatibility
-npx create-expo-app@latest apps/mobile --template default
-
 # S7 — ledger conformance
 mkdir -p packages/money/test
 cp docs/04-engineering/reference-vectors/golden_vectors.json packages/money/test/
@@ -116,3 +136,7 @@ Create `apps/api/.env` from the variable table in [Deployment_Guide §3](Deploym
 ## 8. Contribution workflow
 
 Branch → implement with tests and doc updates → run `pnpm docs:check && pnpm test` → PR using the template (requirement ids, tests, a11y, observability, docs) → CI → squash merge.
+
+### Android offline smoke test
+
+Use a fresh disposable emulator and test account, with no queued edits. Start the development client, dismiss the developer menu and sign in. Keep Metro on 8081 using adb reverse. From the repository root run `maestro test apps/mobile/.maestro/offline.yaml` with a local Maestro installation. This test toggles airplane mode, writes three records and force-stops the app. It restores the radio setting to enabled connectivity on exit. Use a disposable emulator only. For a strict offline check also disconnect the test API and close existing connections, since adb reverse can still reach a loopback server in airplane mode.

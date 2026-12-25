@@ -1,6 +1,6 @@
 # Test Cases
 
-> **Status legend:** *Defined* = specified, not yet implemented or run. *Passed (Phase 1)* = executed on the original PostgreSQL 16.16 baseline and the revised PostgreSQL 18.7 schema (see [QA_Audit_Log.md](QA_Audit_Log.md) for exact commands and outputs). No application tests have run.
+> **Status legend:** *Defined* = specified, not yet implemented or run. *Passed (Phase 1)* = executed on the original PostgreSQL 16.16 baseline and the revised PostgreSQL 18.7 schema (see [QA_Audit_Log.md](QA_Audit_Log.md) for exact commands and outputs). See QA_Audit_Log for later application runs and device coverage gaps.
 
 ## Levels and tooling
 
@@ -285,11 +285,11 @@
 
 | Test case | Requirement | Level | Description | Status |
 |---|---|---|---|---|
-| TC-OFF-001.1 | FR-OFF-001 | End-to-end | airplane-mode flows (Maestro) | Defined |
+| TC-OFF-001.1 | FR-OFF-001 | End-to-end | airplane-mode flows (Maestro) | Android emulator passed (S5), iOS open |
 | TC-OFF-001.2 | FR-OFF-001 | Performance | screen render under 100 ms for 500 items | Defined |
-| TC-OFF-002.1 | FR-OFF-002 | Unit | outbox atomicity | Defined |
-| TC-OFF-002.2 | FR-OFF-002 | Integration | crash-injection | Defined |
-| TC-OFF-002.3 | FR-OFF-002 | End-to-end | kill-and-restart | Defined |
+| TC-OFF-002.1 | FR-OFF-002 | Unit | outbox atomicity | Passed locally on Node SQLite (S5) |
+| TC-OFF-002.2 | FR-OFF-002 | Integration | crash-injection | Host trip create and stop update passed (S5) |
+| TC-OFF-002.3 | FR-OFF-002 | End-to-end | kill-and-restart | Android emulator passed (S5), iOS open |
 | TC-OFF-003.1 | FR-OFF-003 | Unit | backoff schedule | Defined |
 | TC-OFF-003.2 | FR-OFF-003 | Integration | interrupted push resume | Defined |
 | TC-OFF-003.3 | FR-OFF-003 | End-to-end | toggle network | Defined |
@@ -300,7 +300,7 @@
 | TC-OFF-005.3 | FR-OFF-005 | Unit | property: convergence | Defined |
 | TC-OFF-006.1 | FR-OFF-006 | Integration | delete/edit matrix | Defined |
 | TC-OFF-006.2 | FR-OFF-006 | Unit | tombstone purge horizon | Defined |
-| TC-OFF-007.1 | FR-OFF-007 | End-to-end | status states | Defined |
+| TC-OFF-007.1 | FR-OFF-007 | End-to-end | status states | Android emulator passed (S5), iOS open |
 | TC-OFF-007.2 | FR-OFF-007 | Accessibility | status announced to screen readers | Defined |
 | TC-OFF-008.1 | FR-OFF-008 | Integration | resync with pending ops | Defined |
 | TC-OFF-008.2 | FR-OFF-008 | Unit | migration path | Defined |

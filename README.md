@@ -6,6 +6,8 @@ The sections below describe the wider product roadmap. The current implementatio
 
 Open a trip and select **Day planner** to schedule stops, move them between days and Ideas, restore deleted stops, or save places. The local regional map uses Natural Earth geometry and GeoNames town labels. Search covers cities and towns. Use coordinates or a map long press for a specific address or attraction. See the [planner guide](docs/08-delivery/Setup_Guide.md#day-planner).
 
+The [Expo companion](docs/08-delivery/Setup_Guide.md#mobile-development-client) downloads new trips from the local API. After sign-in you can read trips, create one, add or rename stops and save places offline. Changes stay in an account-specific SQLite queue on that device. **Uploads and remote changes to cached trips are pending Sprint 6.** Use disposable test accounts.
+
 ## What Voyage is
 
 Plan a trip day by day on a real map, split costs exactly, keep tickets and documents available offline, collaborate with roles and live updates, and (optionally) let AI propose itinerary changes that you approve. The product is fully functional without AI. Visual identity: **Editorial Cartography** — travel-journal typography, contour lines, warm paper, forest and clay.
