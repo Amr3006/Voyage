@@ -72,9 +72,33 @@ class HealthController {
   }
 }
 
+const names = new Intl.DisplayNames(["en"], { type: "currency" });
+const currencies = Intl.supportedValuesOf("currency").map((code) => ({
+  code,
+  exponent: new Intl.NumberFormat("en", {
+    style: "currency",
+    currency: code,
+  }).resolvedOptions().maximumFractionDigits,
+  name: names.of(code) ?? code,
+}));
+
+@Controller("v1/meta")
+class MetaController {
+  @Get("config")
+  config() {
+    return {
+      minSupportedAppVersion: "0.1.0",
+      currencies,
+      limits: { itineraryItems: 2000, savedPlaces: 1000 },
+      featureFlags: { syncPush: false, syncPull: false },
+      mapStyleUrl: "voyage://atlas/regional",
+    };
+  }
+}
+
 @Module({
   imports: [IdentityModule, TripsModule],
-  controllers: [HealthController],
+  controllers: [HealthController, MetaController],
   providers: [Gateway],
 })
 export class AppModule {}

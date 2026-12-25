@@ -117,3 +117,44 @@ test("TC-OFF-001.2 local 500 item read, seed isolation, permission checks and ba
   }
   db.close();
 });
+
+test("TC-OFF-002.2 SIGKILL during an edit leaves either the old version or the matching queue entry", (t) => {
+  for (let i = 1; i <= 6; i++) {
+    const file = temp(t);
+    const result = spawnSync(process.execPath, ["test/db.mjs", file], {
+      env: { ...process.env, CRASH: String(i), EDIT: "1" },
+    });
+    assert.equal(result.signal, "SIGKILL", result.stderr.toString());
+    const { db, store } = connect(file);
+    const [row] = store.detail("trip").items;
+    assert.equal(row.title, i === 6 ? "Changed" : "Original");
+    assert.equal(row.version, 8);
+    assert.equal(row.pending, i === 6);
+    assert.equal(store.queued().length, Number(i === 6));
+    if (i === 6) {
+      const [op] = store.queued();
+      assert.equal(op.baseVersion, 8);
+      assert.equal(op.patch.title, row.title);
+    }
+    db.close();
+  }
+});
+
+test("TC-OFF-007.1 operations grouped by trip and visible failure state", () => {
+  const { db, store } = connect();
+  const a = store.createTrip(draft),
+    b = store.createTrip(draft);
+  store.addStop(a, "Afternoon", null);
+  db.exec("UPDATE outbox SET status='conflicted' WHERE created_seq=1");
+  assert.equal(store.status().errors, 1);
+  assert.deepEqual(
+    store.pendingByTrip().map((r) => ({ ...r })),
+    [
+      { id: a, count: 2 },
+      { id: b, count: 1 },
+    ],
+  );
+  assert.equal(store.queued().length, 2);
+  assert.equal(store.detail(a).trip.pending, true);
+  db.close();
+});

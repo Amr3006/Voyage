@@ -1,6 +1,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import { can, type Role } from "@voyage/permissions";
 import { generateKeyBetween } from "fractional-indexing";
+import { currencies } from "./currencies.ts";
 import { z } from "zod";
 
 type Database = { run(query: SQL): unknown; all<T>(query: SQL): T[] };
@@ -27,11 +28,26 @@ export type Stop = Row & {
   dayDate: string | null;
   notes?: string;
   startTime?: string;
+  endTime?: string;
+  itemType?: string;
+  locationName?: string;
+  durationMinutes?: number;
   outsideDates?: boolean;
   lat?: number;
   lng?: number;
 };
-export type Place = Row & { name: string; lat: number; lng: number };
+export type Place = Row & {
+  name: string;
+  lat: number;
+  lng: number;
+  address?: string;
+  note?: string;
+  category?: string;
+  tags?: string[];
+  openingHours?: string;
+  phone?: string;
+  website?: string;
+};
 export type Member = Row & { displayName: string; role: Role; userId?: string };
 export type Snapshot = {
   trip: Trip;
@@ -51,7 +67,7 @@ const date = z.iso.date().refine((v) => !v.startsWith("0000"));
 const draft = z
   .strictObject({
     title: title.max(120),
-    destinationName: title.max(200),
+    destinationName: z.string().trim().min(1).max(200),
     timezone: z
       .string()
       .min(1)
@@ -65,9 +81,7 @@ const draft = z
           return false;
         }
       }),
-    baseCurrency: z
-      .string()
-      .refine((v) => Intl.supportedValuesOf("currency").includes(v)),
+    baseCurrency: z.string().refine((v) => currencies.has(v)),
     startDate: date,
     endDate: date,
   })
@@ -166,6 +180,33 @@ export function openStore(
   }
   return {
     status,
+    pendingByTrip: () =>
+      db.all<{ id: string; count: number }>(
+        sql`SELECT trip_id AS id,count(*) AS count FROM outbox WHERE status!='done' GROUP BY trip_id ORDER BY min(created_seq)`,
+      ),
+    // Ordered inspection only. S6 must gate dependencies before dispatch.
+    queued: () =>
+      db
+        .all<{
+          opId: string;
+          tripId: string;
+          entityType: Kind;
+          entityId: string;
+          action: string;
+          baseVersion: number | null;
+          patch: string;
+          clientCreatedAt: string;
+        }>(
+          sql`SELECT op_id AS opId,trip_id AS tripId,entity_type AS entityType,
+      entity_id AS entityId,action,base_version AS baseVersion,patch,
+      client_created_at AS clientCreatedAt FROM outbox
+      WHERE status='queued' ORDER BY created_seq`,
+        )
+        .map(({ baseVersion, patch, ...op }) => ({
+          ...op,
+          ...(baseVersion === null ? {} : { baseVersion }),
+          patch: JSON.parse(patch),
+        })),
     trips: () => rows<Trip>("trip"),
     detail: (id: string): Snapshot => ({
       trip: rows<Trip>("trip", id)[0],

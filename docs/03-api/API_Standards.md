@@ -133,3 +133,7 @@ Status code usage: `200` OK, `201` created, `202` accepted (async), `204` no con
 2. CI: OpenAPI lint (Spectral), breaking-change diff against `main`, Schemathesis fuzzing of the running API, example validation.
 3. Every operation lists its minimum access level and errors; every mutation documents idempotency and concurrency behaviour.
 4. SDK/types for web and mobile are generated from or validated against the same contract.
+
+### Local mobile bootstrap (S5)
+
+Unauthenticated GET `/v1/meta/config` returns ClientConfig. Version 0.1.0 has discovery only, so both sync flags are false. The style URI `voyage://atlas/regional` denotes the built-in Natural Earth map. No remote tile request is required. Currency codes and exponents come from the API runtime's Intl data. The mobile package carries an offline code list checked against this response.

@@ -530,7 +530,7 @@ test(
       );
       await t.test(
         "TC-ITN-001.2 TC-ITN-002.2 TC-ITN-003.2 TC-ITN-006.1 TC-PLC-001.1 TC-MAP-002.1",
-        async () => {
+        async (plannerTest) => {
           const items = path + "/itinerary-items",
             places = path + "/places";
           const dayDate = (await request(owner, path, 200)).startDate;
@@ -583,6 +583,52 @@ test(
           );
           assert.equal(first.durationMinutes, 40);
           assert.equal(first.lat, city.lat);
+          await plannerTest.test(
+            "TC-OFF-001 REST bootstrap and OFF-002 wire shapes",
+            async () => {
+              const { connect, draft } =
+                await import("../../mobile/test/db.mjs");
+              const { session } = await import("../../mobile/src/session.ts");
+              const { store, db } = connect(":memory:", editor.user.id);
+              try {
+                const client = session(
+                  { setItemAsync: async () => {} },
+                  async (route, body, token) => {
+                    if (route === "auth/login") return editor;
+                    const res = await fetch(origin + "/v1/" + route, {
+                      headers: { Authorization: "Bearer " + token },
+                    });
+                    assert.equal(res.status, 200);
+                    return res.json();
+                  },
+                );
+                await client.login("", "", "", "android");
+                await client.importTrips(store, () => {});
+                const detail = store.detail(trip.id);
+                assert.equal(
+                  detail.items.find((i) => i.id === first.id).title,
+                  body.title,
+                );
+                assert.ok(detail.places.some((p) => p.id === place.id));
+                assert.ok(
+                  detail.members.some((m) => m.userId === editor.user.id),
+                );
+                store.rename(trip.id, first.id, "Local hike");
+                const offline = store.createTrip(draft);
+                store.addStop(offline, "Market", null);
+                store.savePlace(offline, { name: "Market", lat: 24, lng: 32 });
+                const valid = ajv.compile({
+                  ...spec.components.schemas.SyncOperation,
+                  components: spec.components,
+                });
+                assert.equal(store.queued().length, 4);
+                for (const op of store.queued())
+                  assert.ok(valid(op), JSON.stringify(valid.errors));
+              } finally {
+                db.close();
+              }
+            },
+          );
           assert.deepEqual(
             await request(editor, items, 201, "POST", body, headers),
             first,

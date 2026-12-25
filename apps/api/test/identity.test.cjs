@@ -104,6 +104,23 @@ test(
           assert.ok(Number(response.headers.get("retry-after")) > 0);
         return { ...data, cookie: response.headers.get("set-cookie") };
       }
+      const config = await call("meta/config", 200);
+      const { currencies } = await import("../../mobile/src/currencies.ts");
+      for (const code of currencies)
+        assert.ok(
+          config.currencies.some((c) => c.code === code),
+          code,
+        );
+      for (const [code, exponent] of [
+        ["JPY", 0],
+        ["USD", 2],
+        ["KWD", 3],
+      ]) {
+        assert.equal(
+          config.currencies.find((c) => c.code === code).exponent,
+          exponent,
+        );
+      }
       const creds = {
         email: "Alex@example.test",
         password: "Island tram!",

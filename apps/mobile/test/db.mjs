@@ -31,6 +31,25 @@ export function connect(file = ":memory:", user = "me") {
 }
 if (process.env.CRASH) {
   const { store, arm } = connect(process.argv[2]);
-  arm();
-  store.createTrip(draft);
+  if (process.env.EDIT) {
+    store.seed({
+      trip: { ...draft, id: "trip", version: 1, myRole: "editor" },
+      members: [],
+      places: [],
+      items: [
+        {
+          id: "item",
+          title: "Original",
+          position: "a0",
+          dayDate: null,
+          version: 8,
+        },
+      ],
+    });
+    arm();
+    store.rename("trip", "item", "Changed");
+  } else {
+    arm();
+    store.createTrip(draft);
+  }
 }

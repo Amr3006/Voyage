@@ -1,0 +1,796 @@
+import { useEffect, useState, useRef, useReducer, useMemo } from "react";
+import {
+  ActivityIndicator,
+  Modal,
+  AppState,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  AccessibilityInfo,
+  FlatList,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFonts } from "expo-font";
+import { Fraunces_600SemiBold as Fraunces } from "@expo-google-fonts/fraunces/600SemiBold";
+import { Manrope_600SemiBold as Manrope } from "@expo-google-fonts/manrope/600SemiBold";
+import { IBMPlexMono_400Regular as Mono } from "@expo-google-fonts/ibm-plex-mono/400Regular";
+import { useNetworkState } from "expo-network";
+import * as secure from "expo-secure-store";
+import { openDatabaseSync } from "expo-sqlite";
+import { drizzle } from "drizzle-orm/expo-sqlite";
+import { v7 } from "uuid";
+import { getRandomValues } from "expo-crypto";
+import { can } from "@voyage/permissions";
+import tokens from "../../../docs/05-design/design-tokens.json";
+import { openStore, type Store, type Trip } from "../src/store.ts";
+import {
+  session,
+  request,
+  Unauthorized,
+  compatible,
+  statusLabel,
+} from "../src/session.ts";
+import manifest from "../app.json";
+import { Atlas } from "../src/Atlas";
+
+const c = tokens.color.light;
+const uuid = () => v7({ random: getRandomValues(new Uint8Array(16)) });
+const auth = session({
+  ...secure,
+  setItemAsync: (k, v) =>
+    secure.setItemAsync(k, v, {
+      keychainAccessible: secure.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+    }),
+});
+const s = StyleSheet.create({
+  page: { flex: 1, backgroundColor: c.background },
+  body: {
+    gap: 14,
+    padding: 20,
+    width: "100%",
+    maxWidth: 720,
+    alignSelf: "center",
+    paddingBottom: 64,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  title: { fontFamily: "Fraunces", fontSize: 32, color: c.primary },
+  heading: { fontFamily: "Fraunces", fontSize: 23, color: c.primary },
+  text: { fontFamily: "Manrope", fontSize: 16, color: c.text },
+  meta: {
+    fontFamily: "Mono",
+    fontSize: 13,
+    lineHeight: 21,
+    color: c.textMutedStrong,
+  },
+  button: {
+    backgroundColor: c.primary,
+    paddingHorizontal: 18,
+    minHeight: 48,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  input: {
+    fontFamily: "Manrope",
+    fontSize: 16,
+    color: c.text,
+    backgroundColor: c.surface,
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 10,
+    borderColor: c.borderStrong,
+    paddingHorizontal: 12,
+  },
+  card: {
+    borderTopWidth: 1,
+    borderColor: c.border,
+    paddingVertical: 14,
+    gap: 6,
+  },
+  pending: { fontFamily: "Mono", fontSize: 13, color: c.clayText },
+});
+function Button({
+  label,
+  act,
+  quiet = false,
+  disabled = false,
+}: {
+  label: string;
+  act: () => void;
+  quiet?: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={act}
+      style={({ pressed }) => [
+        s.button,
+        quiet && { backgroundColor: c.surface2 },
+        (pressed || disabled) && { opacity: 0.65 },
+      ]}
+    >
+      <Text style={[s.text, { color: quiet ? c.primary : c.onPrimary }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+function Field({
+  label,
+  value,
+  change,
+  secret = false,
+}: {
+  label: string;
+  value: string;
+  change: (v: string) => void;
+  secret?: boolean;
+}) {
+  return (
+    <View style={{ gap: 5 }}>
+      <Text style={s.meta}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        style={s.input}
+        value={value}
+        onChangeText={change}
+        autoCapitalize="none"
+        autoCorrect={false}
+        secureTextEntry={secret}
+      />
+    </View>
+  );
+}
+function Login({
+  enter,
+  notice,
+}: {
+  enter: (id: string, device: string) => void;
+  notice: string;
+}) {
+  const [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
+    [name, setName] = useState(""),
+    [register, setRegister] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  async function submit() {
+    setBusy(true);
+    try {
+      const user = await auth.login(
+        email,
+        password,
+        uuid(),
+        Platform.OS,
+        register ? name.trim() : undefined,
+      );
+      enter(user.id, user.deviceId);
+    } catch {
+      setError("Could not sign in. Check your details and local connection.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <ScrollView
+      contentContainerStyle={s.body}
+      automaticallyAdjustKeyboardInsets
+    >
+      <Text style={s.title}>Voyage</Text>
+      <Text style={s.heading}>
+        {register ? "Create an account" : "Welcome back"}
+      </Text>
+      <Text style={s.text}>
+        Connect once to keep your trips on this device.
+      </Text>
+      {register && <Field label="Display name" value={name} change={setName} />}
+      <Field label="Email" value={email} change={setEmail} />
+      <Field label="Password" value={password} change={setPassword} secret />
+      {!!(error || notice) && (
+        <Text accessibilityRole="alert" style={s.text}>
+          {error || notice}
+        </Text>
+      )}
+      <Button
+        label={busy ? "Connecting…" : register ? "Register" : "Sign in"}
+        act={submit}
+        disabled={busy || !email || !password || (register && !name.trim())}
+      />
+      <Button
+        quiet
+        label={register ? "Back to sign in" : "Create account"}
+        act={() => setRegister(!register)}
+      />
+    </ScrollView>
+  );
+}
+function Wizard({
+  save,
+  back,
+}: {
+  save: (v: Parameters<Store["createTrip"]>[0]) => void;
+  back: () => void;
+}) {
+  const [draft, set] = useState({
+    title: "",
+    destinationName: "",
+    startDate: "",
+    endDate: "",
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    baseCurrency: "USD",
+  });
+  const [error, fail] = useState(false);
+  const labels = {
+    title: "Trip title",
+    destinationName: "Destination",
+    startDate: "Start · YYYY-MM-DD",
+    endDate: "End · YYYY-MM-DD",
+    timezone: "Time zone · Area/City",
+    baseCurrency: "Currency · ISO code",
+  };
+  return (
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={s.body}
+    >
+      <Text style={s.title}>New journey</Text>
+      {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
+        <Field
+          key={k}
+          label={labels[k]}
+          value={draft[k]}
+          change={(v) =>
+            set({ ...draft, [k]: k === "baseCurrency" ? v.toUpperCase() : v })
+          }
+        />
+      ))}
+      {error && (
+        <Text accessibilityRole="alert" style={s.text}>
+          Could not save. Check all fields, dates within 180 days and available
+          storage.
+        </Text>
+      )}
+      <Button
+        label="Create trip"
+        act={() => {
+          try {
+            save(draft);
+          } catch {
+            fail(true);
+          }
+        }}
+      />
+      <Button quiet label="Cancel" act={back} />
+    </ScrollView>
+  );
+}
+function bucket(t: Trip) {
+  if (t.archivedAt) return "Archived";
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: t.timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const today = ["year", "month", "day"]
+    .map((k) => parts.find((p) => p.type === k)?.value)
+    .join("-");
+  return today < t.startDate
+    ? "Upcoming"
+    : today > t.endDate
+      ? "Past"
+      : "Ongoing";
+}
+function Plan({
+  revision,
+  store,
+  id,
+  back,
+  update,
+}: {
+  revision: number;
+  store: Store;
+  id: string;
+  back: () => void;
+  update: () => void;
+}) {
+  const {
+    trip: t,
+    items,
+    members,
+    places,
+  } = useMemo(() => store.detail(id), [store, id, revision]);
+  const write = !t.archivedAt && can(t.myRole, "planner.write");
+  const [tab, setTab] = useState("Itinerary"),
+    [title, setTitle] = useState(""),
+    [day, setDay] = useState(""),
+    [edit, setEdit] = useState(""),
+    [error, setError] = useState("");
+  const [lat, setLat] = useState(""),
+    [lng, setLng] = useState("");
+  const placesTab = tab === "Places";
+  const list = useRef<FlatList>(null);
+  function reset() {
+    setTitle("");
+    setDay("");
+    setEdit("");
+    setError("");
+    setLat("");
+    setLng("");
+  }
+  function save() {
+    try {
+      if (placesTab) {
+        if (!lat.trim() || !lng.trim()) throw Error();
+        store.savePlace(id, {
+          name: title,
+          lat: Number(lat),
+          lng: Number(lng),
+        });
+      } else if (edit) store.rename(id, edit, title);
+      else store.addStop(id, title, day.trim() || null);
+      reset();
+      update();
+    } catch {
+      setError(
+        placesTab
+          ? "Check the name and coordinates. Place not saved."
+          : "Check the title and trip dates. Stop not saved.",
+      );
+    }
+  }
+  return (
+    <FlatList
+      ref={list}
+      contentContainerStyle={s.body}
+      automaticallyAdjustKeyboardInsets
+      data={placesTab ? [] : items}
+      keyExtractor={(i) => i.id}
+      ListHeaderComponent={
+        <View style={{ gap: 12 }}>
+          <View style={s.row}>
+            <Button quiet label="All trips" act={back} />
+            <Text style={s.meta}>
+              {bucket(t)} · {t.myRole}
+            </Text>
+          </View>
+          <Text style={s.title}>{t.title}</Text>
+          <Text style={s.text}>
+            {t.destinationName}
+            {t.pending ? " · Pending" : ""}
+          </Text>
+          <Text style={s.meta}>
+            {t.startDate} → {t.endDate}
+            {"\n"}
+            {t.timezone} · {t.baseCurrency}
+          </Text>
+          {!!t.description && <Text style={s.text}>{t.description}</Text>}
+          <Text style={s.text}>
+            {members.map((m) => m.displayName + " (" + m.role + ")").join(", ")}
+          </Text>
+          <View style={s.row}>
+            {["Itinerary", "Places"].map((v) => (
+              <Button
+                key={v}
+                label={v}
+                quiet={tab !== v}
+                act={() => {
+                  reset();
+                  setTab(v);
+                }}
+              />
+            ))}
+          </View>
+          {placesTab && (
+            <>
+              <Atlas
+                places={places}
+                pick={
+                  write
+                    ? (x, y) => {
+                        setLat(y.toFixed(6));
+                        setLng(x.toFixed(6));
+                      }
+                    : undefined
+                }
+              />
+              <Text style={s.meta}>
+                Natural Earth · Regional map
+                {write ? " · Hold to select or type coordinates" : ""}
+              </Text>
+            </>
+          )}
+          {write ? (
+            <>
+              <Field
+                label={
+                  placesTab ? "Place name" : edit ? "Rename stop" : "Stop title"
+                }
+                value={title}
+                change={setTitle}
+              />
+              {placesTab ? (
+                <>
+                  <Field label="Latitude" value={lat} change={setLat} />
+                  <Field label="Longitude" value={lng} change={setLng} />
+                </>
+              ) : (
+                !edit && (
+                  <Field
+                    label="YYYY-MM-DD · leave empty for Ideas"
+                    value={day}
+                    change={setDay}
+                  />
+                )
+              )}
+              {!!error && (
+                <Text accessibilityRole="alert" style={s.text}>
+                  {error}
+                </Text>
+              )}
+              <Button
+                label={
+                  placesTab ? "Save place" : edit ? "Save changes" : "Add stop"
+                }
+                act={save}
+              />
+              {!!edit && <Button quiet label="Cancel" act={reset} />}
+            </>
+          ) : (
+            <Text style={s.meta}>Read only</Text>
+          )}
+          {placesTab &&
+            places.map((p) => (
+              <View style={s.card} key={p.id}>
+                <Text style={s.heading}>{p.name}</Text>
+                <Text style={s.meta}>
+                  {p.lat}, {p.lng}
+                </Text>
+                {[
+                  p.category,
+                  p.address,
+                  p.openingHours,
+                  p.phone,
+                  p.website,
+                  p.note,
+                  p.tags?.join(" · "),
+                ].map((value, index) =>
+                  value ? (
+                    <Text selectable key={index} style={s.text}>
+                      {value}
+                    </Text>
+                  ) : null,
+                )}
+                {p.pending && <Text style={s.pending}>Pending</Text>}
+              </View>
+            ))}
+          {!(placesTab ? places : items).length && (
+            <Text style={s.text}>
+              {placesTab ? "No saved places yet." : "No stops yet."}
+            </Text>
+          )}
+        </View>
+      }
+      renderItem={({ item: i }) => (
+        <View style={s.card}>
+          <Text style={s.meta}>
+            {i.dayDate ?? "Ideas"} {i.outsideDates ? "· Outside dates" : ""}{" "}
+            {i.startTime}
+            {i.endTime ? " – " + i.endTime : ""} {i.itemType}
+          </Text>
+          <Text style={s.heading}>{i.title}</Text>
+          {!!i.locationName && <Text style={s.text}>{i.locationName}</Text>}
+          {i.lat != null && i.lng != null && (
+            <Text style={s.meta}>
+              {i.lat}, {i.lng}
+            </Text>
+          )}
+          {!!i.durationMinutes && (
+            <Text style={s.meta}>{i.durationMinutes} min</Text>
+          )}
+          {!!i.notes && <Text style={s.text}>{i.notes}</Text>}
+          {i.pending && <Text style={s.pending}>Pending</Text>}
+          {write && (
+            <Button
+              quiet
+              label={"Rename " + i.title}
+              act={() => {
+                setEdit(i.id);
+                setTitle(i.title);
+                list.current?.scrollToOffset({ offset: 0 });
+              }}
+            />
+          )}
+        </View>
+      )}
+    />
+  );
+}
+function Journal({
+  store,
+  leave,
+}: {
+  store: Store;
+  leave: (msg: string) => void;
+}) {
+  const [revision, update] = useReducer((x) => x + 1, 0);
+  const [page, show] = useState(""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [reachable, setReachable] = useState(false);
+  const [details, setDetails] = useState(false);
+  const lock = useRef(false);
+  const { isConnected } = useNetworkState();
+  async function discover() {
+    if (lock.current || isConnected === false) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const config = await request<{ minSupportedAppVersion: string }>(
+        "meta/config",
+      );
+      setReachable(true);
+      if (!compatible(manifest.expo.version, config.minSupportedAppVersion)) {
+        setError("Update Voyage before connecting.");
+        return;
+      }
+      await auth.importTrips(store, update);
+    } catch (e) {
+      if (e instanceof Unauthorized)
+        leave("Your session ended. Sign in again to reopen your local trips.");
+      else {
+        setReachable(false);
+        setError("Could not load trips. Your local changes are safe.");
+      }
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    if (isConnected === false) setReachable(false);
+    else if (isConnected) void discover();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void discover();
+    });
+    return () => sub.remove();
+  }, [isConnected]);
+  const status = store.status();
+  const label = statusLabel(
+    isConnected !== false && (reachable || busy || !!error),
+    busy,
+    !!error,
+    status,
+  );
+  useEffect(() => {
+    if (Platform.OS === "ios")
+      AccessibilityInfo.announceForAccessibility(label);
+  }, [label]);
+  const trips = store.trips().sort((a, b) => {
+    const groups = ["Ongoing", "Upcoming", "Past", "Archived"];
+    const group = groups.indexOf(bucket(a)) - groups.indexOf(bucket(b));
+    return (
+      group ||
+      (bucket(a) === "Past" ? -1 : 1) * a.startDate.localeCompare(b.startDate)
+    );
+  });
+  return (
+    <>
+      <View
+        style={{
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+          backgroundColor: c.primary,
+        }}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Open sync details"
+          style={[s.row, { minHeight: 44 }]}
+          onPress={() => setDetails(true)}
+        >
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[s.meta, { color: c.onPrimary }]}
+          >
+            {label}
+          </Text>
+          <Text style={[s.meta, { color: c.onPrimary }]}>Details ›</Text>
+        </Pressable>
+        <Modal
+          visible={details}
+          transparent
+          animationType="none"
+          onRequestClose={() => setDetails(false)}
+        >
+          <View
+            style={{
+              flex: 1,
+              justifyContent: "flex-end",
+              backgroundColor: c.primary + "66",
+            }}
+          >
+            <SafeAreaView
+              edges={["bottom"]}
+              style={{ backgroundColor: c.surface }}
+            >
+              <ScrollView contentContainerStyle={s.body}>
+                <Text accessibilityRole="header" style={s.title}>
+                  Sync details
+                </Text>
+                <Text style={s.text}>{label}</Text>
+                <Text style={s.meta}>
+                  {status.last
+                    ? "Last trip check · " +
+                      new Date(status.last).toLocaleString()
+                    : "No completed trip check yet"}
+                </Text>
+                <Text style={s.text}>
+                  New trips download on connection. Edits stay on this device
+                  until upload is available.
+                </Text>
+                {details &&
+                  store.pendingByTrip().map((row) => (
+                    <View key={row.id} style={s.card}>
+                      <Text style={s.heading}>
+                        {trips.find((t) => t.id === row.id)?.title}
+                      </Text>
+                      <Text style={s.pending}>{row.count} pending</Text>
+                    </View>
+                  ))}
+                {!status.count && (
+                  <Text style={s.meta}>No pending changes</Text>
+                )}
+                <Button label="Close" act={() => setDetails(false)} />
+              </ScrollView>
+            </SafeAreaView>
+          </View>
+        </Modal>
+        {!!status.count && (
+          <Text style={[s.meta, { color: c.onPrimary }]}>
+            Saved on device · Upload unavailable
+          </Text>
+        )}
+        {!!error && (
+          <Text style={[s.text, { color: c.onPrimary }]}>{error}</Text>
+        )}
+      </View>
+      {page === "new" ? (
+        <Wizard back={() => show("")} save={(v) => show(store.createTrip(v))} />
+      ) : page ? (
+        <Plan
+          revision={revision}
+          store={store}
+          id={page}
+          update={update}
+          back={() => show("")}
+        />
+      ) : (
+        <ScrollView contentContainerStyle={s.body}>
+          <View style={s.row}>
+            <Text style={s.title}>Voyage</Text>
+            <Button label="New trip" act={() => show("new")} />
+          </View>
+          <Text style={s.meta}>YOUR TRIPS · {trips.length}</Text>
+          {!trips.length && (
+            <Text style={s.text}>
+              {busy
+                ? "Checking for trips…"
+                : "No trips on this device. Create one or load your trips while connected."}
+            </Text>
+          )}
+          {trips.map((t) => (
+            <Pressable
+              accessibilityRole="button"
+              style={s.card}
+              key={t.id}
+              onPress={() => show(t.id)}
+            >
+              <Text style={s.meta}>
+                {bucket(t)} · {t.destinationName}
+              </Text>
+              <Text style={s.heading}>{t.title}</Text>
+              <Text style={s.meta}>
+                {t.startDate} → {t.endDate}
+              </Text>
+              {t.pending && <Text style={s.pending}>Pending</Text>}
+            </Pressable>
+          ))}
+          <Text style={s.meta}>
+            Existing trips show the first downloaded copy. Changes on other
+            devices won’t appear yet.
+          </Text>
+          <Button
+            quiet
+            label={busy ? "Checking…" : "Load new trips"}
+            disabled={busy}
+            act={discover}
+          />
+          <Button
+            quiet
+            label="Sign out"
+            disabled={busy}
+            act={async () => {
+              if (lock.current) return;
+              lock.current = true;
+              setBusy(true);
+              try {
+                leave(
+                  (await auth.logout())
+                    ? "Signed out."
+                    : "Signed out locally. Server revocation was not confirmed.",
+                );
+              } catch {
+                leave(
+                  "Secure storage failed. Verify sign-out and revoke this session.",
+                );
+              }
+            }}
+          />
+        </ScrollView>
+      )}
+    </>
+  );
+}
+export default function Home() {
+  const [fonts, fontError] = useFonts({ Fraunces, Mono, Manrope });
+  const [store, set] = useState<Store>(),
+    [loading, load] = useState(true),
+    [notice, msg] = useState("");
+  const db = useRef<ReturnType<typeof openDatabaseSync> | null>(null);
+  function leave(message: string) {
+    set(undefined);
+    msg(message);
+    db.current?.closeSync();
+    db.current = null;
+  }
+  function enter(id: string, device: string) {
+    try {
+      db.current = openDatabaseSync("voyage-" + id + ".db");
+      set(openStore(drizzle(db.current), id, device, uuid));
+    } catch {
+      leave(
+        "Unable to open local storage. The existing database was retained.",
+      );
+    }
+  }
+  useEffect(() => {
+    let active = true;
+    auth
+      .cached()
+      .then((c) => {
+        if (active && c) enter(c.id, c.deviceId);
+      })
+      .catch(() => msg("Secure storage unavailable."))
+      .finally(() => load(false));
+    return () => {
+      active = false;
+      db.current?.closeSync();
+      db.current = null;
+    };
+  }, []);
+  return (
+    <SafeAreaView style={s.page}>
+      {loading || (!fonts && !fontError) ? (
+        <ActivityIndicator accessibilityLabel="Opening Voyage" />
+      ) : store ? (
+        <Journal store={store} leave={leave} />
+      ) : (
+        <Login enter={enter} notice={notice} />
+      )}
+    </SafeAreaView>
+  );
+}
