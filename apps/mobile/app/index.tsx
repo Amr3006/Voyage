@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useReducer, useMemo } from "react";
 import {
   ActivityIndicator,
+  ImageBackground,
   Modal,
   AppState,
   Platform,
@@ -170,6 +171,19 @@ function Login({
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function submit() {
+    if (
+      register &&
+      ([...password.replace(/ +/g, " ")].length < 12 ||
+        [...password].length > 128 ||
+        password
+          .toLowerCase()
+          .includes(email.trim().toLowerCase().split("@")[0]))
+    ) {
+      setError(
+        "Use 12–128 characters and leave out the part of your email before @.",
+      );
+      return;
+    }
     setBusy(true);
     try {
       const user = await auth.login(
@@ -181,41 +195,74 @@ function Login({
       );
       enter(user.id, user.deviceId);
     } catch {
-      setError("Could not sign in. Check your details and local connection.");
+      setError(
+        register
+          ? "Could not register. Check your email, choose an uncommon password and check the local connection."
+          : "Could not sign in. Check your details and local connection.",
+      );
     } finally {
       setBusy(false);
     }
   }
   return (
     <ScrollView
-      contentContainerStyle={s.body}
+      keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
-      <Text style={s.title}>Voyage</Text>
-      <Text style={s.heading}>
-        {register ? "Create an account" : "Welcome back"}
-      </Text>
-      <Text style={s.text}>
-        Connect once to keep your trips on this device.
-      </Text>
-      {register && <Field label="Display name" value={name} change={setName} />}
-      <Field label="Email" value={email} change={setEmail} />
-      <Field label="Password" value={password} change={setPassword} secret />
-      {!!(error || notice) && (
-        <Text accessibilityRole="alert" style={s.text}>
-          {error || notice}
+      <ImageBackground
+        source={require("../assets/lake.png")}
+        accessible={false}
+        style={{
+          width: "100%",
+          aspectRatio: 8 / 3,
+          maxWidth: 720,
+          alignSelf: "center",
+        }}
+      >
+        <Text
+          style={[s.title, { marginLeft: "9%", fontSize: 28, marginTop: 3 }]}
+        >
+          Voyage
         </Text>
-      )}
-      <Button
-        label={busy ? "Connecting…" : register ? "Register" : "Sign in"}
-        act={submit}
-        disabled={busy || !email || !password || (register && !name.trim())}
-      />
-      <Button
-        quiet
-        label={register ? "Back to sign in" : "Create account"}
-        act={() => setRegister(!register)}
-      />
+      </ImageBackground>
+      <View style={[s.body, { gap: 12 }]}>
+        <Text accessibilityRole="header" style={s.heading}>
+          {register ? "Create an account" : "Welcome back"}
+        </Text>
+        <Text style={s.text}>
+          {register
+            ? "Plan your first trip and keep it handy offline."
+            : "Sign in to keep your trips on this device."}
+        </Text>
+        {register && (
+          <Field label="Display name" value={name} change={setName} />
+        )}
+        <Field label="Email" value={email} change={setEmail} />
+        <Field label="Password" value={password} change={setPassword} secret />
+        {register && (
+          <Text style={s.meta}>
+            Use 12–128 characters without your email username.
+          </Text>
+        )}
+        {!!(error || notice) && (
+          <Text accessibilityRole="alert" style={s.text}>
+            {error || notice}
+          </Text>
+        )}
+        <Button
+          label={busy ? "Connecting…" : register ? "Register" : "Sign in"}
+          act={submit}
+          disabled={busy || !email || !password || (register && !name.trim())}
+        />
+        <Button
+          quiet
+          label={register ? "Back to sign in" : "Create account"}
+          act={() => {
+            setError("");
+            setRegister(!register);
+          }}
+        />
+      </View>
     </ScrollView>
   );
 }

@@ -5,10 +5,37 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { createServer } from "node:net";
+import { networkInterfaces } from "node:os";
 import { once } from "node:events";
 
 process.chdir(resolve(dirname(fileURLToPath(import.meta.url)), ".."));
-const dir = resolve(".local");
+const iphone = process.argv.includes("--iphone");
+const dir = resolve(iphone ? ".local/iphone" : ".local");
+const identity = iphone
+  ? resolve(dir, ".env.identity")
+  : resolve(".env.identity");
+function phoneAddress() {
+  const interfaces = networkInterfaces();
+  const iface = process.env.VOYAGE_INTERFACE;
+  if (iface && /^anri[0-9]+$/.test(iface)) {
+    const link = interfaces[iface]?.find(
+      (ip) => ip.family === "IPv6" && ip.address.startsWith("fe80:"),
+    );
+    if (!link) throw Error("Connect the iPhone and check VOYAGE_INTERFACE.");
+    return link.address + "%" + iface;
+  }
+  const address = interfaces[process.env.VOYAGE_INTERFACE || "en0"]?.find(
+    (ip) =>
+      ip.family === "IPv4" &&
+      !ip.internal &&
+      /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip.address),
+  )?.address;
+  if (!address)
+    throw Error(
+      "Join private Wi-Fi or set VOYAGE_INTERFACE to the Mac Wi-Fi interface.",
+    );
+  return address;
+}
 const data = resolve(dir, "postgres");
 const pg =
   process.env.PG_BIN ||
@@ -61,17 +88,25 @@ function launch(cmd, args, vars = {}, cwd = ".") {
   });
 }
 try {
-  for (const port of [3000, 3001, 1025, 8025]) {
-    const server = createServer().listen(port, "127.0.0.1");
+  const bind = iphone ? phoneAddress() : "127.0.0.1";
+  const ports = iphone ? [36300, 36302, 36303, 8081] : [3000, 3001, 1025, 8025];
+  const [apiPort, smtpPort, mailPort] = iphone ? ports : [3000, 1025, 8025];
+  for (const port of ports) {
+    const server = createServer().listen(
+      port,
+      port === apiPort ? bind : "127.0.0.1",
+    );
     await once(server, "listening");
     server.close();
   }
   for (const bin of ["initdb", "psql", "pg_ctl", "mailpit"])
     run(bin, [bin === "mailpit" ? "--help" : "--version"], { stdio: "ignore" });
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  if (!existsSync(".env.identity"))
-    run(process.execPath, ["tools/dev-identity.mjs"]);
-  const keys = parseEnv(readFileSync(".env.identity", "utf8"));
+  if (!existsSync(identity))
+    run(process.execPath, [resolve("tools/dev-identity.mjs")], {
+      cwd: dirname(identity),
+    });
+  const keys = parseEnv(readFileSync(identity, "utf8"));
   if (!existsSync(data + "/PG_VERSION"))
     run("initdb", [
       "-D",
@@ -142,9 +177,9 @@ try {
   launch("mailpit", [
     "--quiet",
     "--listen",
-    "127.0.0.1:8025",
+    `127.0.0.1:${mailPort}`,
     "--smtp",
-    "127.0.0.1:1025",
+    `127.0.0.1:${smtpPort}`,
   ]);
   const web = {
     WEB_ORIGIN: "http://localhost:3001",
@@ -153,29 +188,56 @@ try {
   };
   launch(process.execPath, ["apps/api/dist/main.js"], {
     ...web,
-    API_BIND: "127.0.0.1",
-    PORT: "3000",
+    API_BIND: bind,
+    PORT: String(apiPort),
+    SMTP_PORT: String(smtpPort),
     DATABASE_URL: `postgresql://voyage@localhost/postgres?host=${encodeURIComponent(data)}`,
     JWT_PRIVATE_KEY: keys.JWT_PRIVATE_KEY,
     MAIL_TOKEN_KEY: keys.MAIL_TOKEN_KEY,
   });
-  launch(
-    process.execPath,
-    [
-      "node_modules/next/dist/bin/next",
-      "dev",
-      "--webpack",
-      "-H",
-      "127.0.0.1",
-      "-p",
-      "3001",
-    ],
-    web,
-    "apps/web",
-  );
-  console.log(
-    "Voyage http://localhost:3001   API http://127.0.0.1:3000/health/ready   Mailpit http://127.0.0.1:8025",
-  );
+  if (iphone) {
+    const host = bind.includes("%")
+      ? execFileSync("scutil", ["--get", "LocalHostName"], {
+          encoding: "utf8",
+        }).trim() + ".local"
+      : bind;
+    const origin = `http://${host}:${apiPort}`;
+    console.log(`iPhone test API on private interface: ${origin}/health/ready`);
+    console.log(
+      `Use test credentials only. Mailpit on this Mac: http://127.0.0.1:${mailPort}`,
+    );
+    const args = process.argv.includes("--start")
+      ? ["start", "--dev-client", "--lan"]
+      : ["run:ios", "--device"];
+    launch(
+      process.execPath,
+      ["node_modules/expo/bin/cli", ...args],
+      {
+        EXPO_PUBLIC_VOYAGE_API_ORIGIN: origin,
+        REACT_NATIVE_PACKAGER_HOSTNAME: host,
+        EXPO_NO_TELEMETRY: "1",
+      },
+      "apps/mobile",
+    );
+  } else {
+    launch(
+      process.execPath,
+      [
+        "node_modules/next/dist/bin/next",
+        "dev",
+        "--webpack",
+        "-H",
+        "127.0.0.1",
+        "-p",
+        "3001",
+      ],
+      web,
+      "apps/web",
+    );
+    console.log(
+      "Voyage http://localhost:3001   API http://127.0.0.1:3000/health/ready   Mailpit http://127.0.0.1:8025",
+    );
+  }
 } catch (error) {
   console.error(error.message);
   await stop(1);

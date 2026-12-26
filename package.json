@@ -11,7 +11,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "start": "pnpm --filter @voyage/api start",
-    "dev": "node tools/dev.mjs"
+    "dev": "node tools/dev.mjs",
+    "iphone": "node tools/dev.mjs --iphone"
   },
   "devDependencies": {
     "dependency-cruiser": "^17",

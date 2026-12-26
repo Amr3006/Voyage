@@ -19,7 +19,9 @@ export async function request<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const res = await fetch("http://127.0.0.1:3000/v1/" + path, {
+    const origin =
+      process.env.EXPO_PUBLIC_VOYAGE_API_ORIGIN ?? "http://127.0.0.1:3000";
+    const res = await fetch(origin + "/v1/" + path, {
       method: body ? "POST" : "GET",
       signal: controller.signal,
       headers: {

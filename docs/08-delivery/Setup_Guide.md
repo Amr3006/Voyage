@@ -51,7 +51,13 @@ pnpm exec expo prebuild --no-install
 pnpm exec expo run:android --device
 ```
 
-On macOS with CocoaPods and an installed iOS simulator runtime use `pnpm exec expo run:ios` instead. For a previously installed client run `pnpm start --localhost` from apps/mobile. The API address is fixed to 127.0.0.1. Physical iPhones are outside this loopback setup.
+On macOS with CocoaPods and an installed iOS simulator runtime use `pnpm exec expo run:ios` instead. For a previously installed client run `pnpm start --localhost` from apps/mobile. The default API address is 127.0.0.1.
+
+For a physical iPhone, connect it to the Mac, enable Developer Mode, configure an Apple development team in Xcode and join the same trusted private Wi-Fi. From the repository root run `npm run iphone` and choose the connected device. For an already installed development build run `npm run iphone -- --start` and open the development client using the Metro QR code. Allow local network access. If the numeric address fails, run `scutil --get LocalHostName` on the Mac and enter `http://<name>.local:8081` manually in Voyage. If Metro connects over the wired link but registration fails over Wi-Fi, stop the launcher and run `VOYAGE_INTERFACE=anri0 npm run iphone -- --start` with the phone connected. Replace anri0 with the active iPhone interface from `ifconfig`. This binds the test API to its link-local IPv6 address and uses the Mac’s .local hostname for both services. Reopen the app to load the new API address. Stop any previous Metro session on port 8081 first.
+
+When building manually after CocoaPods installation, open `apps/mobile/ios/Voyage.xcworkspace` so Xcode builds the Pods targets too. Missing EXConstants module maps can indicate that Xcode opened the standalone project. If iOS reports an untrusted developer on first launch, verify the signing identity and use Settings → General → VPN & Device Management to trust that development profile. Allow Voyage to access the local network.
+
+Phone mode binds a separate HTTP API to the private IPv4 address on en0, port 36300. Set VOYAGE_INTERFACE to select another Wi-Fi interface. It stores test data and keys under .local/iphone and uses Mailpit on http://127.0.0.1:36303. Anyone on that network may be able to reach Metro and the API. Use disposable credentials only. Stop the launcher with Ctrl+C when finished. Restart it after changing networks.
 
 1. Sign in or register while connected. Load new trips and wait for the first trip check to finish. Open a downloaded trip and inspect its members, scheduled stops, Ideas and Places. The map uses bundled regional boundaries from Natural Earth via world-atlas. Typing coordinates works without gestures.
 2. Disconnect the test device from the API. Create a trip, add one stop and save a place. Expect three pending operations on a fresh account. Rename that unsent stop and verify that the count stays at three. Tap Details to check the trip breakdown.
