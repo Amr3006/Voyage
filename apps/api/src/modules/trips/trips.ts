@@ -105,6 +105,7 @@ class TripsController {
 }
 @Module({
   imports: [IdentityModule],
+  exports: [MutationService],
   controllers: [
     TripsController,
     Collaboration,

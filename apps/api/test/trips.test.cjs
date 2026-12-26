@@ -73,6 +73,7 @@ test(
         "002_trips",
         "003_collaboration",
         "004_planner",
+        "005_sync",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
@@ -107,6 +108,11 @@ test(
           "/" +
           path
             .split("?")[0]
+            .replace(/sync\/trips\/[a-f0-9-]{36}/, "sync/trips/{tripId}")
+            .replace(
+              /sync\/conflicts\/[a-f0-9-]{36}/,
+              "sync/conflicts/{conflictId}",
+            )
             .replace(/^trips\/[0-9a-f-]{36}/, "trips/{tripId}")
             .replace(
               /itinerary-items\/[a-f0-9-]{36}/,
@@ -776,6 +782,137 @@ test(
       assert.equal(
         (await pool.query("SELECT * FROM trips WHERE id=$1", [a.id])).rowCount,
         0,
+      );
+      await t.test(
+        "TC-OFF-004.1,005.2,006.1,008.1,009.2 replay, conflict and horizon",
+        async () => {
+          const deviceId = v7(),
+            tripId = v7(),
+            entityId = v7();
+          const op = (action, patch, baseVersion) => ({
+            opId: v7(),
+            tripId,
+            entityId,
+            entityType: "itinerary_item",
+            action,
+            patch,
+            baseVersion,
+            clientCreatedAt: new Date().toISOString(),
+          });
+          const root = {
+            ...op("create", { ...trip, id: tripId }),
+            entityId: tripId,
+            entityType: "trip",
+          };
+          const push = async (operations, actor = owner) =>
+            (
+              await request(actor, "sync/push", 200, "POST", {
+                deviceId,
+                operations,
+              })
+            ).results;
+          const pull = async (cursor, actor = owner) =>
+            (
+              await request(actor, "sync/pull", 200, "POST", {
+                deviceId,
+                cursors: { [tripId]: cursor },
+                limit: 1,
+              })
+            ).trips[0];
+          await request(owner, "sync/push", 422, "POST", {
+            deviceId,
+            operations: [root, op("update", {})],
+          });
+          assert.deepEqual(
+            (await Promise.all([push([root]), push([root])]))
+              .flat()
+              .map((r) => r.status)
+              .sort(),
+            ["applied", "duplicate"],
+          );
+          assert.equal((await push([root], other))[0].errorCode, "NOT_FOUND");
+          assert.equal(
+            (
+              await push([
+                { ...root, patch: { ...root.patch, title: "collision" } },
+              ])
+            )[0].status,
+            "rejected",
+          );
+          const create = op("create", { title: "Tea", itemType: "activity" });
+          const notes = op("update", { notes: "one" }, 1);
+          const edits = await push([
+            create,
+            notes,
+            op("update", { title: "New" }, 1),
+            op("update", { title: "Later" }, 1),
+            op("update", { notes: "two", title: "atomic" }, 1),
+          ]);
+          assert.deepEqual(
+            edits.map((r) => r.status),
+            ["applied", "applied", "applied", "merged", "conflict"],
+          );
+          assert.equal(edits[4].serverState.title, "Later");
+          assert.equal((await push([notes]))[0].entityVersion, 2);
+          assert.equal(
+            (await request(other, "sync/conflicts", 200)).data.length,
+            0,
+          );
+          const [c] = (await request(owner, "sync/conflicts", 200)).data;
+          assert.equal(c.clientPatch.notes, "two");
+          const resolve = "sync/conflicts/" + c.id + "/resolve";
+          await request(other, resolve, 404, "POST", {
+            resolution: "keep_mine",
+          });
+          await request(owner, resolve, 200, "POST", {
+            resolution: "merged",
+            mergedPatch: { notes: "both" },
+          });
+          const snap = await request(
+            owner,
+            "sync/trips/" + tripId + "/snapshot",
+            200,
+          );
+          assert.equal(snap.members.length, 1);
+          assert.equal(snap.entities.itinerary_item[0].notes, "both");
+          assert.equal(snap.seq, 7);
+          assert.equal((await pull(0)).hasMore, true);
+          assert.equal((await pull(99)).resyncRequired, true);
+          assert.equal((await pull(0, other)).revoked, true);
+          const [, deleted] = await push([
+            op("delete", undefined, 1),
+            op("update", { notes: "gone" }, 5),
+          ]);
+          assert.equal(deleted.errorCode, "ENTITY_DELETED");
+          assert.equal((await pull(7)).changes[0].op, "delete");
+          assert.equal(
+            (await push([op("restore", undefined, 6)]))[0].entityVersion,
+            7,
+          );
+          await pool.query(
+            "UPDATE change_log SET created_at=now()-interval '91 days' WHERE trip_id=$1 AND seq<=2",
+            [tripId],
+          );
+          await app.get(Retention).purge();
+          assert.equal((await pull(1)).resyncRequired, true);
+          assert.equal((await pull(2)).resyncRequired, false);
+          await request(
+            owner,
+            "trips/" + tripId,
+            204,
+            "DELETE",
+            null,
+            match(1),
+          );
+          assert.equal((await pull(0)).revokedReason, "trip_deleted");
+          assert.equal((await push([root]))[0].status, "rejected");
+          await pool.query(
+            "UPDATE trips SET deleted_at=now()-interval '31 days' WHERE id=$1",
+            [tripId],
+          );
+          await app.get(Retention).purge();
+          assert.deepEqual(await pull(0), await pull(0, other));
+        },
       );
     } finally {
       await app.close();

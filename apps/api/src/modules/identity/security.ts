@@ -87,6 +87,7 @@ export async function principal(header?: string) {
 }
 
 const catalogue = {
+  BATCH_TOO_LARGE: [413, "Batch too large."],
   OWNER_REQUIRED: [409, "Transfer ownership first."],
   MEMBER_NOT_IN_TRIP: [422, "Choose an active member."],
   INVITATION_INVALID: [404, "Invalid invitation."],
@@ -99,7 +100,7 @@ const catalogue = {
   UNAUTHENTICATED: [401, "Please sign in again."],
   EMAIL_TAKEN: [409, "This email is already registered."],
   RATE_LIMITED: [429, "Too many requests. Please try again later."],
-  ENTITY_DELETED:[409,"This entry has been deleted."],
+  ENTITY_DELETED: [409, "This entry has been deleted."],
   NOT_FOUND: [404, "Resource not found."],
   TRIP_ARCHIVED: [409, "Restore the archived trip before editing."],
   VERSION_CONFLICT: [

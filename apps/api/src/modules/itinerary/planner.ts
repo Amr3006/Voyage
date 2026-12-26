@@ -92,12 +92,12 @@ const save = z.strictObject({
   note: z.string().max(5000).optional(),
   tags: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
 });
-const projection = `SELECT id,trip_id AS "tripId",day_date::text AS "dayDate",outside_day IS NOT NULL AS "outsideDates",position,item_type AS "itemType",title,notes,
+export const projection = `SELECT id,trip_id AS "tripId",day_date::text AS "dayDate",outside_day IS NOT NULL AS "outsideDates",position,item_type AS "itemType",title,notes,
 to_char(start_time,'HH24:MI') AS "startTime",to_char(end_time,'HH24:MI') AS "endTime",duration_minutes AS "durationMinutes",
 saved_place_id AS "savedPlaceId",location_name AS "locationName",lat,lng,
 CASE WHEN cost_currency IS NOT NULL THEN json_build_object('currency',cost_currency,'amountMinor',cost_estimate_minor) END AS "costEstimate",
 version,updated_at AS "updatedAt",deleted_at AS "deletedAt" FROM itinerary_items WHERE trip_id=$1`;
-const places = `SELECT id,trip_id AS "tripId",provider,provider_place_id AS "providerPlaceId",name,category,address,lat,lng,website,phone,opening_hours AS "openingHours",note,tags,version,updated_at AS "updatedAt" FROM saved_places WHERE trip_id=$1 AND deleted_at IS NULL`;
+export const places = `SELECT id,trip_id AS "tripId",provider,provider_place_id AS "providerPlaceId",name,category,address,lat,lng,website,phone,opening_hours AS "openingHours",note,tags,version,updated_at AS "updatedAt" FROM saved_places WHERE trip_id=$1 AND deleted_at IS NULL`;
 
 export async function listPlaces(db: PoolClient, trip: Trip, query: unknown) {
   const q = z

@@ -3,7 +3,11 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app =
+    await NestFactory.create<
+      import("@nestjs/platform-express").NestExpressApplication
+    >(AppModule);
+  app.useBodyParser("json", { limit: "1mb" });
   app.enableShutdownHooks();
   await app.listen(
     Number(process.env.PORT ?? 3000),

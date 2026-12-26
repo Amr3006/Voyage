@@ -1,3 +1,4 @@
+import { SyncController } from "./modules/sync/controller";
 import { Gateway } from "./modules/realtime/gateway";
 import { TripsModule } from "./modules/trips/trips";
 import { IdentityModule } from "./modules/identity/identity";
@@ -90,7 +91,7 @@ class MetaController {
       minSupportedAppVersion: "0.1.0",
       currencies,
       limits: { itineraryItems: 2000, savedPlaces: 1000 },
-      featureFlags: { syncPush: false, syncPull: false },
+      featureFlags: { syncPush: true, syncPull: true },
       mapStyleUrl: "voyage://atlas/regional",
     };
   }
@@ -98,7 +99,7 @@ class MetaController {
 
 @Module({
   imports: [IdentityModule, TripsModule],
-  controllers: [HealthController, MetaController],
+  controllers: [SyncController, HealthController, MetaController],
   providers: [Gateway],
 })
 export class AppModule {}
