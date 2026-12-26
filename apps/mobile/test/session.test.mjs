@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { session, Unauthorized, statusLabel } from "../src/session.ts";
-import { connect, draft } from "./db.mjs";
+import { connect } from "./db.mjs";
 function setup() {
   const values = new Map();
   const vault = {
@@ -70,47 +70,19 @@ test("lost reply, failed secure write, unauthorized and offline logout erase cre
     assert.equal(values.size, 0);
   }
 });
-test("paginated bootstrap resumes incomplete imports without overwriting offline changes", async () => {
-  const { vault, issue, login } = setup();
+test("TC-OFF-003.2 sync refreshes once on 401 and retries with the new bearer", async () => {
+  const { vault, login, issue } = setup();
   await login();
   const { store, db } = connect();
-  let fail = true;
-  const s = session(vault, async (path) => {
-    if (path === "auth/refresh") return issue(2);
-    if (path.endsWith("members")) return { data: [] };
-    if (path.startsWith("trips?"))
-      return {
-        data: [{ ...draft, version: 1, myRole: "owner", id: "a" }],
-        page: {},
-      };
-    if (path.endsWith("places?limit=100") && fail) throw Error();
-    if (path.includes("itinerary-items")) {
-      const more = !path.endsWith("cursor=a%2Fb");
-      return {
-        data: [
-          {
-            id: more ? "1" : "2",
-            version: 3,
-            position: "a0",
-            dayDate: null,
-            title: "Stop",
-          },
-        ],
-        page: { nextCursor: more ? "a/b" : null },
-      };
-    }
-    return { data: [], page: {} };
+  let n = 1;
+  const s = session(vault, async (path, body, bearer) => {
+    if (path === "auth/refresh") return issue(++n);
+    if (bearer === "access2") throw new Unauthorized();
+    assert.equal(bearer, "access3");
+    return path === "sync/pull" ? { trips: [], newTripIds: [] } : { data: [] };
   });
-  await assert.rejects(s.importTrips(store, () => {}));
-  assert.equal(store.trips().length, 0);
-  fail = false;
-  await s.importTrips(store, () => {});
-  store.rename("a", "1", "Local");
-  await s.importTrips(store, () => {});
-  assert.deepEqual(
-    store.detail("a").items.map((i) => i.title),
-    ["Local", "Stop"],
-  );
+  await s.sync(store, () => {});
+  assert.equal(n, 3);
   db.close();
 });
 test("TC-OFF-007.1 connectivity and pending states", () => {

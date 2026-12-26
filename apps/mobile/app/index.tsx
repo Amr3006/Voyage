@@ -1,6 +1,9 @@
+import { io, type Socket } from "socket.io-client";
+import lake from "../assets/lake.png";
 import { useEffect, useState, useRef, useReducer, useMemo } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Modal,
   AppState,
@@ -21,7 +24,12 @@ import { Manrope_600SemiBold as Manrope } from "@expo-google-fonts/manrope/600Se
 import { IBMPlexMono_400Regular as Mono } from "@expo-google-fonts/ibm-plex-mono/400Regular";
 import { useNetworkState } from "expo-network";
 import * as secure from "expo-secure-store";
-import { openDatabaseSync } from "expo-sqlite";
+import { exportQueue, importQueue } from "../src/recovery.ts";
+import {
+  backupDatabaseSync,
+  deleteDatabaseSync,
+  openDatabaseSync,
+} from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { v7 } from "uuid";
 import { getRandomValues } from "expo-crypto";
@@ -218,7 +226,7 @@ function Login({
         }}
       >
         <Image
-          source={require("../assets/lake.png")}
+          source={lake}
           accessible={false}
           style={{ position: "absolute", width: "100%", height: "100%" }}
         />
@@ -373,6 +381,9 @@ function Plan({
     [error, setError] = useState("");
   const [lat, setLat] = useState(""),
     [lng, setLng] = useState("");
+  const [notes, setNotes] = useState("");
+  const original = useRef(""),
+    editingVersion = useRef(0);
   const placesTab = tab === "Places";
   const list = useRef<FlatList>(null);
   function reset() {
@@ -392,7 +403,14 @@ function Plan({
           lat: Number(lat),
           lng: Number(lng),
         });
-      } else if (edit) store.rename(id, edit, title);
+      } else if (edit)
+        store.rename(
+          id,
+          edit,
+          title,
+          notes === original.current ? undefined : notes,
+          editingVersion.current,
+        );
       else store.addStop(id, title, day.trim() || null);
       reset();
       update();
@@ -474,6 +492,9 @@ function Plan({
                 value={title}
                 change={setTitle}
               />
+              {edit && !placesTab && (
+                <Field label="Notes" value={notes} change={setNotes} />
+              )}
               {placesTab ? (
                 <>
                   <Field label="Latitude" value={lat} change={setLat} />
@@ -562,6 +583,9 @@ function Plan({
               act={() => {
                 setEdit(i.id);
                 setTitle(i.title);
+                editingVersion.current = i.version;
+                original.current = i.notes ?? "";
+                setNotes(original.current);
                 list.current?.scrollToOffset({ offset: 0 });
               }}
             />
@@ -569,6 +593,61 @@ function Plan({
         </View>
       )}
     />
+  );
+}
+function Decision({
+  conflict,
+  disabled,
+  choose,
+}: {
+  conflict: import("../src/replica.ts").Conflict;
+  disabled: boolean;
+  choose: (choice: string, patch?: object) => void;
+}) {
+  const [merged, setMerged] = useState("");
+  const { clientPatch, serverState } = conflict;
+  const field = conflict.conflictingFields[0];
+  const text = typeof clientPatch[field] === "string";
+  const display = (value: unknown) =>
+    typeof value === "string" ? value : (JSON.stringify(value) ?? "—");
+  return (
+    <View style={s.card}>
+      <Text style={s.heading}>
+        {String(serverState.title ?? "Review changes")}
+      </Text>
+      {Object.keys(clientPatch).map((key) => (
+        <View key={key} style={{ gap: 5 }}>
+          <Text style={s.meta}>{key}</Text>
+          <Text selectable style={s.text}>
+            Mine · {display(clientPatch[key])}
+          </Text>
+          <Text selectable style={s.text}>
+            Theirs · {display(serverState[key])}
+          </Text>
+        </View>
+      ))}
+      {text && (
+        <Field label={"Combine " + field} value={merged} change={setMerged} />
+      )}
+      {text && !!merged.trim() && (
+        <Button
+          label="Save combined text"
+          disabled={disabled}
+          act={() => choose("merged", { ...clientPatch, [field]: merged })}
+        />
+      )}
+      <Button
+        label="Keep mine"
+        disabled={disabled}
+        act={() => choose("keep_mine")}
+      />
+      <Button
+        quiet
+        label="Keep theirs"
+        disabled={disabled}
+        act={() => choose("keep_theirs")}
+      />
+    </View>
   );
 }
 function Journal({
@@ -586,7 +665,9 @@ function Journal({
   const [details, setDetails] = useState(false);
   const lock = useRef(false);
   const { isConnected } = useNetworkState();
-  async function discover() {
+  const socket = useRef<Socket | null>(null);
+  const [notice, notify] = useState("");
+  async function discover(force = false, decision?: () => Promise<void>) {
     if (lock.current || !isConnected) return;
     lock.current = true;
     setBusy(true);
@@ -600,13 +681,44 @@ function Journal({
         setError("Update Voyage before connecting.");
         return;
       }
-      await auth.importTrips(store, update);
+      if (decision) await decision();
+      await auth.sync(
+        store,
+        (removed) => {
+          if (removed) {
+            show((current) => (current === removed ? "" : current));
+            notify("This trip is no longer available.");
+          }
+          update();
+        },
+        force,
+      );
+      const token = await auth.token();
+      if (!socket.current?.connected) {
+        socket.current?.disconnect();
+        const origin =
+          process.env.EXPO_PUBLIC_VOYAGE_API_ORIGIN ?? "http://127.0.0.1:3000";
+        const live = io(origin + "/realtime", {
+          auth: { token, deviceId: store.device },
+          transports: ["websocket"],
+          reconnection: false,
+        });
+        socket.current = live;
+        for (const event of [
+          "trip.changed",
+          "member.changed",
+          "access.revoked",
+        ])
+          live.on(event, () => void discover());
+      }
+      for (const tripId of Object.keys(store.cursors()).slice(0, 20))
+        socket.current.emit("trip:join", { tripId }, () => {});
     } catch (e) {
       if (e instanceof Unauthorized)
         leave("Your session ended. Sign in again to reopen your local trips.");
       else {
         setReachable(false);
-        setError("Could not load trips. Your local changes are safe.");
+        setError("Sync interrupted. Your local changes are safe.");
       }
     } finally {
       lock.current = false;
@@ -617,19 +729,38 @@ function Journal({
     if (isConnected === false) {
       setReachable(false);
       setError("");
-    } else if (isConnected) void discover();
+    } else if (isConnected) void discover(true);
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") void discover();
     });
-    return () => sub.remove();
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") void discover();
+    }, 60000);
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+      socket.current?.disconnect();
+    };
   }, [isConnected]);
   const status = store.status();
-  const label = statusLabel(
-    isConnected !== false && (reachable || busy || !!error),
-    busy,
-    !!error,
-    status,
-  );
+  const conflicts = store.conflicts().length;
+  useEffect(() => {
+    if (!isConnected || !status.count || busy || status.count === status.errors)
+      return;
+    const timer = setTimeout(
+      () => void discover(),
+      error ? 4000 : status.errors ? 10000 : 500,
+    );
+    return () => clearTimeout(timer);
+  }, [status.count, status.errors, busy, isConnected, error]);
+  const label =
+    (conflicts ? conflicts + " to review · " : "") +
+    statusLabel(
+      isConnected !== false && (reachable || busy || !!error),
+      busy,
+      !!error,
+      status,
+    );
   useEffect(() => {
     if (Platform.OS === "ios")
       AccessibilityInfo.announceForAccessibility(label);
@@ -695,9 +826,95 @@ function Journal({
                     : "No completed trip check yet"}
                 </Text>
                 <Text style={s.text}>
-                  New trips download on connection. Edits stay on this device
-                  until upload is available.
+                  Changes upload automatically when connected. Review any edits
+                  that need a decision below.
                 </Text>
+                {!!error && (
+                  <Text accessibilityRole="alert" style={s.pending}>
+                    {error}
+                  </Text>
+                )}
+                <Button
+                  label={busy ? "Syncing…" : "Sync now"}
+                  disabled={!isConnected || busy}
+                  act={() => discover(true)}
+                />
+                {details &&
+                  store.conflicts().map((row) => (
+                    <Decision
+                      key={row.id}
+                      conflict={row}
+                      disabled={!isConnected || busy}
+                      choose={(choice, patch) =>
+                        discover(false, async () => {
+                          await auth.resolve(row.id, choice, patch);
+                          store.invalidate(row.tripId);
+                        })
+                      }
+                    />
+                  ))}
+                {details &&
+                  store.failures().map((e) => (
+                    <View key={e.op_id} style={s.card}>
+                      <Text style={s.heading}>
+                        {trips.find((t) => t.id === e.trip_id)?.title ??
+                          "Unsynced change"}
+                      </Text>
+                      <Text style={s.text}>
+                        {e.error_code === "EXPIRED"
+                          ? "This edit is over 30 days old. Copy it before discarding."
+                          : e.error_code === "ENTITY_DELETED"
+                            ? "This stop was deleted on another device."
+                            : e.error_code === "FORBIDDEN"
+                              ? "You no longer have permission to edit."
+                              : "Could not save this change · " + e.error_code}
+                      </Text>
+                      {e.patch && (
+                        <Text selectable style={s.meta}>
+                          {Object.entries(JSON.parse(e.patch))
+                            .filter(([k]) => k !== "id")
+                            .map(([key, value]) => key + " · " + String(value))
+                            .join("\n")}
+                        </Text>
+                      )}
+                      {e.error_code === "ENTITY_DELETED" && e.patch && (
+                        <Button
+                          label="Restore with my changes"
+                          disabled={busy}
+                          act={() => {
+                            store.discard(e.op_id, true);
+                            update();
+                            void discover(true);
+                          }}
+                        />
+                      )}
+                      <Button
+                        quiet
+                        label="Discard local change"
+                        disabled={busy}
+                        act={() =>
+                          Alert.alert(
+                            "Discard local change?",
+                            e.entity_type === "trip"
+                              ? "This also removes all dependent edits on this device."
+                              : "This cannot be undone.",
+                            [
+                              { text: "Cancel" },
+                              {
+                                text: "Discard",
+                                style: "destructive",
+                                onPress: () => {
+                                  store.discard(e.op_id);
+                                  update();
+                                  void discover();
+                                },
+                              },
+                            ],
+                          )
+                        }
+                      />
+                    </View>
+                  ))}
                 {details &&
                   store.pendingByTrip().map((row) => (
                     <View key={row.id} style={s.card}>
@@ -717,16 +934,24 @@ function Journal({
         </Modal>
         {!!status.count && (
           <Text style={[s.meta, { color: c.onPrimary }]}>
-            Saved on device · Upload unavailable
+            Saved on device ·{" "}
+            {isConnected ? "Sync enabled" : "Waiting for connection"}
           </Text>
         )}
         {isConnected && !!error && (
           <Text style={[s.text, { color: c.onPrimary }]}>{error}</Text>
         )}
       </View>
+      {!!notice && (
+        <Pressable onPress={() => notify("")}>
+          <Text accessibilityRole="alert" style={s.text}>
+            {notice} ×
+          </Text>
+        </Pressable>
+      )}
       {page === "new" ? (
         <Wizard back={() => show("")} save={(v) => show(store.createTrip(v))} />
-      ) : page ? (
+      ) : trips.some((t) => t.id === page) ? (
         <Plan
           revision={revision}
           store={store}
@@ -765,15 +990,12 @@ function Journal({
               {t.pending && <Text style={s.pending}>Pending</Text>}
             </Pressable>
           ))}
-          <Text style={s.meta}>
-            Existing trips show the first downloaded copy. Changes on other
-            devices won’t appear yet.
-          </Text>
+          <Text style={s.meta}>Open downloaded trips even when offline.</Text>
           <Button
             quiet
-            label={busy ? "Checking…" : "Load new trips"}
+            label={busy ? "Checking…" : "Sync now"}
             disabled={busy || !isConnected}
-            act={discover}
+            act={() => discover(true)}
           />
           <Button
             quiet
@@ -816,7 +1038,41 @@ export default function Home() {
   function enter(id: string, device: string) {
     try {
       db.current = openDatabaseSync("voyage-" + id + ".db");
-      set(openStore(drizzle(db.current), id, device, uuid));
+      const source = db.current;
+      const open = () => openStore(drizzle(source), id, device, uuid);
+      const check = source.getFirstSync<{ quick_check: string }>(
+        "PRAGMA quick_check",
+      );
+      const version = source.getFirstSync<{ user_version: number }>(
+        "PRAGMA user_version",
+      )?.user_version;
+      try {
+        if (check?.quick_check !== "ok") throw Error("Integrity check failed");
+        set(open());
+      } catch (error) {
+        if (version !== 1 && check?.quick_check === "ok") throw error;
+        const bundle = exportQueue(drizzle(source), id);
+        const name = "recovery-" + id + ".db";
+        const recovery = openDatabaseSync(name);
+        try {
+          const target = drizzle(recovery);
+          openStore(target, id, device, uuid);
+          importQueue(target, id, bundle);
+          if (
+            recovery.getFirstSync<{ quick_check: string }>("PRAGMA quick_check")
+              ?.quick_check !== "ok"
+          )
+            throw error;
+          backupDatabaseSync({
+            sourceDatabase: recovery,
+            destDatabase: source,
+          });
+          set(open());
+        } finally {
+          recovery.closeSync();
+          deleteDatabaseSync(name);
+        }
+      }
     } catch {
       leave(
         "Unable to open local storage. The existing database was retained.",

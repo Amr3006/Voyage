@@ -1,11 +1,12 @@
+import { replica } from "./replica.ts";
 import { sql, type SQL } from "drizzle-orm";
 import { can, type Role } from "@voyage/permissions";
 import { generateKeyBetween } from "fractional-indexing";
 import { currencies } from "./currencies.ts";
 import { z } from "zod";
 
-type Database = { run(query: SQL): unknown; all<T>(query: SQL): T[] };
-type Row = {
+export type Database = { run(query: SQL): unknown; all<T>(query: SQL): T[] };
+export type Row = {
   id: string;
   version: number;
   pending?: boolean;
@@ -61,7 +62,7 @@ const tables = {
   itinerary_item: sql.raw("itinerary_item"),
   saved_place: sql.raw("saved_place"),
 };
-type Kind = keyof typeof tables;
+export type Kind = keyof typeof tables;
 const title = z.string().trim().min(1).max(160);
 const date = z.iso.date().refine((v) => !v.startsWith("0000"));
 const draft = z
@@ -109,11 +110,12 @@ export function openStore(
   }
   db.all(sql`PRAGMA journal_mode=WAL`);
   db.run(sql`PRAGMA synchronous=FULL`);
+  db.run(sql`PRAGMA secure_delete=ON`);
   atomic(() => {
     const [{ user_version: v }] = db.all<{ user_version: number }>(
       sql`PRAGMA user_version`,
     );
-    if (v > 1) throw Error("Newer local database");
+    if (v > 2) throw Error("Newer local database");
     if (!v) {
       for (const table of Object.values(tables))
         db.run(
@@ -139,6 +141,12 @@ export function openStore(
       );
       db.run(sql`PRAGMA user_version=1`);
     }
+    if (v < 2) {
+      db.run(sql`ALTER TABLE outbox ADD COLUMN conflict_id TEXT`);
+      db.run(sql`ALTER TABLE outbox ADD COLUMN remote_version INTEGER`);
+      db.run(sql`PRAGMA user_version=2`);
+    }
+    db.run(sql`UPDATE outbox SET status='queued' WHERE status='inflight'`);
     if (!db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length)
       throw Error("Account mismatch");
     db.run(sql`UPDATE sync_state SET device_id=${device}`);
@@ -167,10 +175,11 @@ export function openStore(
     row: Row,
     patch: object,
     action = "create",
+    base = row.version,
   ) {
     put(kind, trip, row);
     db.run(
-      sql`INSERT INTO outbox(op_id,trip_id,entity_type,entity_id,action,base_version,patch,client_created_at) VALUES(${uuid()},${trip},${kind},${row.id},${action},${action === "create" ? null : row.version},${JSON.stringify(patch)},${new Date().toISOString()})`,
+      sql`INSERT INTO outbox(op_id,trip_id,entity_type,entity_id,action,base_version,patch,client_created_at) VALUES(${uuid()},${trip},${kind},${row.id},${action},${action === "create" ? null : base},${JSON.stringify(patch)},${new Date().toISOString()})`,
     );
   }
   function status() {
@@ -179,12 +188,15 @@ export function openStore(
     )[0];
   }
   return {
+    ...replica(db, atomic, put, uuid),
+    device,
+    user,
     status,
     pendingByTrip: () =>
       db.all<{ id: string; count: number }>(
         sql`SELECT trip_id AS id,count(*) AS count FROM outbox WHERE status!='done' GROUP BY trip_id ORDER BY min(created_seq)`,
       ),
-    // Ordered inspection only. S6 must gate dependencies before dispatch.
+    // Ordered inspection only. Dispatch uses batch().
     queued: () =>
       db
         .all<{
@@ -277,11 +289,22 @@ export function openStore(
         enqueue(trip, "itinerary_item", item, patch);
         return item.id;
       }),
-    rename: (trip: string, id: string, name: string) =>
+    rename: (
+      trip: string,
+      id: string,
+      name: string,
+      notes?: string,
+      base?: number,
+    ) =>
       atomic(() => {
         writable(trip);
         const [item] = rows<Stop>("itinerary_item", trip, id);
-        const patch = { title: title.parse(name) };
+        const patch = {
+          title: title.parse(name),
+          ...(notes !== undefined
+            ? { notes: z.string().max(5000).parse(notes) }
+            : {}),
+        };
         if (item.version)
           enqueue(
             trip,
@@ -289,6 +312,7 @@ export function openStore(
             { ...item, ...patch },
             patch,
             "update",
+            base || item.version,
           );
         else {
           // An unsent create has no legal baseVersion. Fold the edit into its original payload.

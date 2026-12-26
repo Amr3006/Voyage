@@ -590,26 +590,31 @@ test(
           assert.equal(first.durationMinutes, 40);
           assert.equal(first.lat, city.lat);
           await plannerTest.test(
-            "TC-OFF-001 REST bootstrap and OFF-002 wire shapes",
+            "TC-OFF-001 cursor bootstrap and OFF-002 wire shapes",
             async () => {
               const { connect, draft } =
                 await import("../../mobile/test/db.mjs");
               const { session } = await import("../../mobile/src/session.ts");
-              const { store, db } = connect(":memory:", editor.user.id);
+              const { store, db } = connect(":memory:", editor.user.id, v7());
               try {
                 const client = session(
                   { setItemAsync: async () => {} },
                   async (route, body, token) => {
                     if (route === "auth/login") return editor;
                     const res = await fetch(origin + "/v1/" + route, {
-                      headers: { Authorization: "Bearer " + token },
+                      method: body ? "POST" : "GET",
+                      body: body && JSON.stringify(body),
+                      headers: {
+                        Authorization: "Bearer " + token,
+                        "Content-Type": "application/json",
+                      },
                     });
                     assert.equal(res.status, 200);
                     return res.json();
                   },
                 );
                 await client.login("", "", "", "android");
-                await client.importTrips(store, () => {});
+                await client.sync(store, () => {});
                 const detail = store.detail(trip.id);
                 assert.equal(
                   detail.items.find((i) => i.id === first.id).title,
@@ -912,6 +917,124 @@ test(
           );
           await app.get(Retention).purge();
           assert.deepEqual(await pull(0), await pull(0, other));
+        },
+      );
+      await t.test(
+        "TC-OFF-003.2,004.1,009.3 SQLite + HTTP lost root response, missed hints and removal",
+        async () => {
+          const { connect, draft } = await import("../../mobile/test/db.mjs");
+          const { synchronize } = await import("../../mobile/src/sync.ts");
+          const { store, db } = connect(":memory:", owner.user.id, v7());
+          try {
+            const id = store.createTrip(draft),
+              stop = store.addStop(id, "Old", null);
+            store.savePlace(id, { name: "Island", lat: 1, lng: 2 });
+            let lost = true;
+            const transmit = async (url, body) => {
+              const response = await request(
+                owner,
+                url,
+                200,
+                body ? "POST" : "GET",
+                body,
+              );
+              if (lost && url === "sync/push") {
+                lost = false;
+                assert.equal(body.operations.length, 1);
+                throw Error("lost reply");
+              }
+              return response;
+            };
+            const sync = () => synchronize(store, transmit, () => {}, true);
+            await assert.rejects(sync(), /lost reply/);
+            assert.equal(store.status().count, 3);
+            assert.equal(store.detail(id).members[0].version, 0);
+            await sync();
+            assert.equal(store.status().count, 0);
+            assert.equal(store.cursors()[id], 4);
+            assert.equal(store.detail(id).members.length, 1);
+            assert.equal(store.detail(id).members[0].version, 1);
+            assert.equal(store.detail(id).items.length, 1);
+            const url = "trips/" + id + "/itinerary-items/" + stop;
+            store.rename(id, stop, "Local", "my note");
+            await request(
+              owner,
+              url,
+              200,
+              "PATCH",
+              { notes: "remote" },
+              match(1),
+            );
+            await sync();
+            assert.equal(store.conflicts().length, 1);
+            const c = store.conflicts()[0];
+            await request(
+              owner,
+              "sync/conflicts/" + c.id + "/resolve",
+              200,
+              "POST",
+              { resolution: "keep_theirs" },
+            );
+            await sync();
+            assert.equal(store.status().count, 0);
+            assert.equal(store.detail(id).items[0].notes, "remote");
+            await request(owner, url, 204, "DELETE", null, match(2));
+            store.rename(id, stop, "Rescued");
+            await sync();
+            assert.equal(store.detail(id).items.length, 0);
+            store.discard(store.failures()[0].op_id, true);
+            await sync();
+            assert.equal(store.detail(id).items[0].title, "Rescued");
+            const member = v7();
+            await pool.query(
+              "INSERT INTO trip_members(id,trip_id,user_id,display_name,role) VALUES($1,$2,$3,'Guest','editor')",
+              [member, id, editor.user.id],
+            );
+            const guest = connect(":memory:", editor.user.id, v7());
+            const refresh = () =>
+              synchronize(
+                guest.store,
+                (url, body) =>
+                  request(editor, url, 200, body ? "POST" : "GET", body),
+                () => {},
+              );
+            await refresh();
+            guest.store.rename(id, stop, "No access");
+            await pool.query(
+              "UPDATE trip_members SET role='viewer' WHERE id=$1",
+              [member],
+            );
+            await refresh();
+            assert.equal(guest.store.failures()[0].error_code, "FORBIDDEN");
+            assert.equal(guest.store.detail(id).trip.myRole, "viewer");
+            await pool.query(
+              "UPDATE trip_members SET deleted_at=now() WHERE id=$1",
+              [member],
+            );
+            await refresh();
+            for (const name of [
+              "trip",
+              "member",
+              "itinerary_item",
+              "saved_place",
+              "conflict",
+              "outbox",
+              "sync_cursor",
+            ])
+              assert.equal(
+                guest.db
+                  .prepare(
+                    "SELECT count(*) n FROM " + name + " WHERE trip_id=?",
+                  )
+                  .get(id).n,
+                0,
+              );
+            guest.db.close();
+            await sync();
+            assert.equal(store.detail(id).items[0].title, "Rescued");
+          } finally {
+            db.close();
+          }
         },
       );
     } finally {

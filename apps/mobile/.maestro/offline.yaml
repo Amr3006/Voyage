@@ -74,4 +74,6 @@ onFlowComplete:
 - assertVisible: "3 pending"
 - tapOn: "Close"
 - setAirplaneMode: disabled
-- assertVisible: ".*3 pending.*"
+- extendedWaitUntil:
+    visible: ".*Synced.*"
+    timeout: 10000

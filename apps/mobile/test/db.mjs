@@ -10,7 +10,7 @@ export const draft = {
   timezone: "Africa/Cairo",
   baseCurrency: "EGP",
 };
-export function connect(file = ":memory:", user = "me") {
+export function connect(file = ":memory:", user = "me", device = "device") {
   const db = new DatabaseSync(file),
     dialect = new SQLiteSyncDialect();
   let step = 0;
@@ -21,13 +21,12 @@ export function connect(file = ":memory:", user = "me") {
       process.kill(process.pid, "SIGKILL");
     return result;
   }
-  const store = openStore(
-    { run: (q) => execute(q, "run"), all: (q) => execute(q, "all") },
-    user,
-    "device",
-    v7,
-  );
-  return { db, store, arm: () => (step = 1) };
+  const adapter = {
+    run: (q) => execute(q, "run"),
+    all: (q) => execute(q, "all"),
+  };
+  const store = openStore(adapter, user, device, v7);
+  return { db, store, adapter, arm: () => (step = 1) };
 }
 if (process.env.CRASH) {
   const { store, arm } = connect(process.argv[2]);

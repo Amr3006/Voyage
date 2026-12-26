@@ -264,9 +264,15 @@ export class Retention {
       await db.query(`WITH removed AS (DELETE FROM change_log WHERE created_at <= now()-interval '90 days' RETURNING trip_id,seq)
  UPDATE trips t SET compacted_through_seq=greatest(t.compacted_through_seq,r.seq)
  FROM (SELECT trip_id,max(seq) seq FROM removed GROUP BY trip_id) r WHERE t.id=r.trip_id`);
-      await db.query("DELETE FROM processed_operations WHERE created_at<=now()-interval '30 days'");
-      await db.query("UPDATE sync_conflicts SET status='dismissed',resolved_at=now() WHERE status='open' AND created_at<=now()-interval '30 days'");
-      await db.query("DELETE FROM sync_conflicts WHERE resolved_at<=now()-interval '90 days'");
+      await db.query(
+        "DELETE FROM processed_operations WHERE created_at<=now()-interval '30 days'",
+      );
+      await db.query(
+        "UPDATE sync_conflicts SET status='dismissed',resolved_at=now() WHERE status='open' AND created_at<=now()-interval '30 days'",
+      );
+      await db.query(
+        "DELETE FROM sync_conflicts WHERE resolved_at<=now()-interval '90 days'",
+      );
       await db.query(
         "DELETE FROM itinerary_items WHERE deleted_at<=now()-interval '90 days'",
       );

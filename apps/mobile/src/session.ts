@@ -1,4 +1,6 @@
-import type { Trip, Member, Stop, Place, Store } from "./store.ts";
+import type { Store } from "./store.ts";
+import { synchronize, Missing } from "./sync.ts";
+import type { Result } from "./replica.ts";
 type Vault = {
   getItemAsync(key: string): Promise<string | null>;
   setItemAsync(key: string, value: string): Promise<void>;
@@ -31,6 +33,7 @@ export async function request<T>(
       body: body ? JSON.stringify(body) : undefined,
     });
     if (res.status === 401) throw new Unauthorized();
+    if (res.status === 404) throw new Missing();
     if (!res.ok) throw Error("Request failed");
     return res.status === 204 ? (undefined as T) : await res.json();
   } finally {
@@ -94,6 +97,24 @@ export function session(vault: Vault, api = request) {
     if (access && Date.now() < expires) return Promise.resolve(access);
     return (flight ??= rotate().finally(() => (flight = undefined)));
   }
+  async function authenticated<T>(path: string, body?: object): Promise<T> {
+    const bearer = await token();
+    try {
+      return await api<T>(path, body, bearer);
+    } catch (e) {
+      if (!(e instanceof Unauthorized)) throw e;
+      expires = 0;
+      try {
+        return await api<T>(path, body, await token());
+      } catch (error) {
+        if (error instanceof Unauthorized) {
+          const c = await cached();
+          if (c) await clear(c.id);
+        }
+        throw error;
+      }
+    }
+  }
   return {
     cached,
     token,
@@ -123,43 +144,14 @@ export function session(vault: Vault, api = request) {
         return false;
       }
     },
-    async importTrips(store: Store, onChange: () => void) {
-      const get = async <T>(path: string) =>
-        api<T>(path, undefined, await token());
-      async function pages<T>(path: string) {
-        const result: T[] = [];
-        let cursor: string | null = null;
-        do {
-          const page: { data: T[]; page: { nextCursor: string | null } } =
-            await get(
-              path +
-                "?limit=100" +
-                (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
-            );
-          result.push(...page.data);
-          cursor = page.page.nextCursor;
-        } while (cursor);
-        return result;
-      }
-      try {
-        const known = new Set(store.trips().map((t) => t.id));
-        for (const trip of await pages<Trip>("trips")) {
-          if (known.has(trip.id)) continue;
-          const root = "trips/" + trip.id + "/";
-          const members = await get<{ data: Member[] }>(root + "members");
-          const items = await pages<Stop>(root + "itinerary-items");
-          const places = await pages<Place>(root + "places");
-          store.seed({ trip, members: members.data, items, places });
-          onChange();
-        }
-        store.completeImport();
-      } catch (error) {
-        if (error instanceof Unauthorized) {
-          const c = await cached();
-          if (c) await clear(c.id);
-        }
-        throw error;
-      }
+    sync: (store: Store, changed: (revoked?: string) => void, force = false) =>
+      synchronize(store, authenticated, changed, force),
+    resolve: async (id: string, resolution: string, mergedPatch?: object) => {
+      const result = await authenticated<Result>(
+        "sync/conflicts/" + id + "/resolve",
+        { resolution, mergedPatch },
+      );
+      if (result.errorCode) throw Error(result.errorCode);
     },
   };
 }
