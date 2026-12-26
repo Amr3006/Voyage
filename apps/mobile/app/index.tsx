@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useReducer, useMemo } from "react";
 import {
   ActivityIndicator,
-  ImageBackground,
+  Image,
   Modal,
   AppState,
   Platform,
@@ -209,9 +209,7 @@ function Login({
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
-      <ImageBackground
-        source={require("../assets/lake.png")}
-        accessible={false}
+      <View
         style={{
           width: "100%",
           aspectRatio: 8 / 3,
@@ -219,12 +217,17 @@ function Login({
           alignSelf: "center",
         }}
       >
+        <Image
+          source={require("../assets/lake.png")}
+          accessible={false}
+          style={{ position: "absolute", width: "100%", height: "100%" }}
+        />
         <Text
           style={[s.title, { marginLeft: "9%", fontSize: 28, marginTop: 3 }]}
         >
           Voyage
         </Text>
-      </ImageBackground>
+      </View>
       <View style={[s.body, { gap: 12 }]}>
         <Text accessibilityRole="header" style={s.heading}>
           {register ? "Create an account" : "Welcome back"}
