@@ -1,5 +1,13 @@
 # Design References
 
+## S8.5 · Alpine White
+
+Reviewed DESIGN_DIRECTION.txt and all 37 images in the local Alpine White and Mountain Expedition Editorial gallery. The wide snowfield layout informed the web cover. The cool gray mobile sequence informed the native photo crop and information hierarchy. The journal grid informed spacing and captions. No gallery pixels ship in the app.
+
+The two decorative landscape illustrations in apps/mobile/assets, summit.jpg and ridge.jpg, were generated from original text prompts with OpenAI image generation for this project, then compressed locally as JPEGs. They evoke the Pennine Alps and Dolomites. They are illustrative and carry no claim of geographic accuracy. Web imports these files statically. Expo includes them in the app bundle. No external gallery or image CDN is required.
+
+The following Phase 1 specifications retain feature requirements. Current visual guidance is in [Design System](Design_System.md).
+
 > The 27 supplied images (12 mobile, 15 web) are packaged **unchanged** (byte-identical to the upload, verified by SHA-256 in Phase 1) in the repository root folder `design reference/` — see [mobile](<../../design reference/mobile/>) and [web](<../../design reference/web/>). They are **inspiration, not templates**: this document records what each teaches, what Voyage adopts in its own form, and what it deliberately avoids. No reference layout, illustration, logo or copy is reproduced.
 
 ## 1. Synthesis — what the set tells us

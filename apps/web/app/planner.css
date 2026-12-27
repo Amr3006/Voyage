@@ -81,13 +81,13 @@
 .chosen,
 .place-row:has([aria-pressed="true"]) {
   border-color: var(--ink);
-  background: #e5ede6;
+  background: var(--surface2);
 }
 .entry-name {
   display: block;
   font:
-    500 22px/1.2 "Fraunces Variable",
-    serif;
+    750 20px/1.2 "Manrope Variable",
+    sans-serif;
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -172,7 +172,7 @@
 .plan-map {
   height: clamp(300px, 46vh, 560px);
   border-radius: 12px;
-  background: #c3dcd8;
+  background: var(--water);
 }
 .workspace .fit {
   position: absolute;
@@ -185,7 +185,7 @@
   width: 34px;
   height: 34px;
   min-height: 34px;
-  background: #254b40;
+  background: var(--primary);
   color: white;
   border-radius: 50%;
   border: 2px solid white;
@@ -193,16 +193,16 @@
   z-index: 2;
 }
 .plan-map .saved-pin {
-  background: #844124;
+  background: var(--clayText);
   z-index: 1;
 }
 .plan-map .pin[aria-pressed="true"] {
-  outline: 3px solid #242c29;
+  outline: 3px solid var(--text);
   outline-offset: 2px;
   z-index: 3;
 }
 .plan-map .pin:focus-visible {
-  outline: 3px solid #242c29;
+  outline: 3px solid var(--text);
   outline-offset: 4px;
 }
 .workspace .maplibregl-ctrl button {
@@ -239,12 +239,12 @@
   font:
     700 12px/1.15 "Manrope Variable",
     sans-serif;
-  color: #254b40;
+  color: var(--primary);
   pointer-events: none;
   text-shadow:
-    0 0 3px #fffcf6,
-    0 0 6px #fffcf6,
-    0 0 8px #fffcf6;
+    0 0 3px var(--surface),
+    0 0 6px var(--surface),
+    0 0 8px var(--surface);
 }
 @media (min-width: 981px) {
   .plan-grid nav,
@@ -256,5 +256,76 @@
     max-height: calc(100svh - 32px);
     overflow: auto;
     padding: 6px;
+  }
+}
+.workspace .trip-tabs {
+  gap: 4px 8px;
+  border: 0;
+  margin: 0 0 24px;
+  padding: 5px;
+  background: var(--surface2);
+  width: fit-content;
+  border-radius: 12px;
+}
+.trip-tabs button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 18px;
+}
+.trip-tabs [aria-pressed="true"],
+.workspace .trip-tabs button[aria-pressed="true"]:hover {
+  background: var(--surface);
+  box-shadow: 0 1px 4px #263d4724;
+}
+.rail {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.rail button {
+  min-height: 48px;
+  gap: 6px;
+}
+.stop {
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.entry {
+  border-radius: 6px;
+}
+.entry.chosen {
+  border-color: var(--clayText);
+}
+.place-row {
+  padding: 10px;
+  border-radius: 8px;
+}
+.plan-map .pin {
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s;
+}
+.plan-map .pin[aria-pressed="true"] {
+  background: var(--clayText);
+  box-shadow: 0 0 0 9px #ffffff99;
+}
+.workspace .maplibregl-ctrl button {
+  width: 40px;
+  min-height: 40px;
+}
+@media (max-width: 540px) {
+  .workspace .trip-tabs {
+    width: 100%;
+    gap: 4px;
+  }
+  .trip-tabs button {
+    flex: auto;
+    padding-inline: 5px;
+  }
+  .rail {
+    scroll-snap-type: x proximity;
+  }
+  .rail button {
+    scroll-snap-align: start;
   }
 }

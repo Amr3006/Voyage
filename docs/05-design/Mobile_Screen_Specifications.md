@@ -1,5 +1,11 @@
 # Mobile Screen Specifications
 
+## S8.5 · Alpine White
+
+The implemented Expo companion shares one screen tree on Android and iOS. Sign-in and registration have a short summit cover. The journal keeps sync details above trips and shows the ridge on the first journey or empty state. New journey includes date and zone guidance. Trip details expand above Itinerary, Places and Expenses. Keep local changes visible while offline. Sync details separate device and server values before choosing or combining them. Account administration and invitation management remain web workflows.
+
+The following Phase 1 specifications retain feature requirements. Current visual guidance is in [Design System](Design_System.md).
+
 > **Status:** Proposed. The mobile app is a *personal travel companion*: quick actions, one-handed use, offline by default. Visual language: [Design_System.md](Design_System.md); influences: [Design_References.md](Design_References.md). Navigation: Expo Router with a root stack and a bottom tab bar (**Trips · Explore · Saved · You**); inside a trip, a contextual tab bar (**Plan · Map · Money · Docs · People**) and a persistent sync indicator. Every screen implements the state matrix in Design_System §8; the rows below state the screen-specific behaviour. Touch targets ≥ 44 pt; dynamic type to 200%; reduced-motion alternatives; screen-reader order follows visual order.
 
 ## Index

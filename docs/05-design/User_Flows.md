@@ -1,5 +1,11 @@
 # User Flows
 
+## S8.5 · Alpine White
+
+Existing journeys retain their mutation, role and replay rules. Use the trip view switcher to reach planning and expenses. In the mobile journal, open Details from the sync strip to inspect pending work, compare device and server values or retry. Keep feature-specific future flows in their assigned sprints.
+
+The following Phase 1 specifications retain feature requirements. Current visual guidance is in [Design System](Design_System.md).
+
 > Flows show the full design. In R1 and R2, bypass unavailable steps and hide entry points for later work. Follow the screen indexes and SRS §1.4 when preparing a release demo.
 
 > End-to-end journeys across screens. Screen ids refer to [Mobile_Screen_Specifications.md](Mobile_Screen_Specifications.md) (MS-) and [Web_Page_Specifications.md](Web_Page_Specifications.md) (WP-). Each flow lists the requirements it exercises and the error/offline branches that must be designed, not just the happy path.

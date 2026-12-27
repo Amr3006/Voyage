@@ -1,3 +1,4 @@
+import tokens from "../../../docs/05-design/design-tokens.json";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Map as Atlas,
@@ -123,22 +124,25 @@ export default function PlanMap({
             {
               id: "water",
               type: "background",
-              paint: { "background-color": "#c3dcd8" },
+              paint: { "background-color": tokens.color.light.water },
             },
             {
               id: "earth",
               type: "fill",
               source: "earth",
               paint: {
-                "fill-color": "#ebe6d2",
-                "fill-outline-color": "#adaf93",
+                "fill-color": tokens.color.light.background,
+                "fill-outline-color": tokens.color.light.borderStrong,
               },
             },
             {
               id: "coast",
               type: "line",
               source: "earth",
-              paint: { "line-color": "#849d89", "line-width": 1.3 },
+              paint: {
+                "line-color": tokens.color.light.textMutedStrong,
+                "line-width": 1.3,
+              },
             },
           ],
         },

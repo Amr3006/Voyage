@@ -1,6 +1,12 @@
-# Design System
+# Design System · Alpine White
 
-> **Status:** Proposed. Tokens live in the `@voyage/design-tokens` package (single source for the Tailwind theme and React Native styles). **Every colour pair claimed to meet WCAG below was computed in Phase 1** with the WCAG 2.x relative-luminance formula (57 text/non-text pairs plus the member and category colours; none failing). Components are specified, not built.
+S8.5 uses [design-tokens.json](design-tokens.json) directly. The Next root layout exposes the light palette as CSS properties. Expo imports the same values in the journal and map. The dark palette and the original component catalogue remain proposals. Current implementation takes precedence over Phase 1 examples.
+
+- Use the Voyage mountain mark, Postcard and its photo caption on the web. Native uses an editorial wordmark and bundled Image covers. Keep trip labels independent of illustrative cover geography.
+- Use Manrope 800 for major headings, 500–600 for body copy and 700–800 for actions. Reserve Fraunces for editorial captions or the wordmark. Use IBM Plex Mono for metadata. Body copy starts at 16. Permit wrapping and system font scaling.
+- Desktop has a maximum 1400px workspace, 24px overview gaps, and three planner columns above 980px. Dates move into a horizontal rail at 980px and the map stacks below the list at 720px. Native content caps at 720 logical pixels. Keep sheets scrollable and interactive fields visible with the keyboard.
+- Web controls use 160ms feedback and a short 220ms entrance translation under normal motion settings. Keep text opaque. Native actions use immediate pressed feedback. Reuse Button and Field for consistent labels, focus and disabled semantics. Preserve manual coordinate entry and non-drag itinerary actions.
+- Stone separates sections, white groups related controls, and cold blue shows selection. Use text for offline, pending, read-only and failure conditions. Always show both values before destructive conflict decisions.
 
 ## 1. Colour
 
@@ -8,25 +14,25 @@
 
 | Token | Light | Dark |
 |---|---|---|
-| `background` | `#F7F4ED` | `#151E1B` |
-| `surface (card)` | `#FFFCF6` | `#222E29` |
-| `surface-2 (sand / moss)` | `#E8DFD0` | `#2C3933` |
-| `primary` | `#254B40` | `#8FB7A0` |
-| `primary-hover` | `#1C3A31` | `#A3C7B3` |
-| `on-primary` | `#F7F4ED` | `#151E1B` |
-| `accent (clay)` | `#C77B58` | `#D99A76` |
-| `on-accent` | `#1A211F` | `#151E1B` |
-| `clay-text` | `#A3532F` | `#D99A76` |
-| `text` | `#242C29` | `#F1ECE3` |
-| `text-muted` | `#68746D (Card only)` | `#A3B0A8` |
-| `text-muted-strong` | `#55615A` | `#A3B0A8` |
-| `border (decorative)` | `#DDD6C9` | `#36463E` |
-| `border-strong (controls)` | `#7F8982` | `#6F8278` |
-| `disabled` | `#7F8982` | `#6F8278` |
-| `focus-ring` | `#254B40` | `#8FB7A0` |
+| `background` | `#F5F5F2` | `#151E1B` |
+| `surface` | `#FFFFFF` | `#222E29` |
+| `surface2` | `#E3ECF1` | `#2C3933` |
+| `primary` | `#263D47` | `#8FB7A0` |
+| `primaryHover` | `#142B36` | `#A3C7B3` |
+| `onPrimary` | `#FFFFFF` | `#151E1B` |
+| `accent` | `#C96E43` | `#D99A76` |
+| `onAccent` | `#101B20` | `#151E1B` |
+| `clayText` | `#943F20` | `#D99A76` |
+| `text` | `#172C36` | `#F1ECE3` |
+| `textMuted` | `#536976` | `#A3B0A8` |
+| `textMutedStrong` | `#455E6B` | `#A3B0A8` |
+| `border` | `#D1D9DD` | `#36463E` |
+| `borderStrong` | `#718692` | `#6F8278` |
+| `disabled` | `#718692` | `#6F8278` |
+| `focusRing` | `#105E86` | `#8FB7A0` |
 | `scrim (photo text)` | `rgba(21,30,27,0.55)` | `rgba(21,30,27,0.65)` |
 
-### 1.2 Audit of the supplied palette (computed in Phase 1)
+### 1.2 Historical audit of the supplied palette (computed in Phase 1)
 
 | Finding | Measured | Token response |
 |---|---|---|
@@ -47,7 +53,7 @@
 
 Semantics always pair colour with an icon and words (never colour alone).
 
-### 1.4 Component states
+### 1.4 Proposed component states
 
 | State | Rule |
 |---|---|
@@ -88,7 +94,7 @@ Semantics always pair colour with an icon and words (never colour alone).
 
 **Budget state:** ok = `success`, warning = `warning`, over = `danger`, each with icon + text.
 
-### 1.6 Full contrast verification (computed)
+### 1.6 Phase 1 contrast archive · old palette only
 
 | Mode | Pair | Colours | Ratio | Required |
 |---|---|---|---|---|
@@ -151,7 +157,7 @@ Semantics always pair colour with an icon and words (never colour alone).
 | dark | info on tint | `#7DB4D8` on `#1E3544` | 5.70:1 | ≥ 4.5 |
 
 
-## 2. Typography
+## 2. Typography · historical Phase 1 scale
 
 Families (open-licensed): **Fraunces** (editorial headings, destination names, day titles), **Manrope** (UI and body), **IBM Plex Mono** (coordinates, dates/times, distances, currency codes, confirmation codes).
 
@@ -179,7 +185,7 @@ Rules: body never below 14 px/pt; support 200% text scaling (layouts reflow, no 
 - **Touch targets:** ≥ 44 pt iOS / 48 dp Android; web pointer ≥ 32 px with 44 px hit area on touch.
 - **Safe areas:** respect insets; bottom bar height 56 + inset.
 
-## 4. Texture and cartographic assets
+## 4. Phase 1 texture and cartographic proposals
 
 | Asset | Spec |
 |---|---|
@@ -253,7 +259,7 @@ Meaningful micro-interactions: marker pulse when an item is selected; checkbox "
 | Partial failure | Dead-letter list in Sync details with reason and Retry/Discard |
 | Permission denied | Read-only affordances: controls hidden for Viewers, with "Ask the owner to make you an editor" |
 
-## 9. Platform mapping
+## 9. Original proposed platform mapping
 
 - **Web:** Tailwind v4 theme generated from tokens (`@theme`), shadcn/ui components restyled via CSS variables, `next/font` for the three families, `prefers-color-scheme` + manual override stored in a cookie; dark tokens under `:root[data-theme=dark]`.
 - **Mobile:** tokens exported as a TypeScript object consumed by a small styling layer (StyleSheet factories); fonts via `@expo-google-fonts/*`; haptics via `expo-haptics`; theme follows system with override.

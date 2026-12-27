@@ -73,7 +73,7 @@ function bucket(t: Trip) {
 function variant(trip: Trip) {
   return (
     Array.from(trip.destinationName).reduce((a, c) => a + c.charCodeAt(0), 0) %
-    3
+    2
   );
 }
 export async function api<T>(
@@ -418,6 +418,9 @@ export function Workspace({
   const empty = !items.length && !q && filter === "all";
   return (
     <div className="workspace">
+      <a className="skip" href="#journal">
+        Skip to trip content
+      </a>
       <header>
         <div className="bar">
           <Brand />
@@ -427,7 +430,7 @@ export function Workspace({
           </button>
         </div>
       </header>
-      <main className="desk" aria-busy={pending}>
+      <main id="journal" tabIndex={-1} className="desk" aria-busy={pending}>
         <div className="tools heading">
           <div>
             {trip && (
@@ -435,6 +438,7 @@ export function Workspace({
                 ← My trips
               </button>
             )}
+            {!trip && <small className="kicker">Travel journal</small>}
             <h1 ref={title} tabIndex={-1}>
               {trip?.title || "My trips"}
             </h1>
@@ -492,6 +496,13 @@ export function Workspace({
         )}
         {trip && view ? (
           <div>
+            {(trip.archivedAt || trip.myRole === "viewer") && (
+              <p className="readonly">
+                {trip.archivedAt
+                  ? "Archived trips are read-only."
+                  : "Viewer access · You can explore this trip without making changes."}
+              </p>
+            )}
             <nav className="trip-tabs" aria-label="Trip views">
               <button
                 aria-pressed={!planning}
@@ -532,7 +543,7 @@ export function Workspace({
             ) : (
               <>
                 <div className="feature">
-                  <Postcard variant={variant(trip)} />
+                  <Postcard hero variant={variant(trip)} />
                   <div className="caption">
                     <small>
                       {bucket(trip)} · {trip.myRole}
@@ -736,7 +747,7 @@ export function Workspace({
                       ))}
                   </article>
                 </div>
-                {trip.archivedAt && <p>Archived trips are read-only.</p>}
+
                 {trip.myRole === "owner" && (
                   <div className="manage">
                     <button
@@ -767,7 +778,7 @@ export function Workspace({
               filter === "all" &&
               (hero || empty) && (
                 <div className="feature">
-                  <Postcard variant={hero ? variant(hero) : 0} />
+                  <Postcard hero variant={hero ? variant(hero) : 0} />
                   <div className="caption">
                     <small>
                       {hero
@@ -843,11 +854,23 @@ export function Workspace({
             ) : (
               !error &&
               (!items.length ? (
-                <p role="status">
-                  {empty
-                    ? "No trips yet. Select New trip to begin."
-                    : "No trips match this search or filter."}
-                </p>
+                <div className="no-results">
+                  <p role="status">
+                    {empty
+                      ? "No trips yet. Select New trip to begin."
+                      : "No trips match this search or filter."}
+                  </p>
+                  {!empty && (
+                    <button
+                      onClick={() => {
+                        setFilter("all");
+                        setQ("");
+                      }}
+                    >
+                      Clear search and filters
+                    </button>
+                  )}
+                </div>
               ) : (
                 <ul className={grid ? "tiles" : "rows"}>
                   {items.map((t) => (

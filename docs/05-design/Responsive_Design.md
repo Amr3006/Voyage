@@ -1,5 +1,11 @@
 # Responsive Design
 
+## S8.5 · Alpine White
+
+The active web breakpoints are 980px for the planner rail, 800px for account photography, 780px for stacked overview and dialogs, 720px for stacked planner and 540px for compact tabs. Native uses wrapping actions and scrollable content. Exercise portrait, landscape, text scaling and keyboard at each relevant transition.
+
+The following Phase 1 specifications retain feature requirements. Current visual guidance is in [Design System](Design_System.md).
+
 > Mobile and desktop experiences are designed around their **interaction models**, not merely scaled. This document defines breakpoints, layout transformations, input-modality handling and media behaviour. Status: proposed.
 
 ## 1. Platforms and strategy

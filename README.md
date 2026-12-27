@@ -12,7 +12,7 @@ Open **Expenses** on web or mobile to record purchases in the trip currency, pre
 
 ## What Voyage is
 
-Plan a trip day by day on a real map, split costs exactly, keep tickets and documents available offline, collaborate with roles and live updates, and (optionally) let AI propose itinerary changes that you approve. The product is fully functional without AI. Visual identity: **Editorial Cartography** — travel-journal typography, contour lines, warm paper, forest and clay.
+Plan a trip day by day on a real map, split costs exactly, keep tickets and documents available offline, collaborate with roles and live updates, and (optionally) let AI propose itinerary changes that you approve. The product is fully functional without AI. The [Alpine White design system](docs/05-design/Design_System.md) pairs bundled mountain imagery with stone backgrounds, slate type and precise route labels. S8.5 covers the existing web and native clients.
 
 | Area | Choice (see ADRs for reasoning and deviations) |
 |---|---|

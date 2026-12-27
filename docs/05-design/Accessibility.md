@@ -1,5 +1,11 @@
 # Accessibility
 
+## S8.5 · Alpine White
+
+Review TC-A11Y-001.3 in the web account suite and mobile contrast suite. Test skip navigation, selected filters, non-map alternatives, focus after dialog close, reduced motion, role changes and sync announcements. Check contrast using current tokens. Historical palette measurements below do not certify the current UI. VoiceOver, TalkBack and physical-device acceptance remain separate.
+
+The following Phase 1 specifications retain feature requirements. Current visual guidance is in [Design System](Design_System.md).
+
 > Target: **WCAG 2.2 Level AA** on web and mobile (NFR-A11Y-001..003, FR-A11Y-001) plus platform guidelines (Apple HIG accessibility, Material accessibility). Accessibility is a definition-of-done item, not a phase. Nothing here has been audited yet; verification steps are specified.
 
 ## 1. Principles

@@ -720,3 +720,34 @@ test("Registration from the advertised loopback address uses the trusted origin"
   });
   expect(blocked.status()).toBe(403);
 });
+
+test("TC-A11Y-001.3 narrow account reflow and reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 768, 1024]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto("/login");
+    await expect(
+      page.getByRole("heading", { name: "Welcome back" }),
+    ).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    if (width === 320)
+      await page.screenshot({
+        path: "test-results/login-narrow.png",
+        fullPage: true,
+      });
+    await page.addStyleTag({
+      content: "body, button, label, input, p {font-size: 24px !important}",
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    const submit = page.getByRole("button", { name: "Sign in", exact: true });
+    expect(
+      await submit.evaluate((el) =>
+        parseFloat(getComputedStyle(el).transitionDuration),
+      ),
+    ).toBeLessThan(0.01);
+  }
+});

@@ -1,23 +1,24 @@
 {
-  "$comment": "Voyage design tokens (Phase 1). Contrast pairs were computed with the WCAG 2.x formula; see Design_System.md section 1.6.",
+  "$comment": "Voyage S8.5 Alpine White. Active light theme shared by web and native. Dark theme remains proposed.",
   "color": {
     "light": {
-      "background": "#F7F4ED",
-      "surface": "#FFFCF6",
-      "surface2": "#E8DFD0",
-      "primary": "#254B40",
-      "primaryHover": "#1C3A31",
-      "onPrimary": "#F7F4ED",
-      "accent": "#C77B58",
-      "onAccent": "#1A211F",
-      "clayText": "#A3532F",
-      "text": "#242C29",
-      "textMuted": "#68746D",
-      "textMutedStrong": "#55615A",
-      "border": "#DDD6C9",
-      "borderStrong": "#7F8982",
-      "disabled": "#7F8982",
-      "focusRing": "#254B40",
+      "water": "#BBD8E8",
+      "background": "#F5F5F2",
+      "surface": "#FFFFFF",
+      "surface2": "#E3ECF1",
+      "primary": "#263D47",
+      "primaryHover": "#142B36",
+      "onPrimary": "#FFFFFF",
+      "accent": "#C96E43",
+      "onAccent": "#101B20",
+      "clayText": "#943F20",
+      "text": "#172C36",
+      "textMuted": "#536976",
+      "textMutedStrong": "#455E6B",
+      "border": "#D1D9DD",
+      "borderStrong": "#718692",
+      "disabled": "#718692",
+      "focusRing": "#105E86",
       "semantic": {
         "success": {
           "text": "#2E6B47",
@@ -115,7 +116,8 @@
     }
   },
   "font": {
-    "display": "Fraunces",
+    "display": "Manrope",
+    "editorial": "Fraunces",
     "body": "Manrope",
     "mono": "IBM Plex Mono"
   },
