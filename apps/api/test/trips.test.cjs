@@ -66,6 +66,7 @@ test(
     ).toString("base64");
     process.env.MAIL_TOKEN_KEY = randomBytes(32).toString("hex");
     const app = await NestFactory.create(AppModule, { logger: false });
+    require("../dist/platform/body").configureBody(app);
     const pool = app.get(Database).pool;
     try {
       for (const file of [
@@ -836,6 +837,16 @@ test(
             deviceId,
             operations: Array(101).fill(root),
           });
+          assert.equal(
+            (
+              await request(owner, "sync/push", 413, "POST", {
+                deviceId,
+                operations: [root],
+                pad: "x".repeat(1048576),
+              })
+            ).code,
+            "BATCH_TOO_LARGE",
+          );
           await request(null, "sync/push", 401, "POST", {
             deviceId,
             operations: [root],

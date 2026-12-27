@@ -10,7 +10,7 @@ import { getItem, plannerInputs } from "../itinerary/planner";
 
 export const operation = z
   .strictObject({
-    opId: z.uuidv7(),
+    opId: z.uuidv7().toLowerCase(),
     tripId: z.uuid(),
     entityId: z.uuid(),
     entityType: z.enum([

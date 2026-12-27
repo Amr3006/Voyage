@@ -1,3 +1,4 @@
+import { configureBody } from "./platform/body";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app";
@@ -7,7 +8,7 @@ async function bootstrap() {
     await NestFactory.create<
       import("@nestjs/platform-express").NestExpressApplication
     >(AppModule);
-  app.useBodyParser("json", { limit: "1mb" });
+  configureBody(app);
   app.enableShutdownHooks();
   await app.listen(
     Number(process.env.PORT ?? 3000),
