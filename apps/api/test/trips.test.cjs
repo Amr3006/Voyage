@@ -1017,6 +1017,16 @@ test(
             const id = store.createTrip(draft),
               stop = store.addStop(id, "Old", null);
             store.savePlace(id, { name: "Island", lat: 1, lng: 2 });
+            const payer = store.detail(id).members[0].id;
+            const expense = store.saveExpense(id, {
+              title: "Ride",
+              category: "transport",
+              amount: { currency: "EGP", amountMinor: 1234 },
+              paidByMemberId: payer,
+              expenseDate: draft.startDate,
+              splitMethod: "equal",
+              splits: [{ memberId: payer }],
+            });
             let lost = true;
             const transmit = async (url, body) => {
               const response = await request(
@@ -1035,11 +1045,33 @@ test(
             };
             const sync = () => synchronize(store, transmit, () => {}, true);
             await assert.rejects(sync(), /lost reply/);
-            assert.equal(store.status().count, 3);
+            assert.equal(store.status().count, 4);
             assert.equal(store.detail(id).members[0].version, 0);
             await sync();
             assert.equal(store.status().count, 0);
-            assert.equal(store.cursors()[id], 4);
+            assert.equal(store.cursors()[id], 5);
+            const confirmed = store.detail(id).members[0].id;
+            const [ride] = store.expenses(id);
+            assert.equal(ride.paidByMemberId, confirmed);
+            assert.equal(ride.splits[0].memberId, confirmed);
+            assert.equal(ride.version, 1);
+            assert.deepEqual(
+              (await request(owner, "trips/" + id + "/expenses", 200)).data.map(
+                (e) => e.id,
+              ),
+              [expense],
+            );
+            assert.equal(
+              (await request(owner, "trips/" + id + "/balances", 200))
+                .balances[0].paid.amountMinor,
+              1234,
+            );
+            store.changeExpense(id, expense);
+            await sync();
+            assert.ok(store.expenses(id)[0].deletedAt);
+            store.changeExpense(id, expense, true);
+            await sync();
+            assert.equal(store.expenses(id)[0].version, 3);
             assert.equal(store.detail(id).members.length, 1);
             assert.equal(store.detail(id).members[0].version, 1);
             assert.equal(store.detail(id).items.length, 1);
@@ -1087,6 +1119,7 @@ test(
                 () => {},
               );
             await refresh();
+            assert.equal(guest.store.expenses(id).length, 1);
             guest.store.rename(id, stop, "No access");
             await pool.query(
               "UPDATE trip_members SET role='viewer' WHERE id=$1",
@@ -1105,6 +1138,7 @@ test(
               "member",
               "itinerary_item",
               "saved_place",
+              "expense",
               "conflict",
               "outbox",
               "sync_cursor",

@@ -1,3 +1,4 @@
+import { expenseActions } from "./expenses.ts";
 import { replica } from "./replica.ts";
 import { sql, type SQL } from "drizzle-orm";
 import { can, type Role } from "@voyage/permissions";
@@ -57,6 +58,7 @@ export type Snapshot = {
   places: Place[];
 };
 const tables = {
+  expense: sql.raw("expense"),
   trip: sql.raw("trip"),
   member: sql.raw("member"),
   itinerary_item: sql.raw("itinerary_item"),
@@ -115,7 +117,7 @@ export function openStore(
     const [{ user_version: v }] = db.all<{ user_version: number }>(
       sql`PRAGMA user_version`,
     );
-    if (v > 2) throw Error("Newer local database");
+    if (v > 3) throw Error("Newer local database");
     if (!v) {
       for (const table of Object.values(tables))
         db.run(
@@ -145,6 +147,14 @@ export function openStore(
       db.run(sql`ALTER TABLE outbox ADD COLUMN conflict_id TEXT`);
       db.run(sql`ALTER TABLE outbox ADD COLUMN remote_version INTEGER`);
       db.run(sql`PRAGMA user_version=2`);
+    }
+    if (v < 3) {
+      db.run(
+        sql`CREATE TABLE IF NOT EXISTS expense(trip_id TEXT NOT NULL,id TEXT NOT NULL,version INTEGER NOT NULL,deleted_at TEXT,body TEXT NOT NULL,PRIMARY KEY(trip_id,id))`,
+      );
+      // Earlier installs never downloaded the ledger.
+      db.run(sql`DELETE FROM sync_cursor`);
+      db.run(sql`PRAGMA user_version=3`);
     }
     db.run(sql`UPDATE outbox SET status='queued' WHERE status='inflight'`);
     if (!db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length)
@@ -188,7 +198,15 @@ export function openStore(
     )[0];
   }
   return {
-    ...replica(db, atomic, put, uuid),
+    ...replica(db, atomic, put, uuid, user),
+    ...expenseActions(
+      db,
+      atomic,
+      uuid,
+      writable,
+      (id) => rows<Member>("member", id),
+      (id, e) => put("expense", id, e),
+    ),
     device,
     user,
     status,
@@ -217,7 +235,7 @@ export function openStore(
         .map(({ baseVersion, patch, ...op }) => ({
           ...op,
           ...(baseVersion === null ? {} : { baseVersion }),
-          patch: JSON.parse(patch),
+          ...(patch ? { patch: JSON.parse(patch) } : {}),
         })),
     trips: () => rows<Trip>("trip"),
     detail: (id: string): Snapshot => ({

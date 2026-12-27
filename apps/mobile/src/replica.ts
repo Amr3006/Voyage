@@ -1,3 +1,5 @@
+import { inputsOf } from "@voyage/money";
+import { bindOwner, localOwner, projectExpense } from "./expenses.ts";
 import { sql } from "drizzle-orm";
 import type {
   Database,
@@ -11,7 +13,7 @@ import type {
 export type Remote = {
   trip: Trip;
   members: Member[];
-  entities: { itinerary_item: Stop[]; saved_place: Place[] };
+  entities: { expense?: Row[]; itinerary_item: Stop[]; saved_place: Place[] };
   seq: number;
 };
 export type Page = {
@@ -67,9 +69,14 @@ export function replica(
   atomic: <T>(fn: () => T) => T,
   put: (kind: Kind, id: string, row: Row) => void,
   uuid: () => string,
+  user: string,
 ) {
   const tableFor = (kind: Kind) => {
-    if (!["trip", "member", "saved_place", "itinerary_item"].includes(kind))
+    if (
+      !["trip", "member", "saved_place", "expense", "itinerary_item"].includes(
+        kind,
+      )
+    )
       throw Error("Unknown local entity");
     return sql.raw(kind);
   };
@@ -95,6 +102,7 @@ export function replica(
       "member",
       "itinerary_item",
       "saved_place",
+      "expense",
       "sync_cursor",
       ...(all ? ["outbox", "conflict"] : []),
     ])
@@ -114,6 +122,33 @@ export function replica(
           sql`SELECT 'itinerary_item' kind,body FROM itinerary_item WHERE trip_id=${id} AND version=0 UNION ALL SELECT 'saved_place',body FROM saved_place WHERE trip_id=${id} AND version=0`,
         );
         clear(id, false);
+        const me = snap.members.find((m) => m.userId === user);
+        for (const e of entries()) {
+          if (
+            e.trip_id !== id ||
+            e.entity_type !== "expense" ||
+            !["queued", "inflight"].includes(e.status) ||
+            e.action !== "create" ||
+            !e.patch
+          )
+            continue;
+          const draft = JSON.parse(e.patch);
+          if (draft.amount.currency !== snap.trip.baseCurrency) continue;
+          if (
+            draft.paidByMemberId === localOwner ||
+            draft.splits.some(
+              (s: { memberId: string }) => s.memberId === localOwner,
+            )
+          ) {
+            if (!me || e.attempts) throw Error("Missing confirmed membership");
+            const bound = bindOwner(draft, localOwner, me.id);
+            db.run(
+              sql`UPDATE outbox SET patch=${JSON.stringify(bound)} WHERE op_id=${e.op_id}`,
+            );
+            put("expense", id, projectExpense(id, e.entity_id, 0, bound));
+          } else put("expense", id, projectExpense(id, e.entity_id, 0, draft));
+        }
+        for (const e of snap.entities.expense ?? []) put("expense", id, e);
         for (const r of local) put(r.kind, id, JSON.parse(r.body));
         put("trip", id, snap.trip);
         for (const m of snap.members) put("member", id, m);
@@ -133,11 +168,44 @@ export function replica(
           else throw Error("Missing projection");
         }
       }
+      // Never mix currencies if a remote change raced an offline create.
+      // Keep the outbox payload intact for server rejection and review.
+      db.run(
+        sql`DELETE FROM expense WHERE trip_id=${id} AND version=0 AND json_extract(body,'$.amount.currency')<>(SELECT json_extract(body,'$.baseCurrency') FROM trip WHERE trip_id=${id})`,
+      );
       // Refresh the derived role even when only the membership changed.
       db.run(
         sql`UPDATE trip SET body=json_set(body,'$.myRole',coalesce((SELECT json_extract(body,'$.role') FROM member WHERE trip_id=${id} AND deleted_at IS NULL AND json_extract(body,'$.userId')=(SELECT user_id FROM sync_state)),'viewer'),'$.memberCount',(SELECT count(*) FROM member WHERE trip_id=${id} AND deleted_at IS NULL)) WHERE trip_id=${id}`,
       );
       for (const e of entries()) {
+        if (
+          e.entity_type === "expense" &&
+          e.trip_id === id &&
+          e.status === "queued"
+        ) {
+          const [existing] = db.all<{ body: string }>(
+            sql`SELECT body FROM expense WHERE trip_id=${id} AND id=${e.entity_id} AND deleted_at IS NULL`,
+          );
+          if (existing) {
+            const current = JSON.parse(existing.body);
+            if (e.action === "update" && e.patch)
+              put(
+                "expense",
+                id,
+                projectExpense(id, e.entity_id, current.version, {
+                  ...current,
+                  splits: inputsOf(current),
+                  ...JSON.parse(e.patch),
+                }),
+              );
+            if (e.action === "delete")
+              put("expense", id, {
+                ...current,
+                deletedAt: new Date().toISOString(),
+              });
+          }
+          continue;
+        }
         if (
           e.trip_id !== id ||
           e.status !== "queued" ||
@@ -229,6 +297,16 @@ export function replica(
           (!force && e.next_attempt_at && e.next_attempt_at > now)
         )
           continue;
+        if (e.entity_type === "expense" && e.action === "create" && e.patch) {
+          const draft = JSON.parse(e.patch);
+          if (
+            draft.paidByMemberId === localOwner ||
+            draft.splits.some(
+              (s: { memberId: string }) => s.memberId === localOwner,
+            )
+          )
+            continue;
+        }
         size += JSON.stringify(e).length * 4;
         if (size > 1000000 || selected.length === 100) break;
         selected.push(e);

@@ -1,3 +1,13 @@
+import {
+  decimal,
+  expenseForm,
+  preview,
+  categories,
+  methods,
+  balances,
+  type Expense,
+  type ExpenseForm,
+} from "@voyage/money";
 import { io, type Socket } from "socket.io-client";
 import lake from "../assets/lake.png";
 import { useEffect, useState, useRef, useReducer, useMemo } from "react";
@@ -354,6 +364,281 @@ function bucket(t: Trip) {
       ? "Past"
       : "Ongoing";
 }
+function ExpenseBook({
+  store,
+  trip,
+  update,
+}: {
+  store: Store;
+  trip: Trip;
+  update: () => void;
+}) {
+  const people = store.detail(trip.id).members,
+    currency = trip.baseCurrency,
+    rows = store.expenses(trip.id),
+    write = !trip.archivedAt && can(trip.myRole, "expense.write");
+  const [editor, setEditor] = useState<{ form: ExpenseForm; old?: Expense }>(),
+    [error, fail] = useState(""),
+    [limit, show] = useState(25);
+  const name = (id: string) =>
+    people.find((p) => p.id === id)?.displayName ?? "Former member";
+  const money = (n: number) => decimal(n, currency) + " " + currency;
+  function open(old?: Expense) {
+    fail("");
+    setEditor({
+      old,
+      form: expenseForm(
+        people.map((p) => p.id),
+        currency,
+        trip.startDate,
+        old,
+      ),
+    });
+  }
+  const form = editor?.form,
+    result = form && preview(form, currency);
+  function change(patch: Partial<ExpenseForm>) {
+    if (editor) setEditor({ ...editor, form: { ...editor.form, ...patch } });
+  }
+  function run(fn: () => void) {
+    try {
+      fn();
+      fail("");
+      setEditor(undefined);
+      update();
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "Could not save this expense.");
+    }
+  }
+  const visible = rows.filter((e) => !e.deletedAt || write);
+  return (
+    <>
+      {write && !editor && <Button label="Add expense" act={() => open()} />}
+      {!!error && (
+        <Text accessibilityRole="alert" style={s.pending}>
+          {error}
+        </Text>
+      )}
+      {write && form && (
+        <View style={s.card}>
+          <Text style={s.heading}>
+            {editor.old ? "Edit expense" : "New expense"}
+          </Text>
+          <Field
+            label="Expense title"
+            value={form.title}
+            change={(title) => change({ title })}
+          />
+          <Field
+            label={"Amount · " + currency}
+            value={form.amount}
+            change={(amount) => change({ amount })}
+          />
+          <Field
+            label="Date · YYYY-MM-DD"
+            value={form.expenseDate}
+            change={(expenseDate) => change({ expenseDate })}
+          />
+          <Text style={s.meta}>Category</Text>
+          <View style={s.row}>
+            {categories.map((category) => (
+              <Button
+                key={category}
+                label={category}
+                quiet={category !== form.category}
+                act={() => change({ category })}
+              />
+            ))}
+          </View>
+          <Text style={s.meta}>Paid by</Text>
+          <View style={s.row}>
+            {people.map((p) => (
+              <Button
+                key={p.id}
+                label={p.displayName}
+                quiet={p.id !== form.paidByMemberId}
+                act={() => change({ paidByMemberId: p.id })}
+              />
+            ))}
+          </View>
+          <Text style={s.meta}>Split method</Text>
+          <View style={s.row}>
+            {methods.map((splitMethod) => (
+              <Button
+                key={splitMethod}
+                label={splitMethod}
+                quiet={form.splitMethod !== splitMethod}
+                act={() =>
+                  change({
+                    splitMethod,
+                    values: Object.fromEntries(
+                      people
+                        .filter((p) => form.values[p.id] !== undefined)
+                        .map((p) => [
+                          p.id,
+                          splitMethod === "shares" ? "1" : "",
+                        ]),
+                    ),
+                  })
+                }
+              />
+            ))}
+          </View>
+          <Text style={s.meta}>Split between · Tap to include or exclude</Text>
+          {people.map(({ id, displayName }) => {
+            const value = form.values[id],
+              part = result?.parts?.find((p) => p.memberId === id);
+            const set = (v?: string) =>
+              change({ values: { ...form.values, [id]: v } });
+            return (
+              <View key={id} style={{ gap: 6 }}>
+                <Button
+                  label={
+                    (value !== undefined ? "✓ " : "") +
+                    displayName +
+                    (part ? " · " + money(part.shareMinor) : "")
+                  }
+                  quiet={value === undefined}
+                  act={() => set(value === undefined ? "1" : undefined)}
+                />
+                {value !== undefined && form.splitMethod !== "equal" && (
+                  <Field
+                    label={
+                      displayName +
+                      " · " +
+                      (form.splitMethod === "exact"
+                        ? currency
+                        : form.splitMethod === "percent"
+                          ? "%"
+                          : "Shares")
+                    }
+                    value={value}
+                    change={set}
+                  />
+                )}
+              </View>
+            );
+          })}
+          {!!form.amount && !!result?.error && (
+            <Text style={s.pending}>{result.error}</Text>
+          )}
+          <Field
+            label="Expense notes"
+            value={form.notes}
+            change={(notes) => change({ notes })}
+          />
+          <Button
+            label="Save expense"
+            disabled={!form.title.trim() || !result?.draft}
+            act={() => {
+              const draft = result?.draft;
+              if (draft)
+                run(() => store.saveExpense(trip.id, draft, editor.old));
+            }}
+          />
+          <Button
+            quiet
+            label="Cancel"
+            act={() => {
+              setEditor(undefined);
+              fail("");
+            }}
+          />
+        </View>
+      )}
+      <Text style={s.heading}>Balances · {currency}</Text>
+      {rows.some((e) => e.pending) && (
+        <Text style={s.pending}>
+          Local estimate · Check pending edits in Sync
+        </Text>
+      )}
+      {balances(
+        currency,
+        people.map((p) => p.id),
+        rows,
+      ).map((b) => (
+        <View key={b.memberId} style={s.card}>
+          <Text style={s.text}>
+            {name(b.memberId)} · Net {money(b.net.amountMinor)}
+          </Text>
+          <Text style={s.meta}>
+            Paid {decimal(b.paid.amountMinor, currency)} · Owed{" "}
+            {decimal(b.owed.amountMinor, currency)} · Settled{" "}
+            {decimal(b.settled.amountMinor, currency)}
+          </Text>
+        </View>
+      ))}
+      <Text style={s.heading}>Expenses</Text>
+      {!rows.some((e) => !e.deletedAt) && (
+        <Text style={s.text}>No expenses yet.</Text>
+      )}
+      {visible.slice(0, limit).map((e) => (
+        <View key={e.id} style={s.card}>
+          <Text style={s.text}>
+            {e.deletedAt
+              ? "Deleted · " + (e.title ?? e.id.slice(-8))
+              : e.title + " · " + money(e.amount.amountMinor)}
+          </Text>
+          {!e.deletedAt && (
+            <>
+              <Text style={s.meta}>
+                {e.expenseDate} · {e.category} · Paid by{" "}
+                {name(e.paidByMemberId)}
+              </Text>
+              <Text style={s.text}>
+                {e.splitMethod} ·{" "}
+                {e.splits
+                  .map((p) => name(p.memberId) + " " + money(p.shareMinor))
+                  .join(", ")}
+              </Text>
+              {!!e.notes && <Text style={s.text}>{e.notes}</Text>}
+            </>
+          )}
+          {e.pending ? (
+            <Text style={s.pending}>Pending sync</Text>
+          ) : (
+            write &&
+            !editor &&
+            (e.deletedAt ? (
+              <Button
+                quiet
+                label="Restore expense"
+                act={() => run(() => store.changeExpense(trip.id, e.id, true))}
+              />
+            ) : (
+              <View style={s.row}>
+                <Button quiet label="Edit expense" act={() => open(e)} />
+                <Button
+                  quiet
+                  label="Delete expense"
+                  act={() =>
+                    Alert.alert(
+                      "Delete " + e.title + "?",
+                      "You can restore it for 30 days.",
+                      [
+                        { text: "Cancel" },
+                        {
+                          text: "Delete",
+                          style: "destructive",
+                          onPress: () =>
+                            run(() => store.changeExpense(trip.id, e.id)),
+                        },
+                      ],
+                    )
+                  }
+                />
+              </View>
+            ))
+          )}
+        </View>
+      ))}
+      {visible.length > limit && (
+        <Button quiet label="Show more expenses" act={() => show(limit + 25)} />
+      )}
+    </>
+  );
+}
+
 function Plan({
   revision,
   store,
@@ -429,7 +714,7 @@ function Plan({
       ref={list}
       contentContainerStyle={s.body}
       automaticallyAdjustKeyboardInsets
-      data={placesTab ? [] : items}
+      data={placesTab || tab === "Expenses" ? [] : items}
       keyExtractor={(i) => i.id}
       ListHeaderComponent={
         <View style={{ gap: 12 }}>
@@ -454,7 +739,7 @@ function Plan({
             {members.map((m) => m.displayName + " (" + m.role + ")").join(", ")}
           </Text>
           <View style={s.row}>
-            {["Itinerary", "Places"].map((v) => (
+            {["Itinerary", "Places", "Expenses"].map((v) => (
               <Button
                 key={v}
                 label={v}
@@ -485,7 +770,9 @@ function Plan({
               </Text>
             </>
           )}
-          {write ? (
+          {tab === "Expenses" ? (
+            <ExpenseBook key={id} store={store} trip={t} update={update} />
+          ) : write ? (
             <>
               <Field
                 label={placesTab ? "Place name" : "Stop title"}
@@ -550,7 +837,7 @@ function Plan({
                 {p.pending && <Text style={s.pending}>Pending</Text>}
               </View>
             ))}
-          {!(placesTab ? places : items).length && (
+          {tab !== "Expenses" && !(placesTab ? places : items).length && (
             <Text style={s.text}>
               {placesTab ? "No saved places yet." : "No stops yet."}
             </Text>
@@ -597,10 +884,12 @@ function Plan({
   );
 }
 function Decision({
+  people,
   conflict,
   disabled,
   choose,
 }: {
+  people: { id: string; displayName: string }[];
   conflict: import("../src/replica.ts").Conflict;
   disabled: boolean;
   choose: (choice: string, patch?: object) => void;
@@ -608,9 +897,39 @@ function Decision({
   const [merged, setMerged] = useState("");
   const { clientPatch, serverState } = conflict;
   const field = conflict.conflictingFields[0];
-  const text = typeof clientPatch[field] === "string";
-  const display = (value: unknown) =>
-    typeof value === "string" ? value : (JSON.stringify(value) ?? "—");
+  const text =
+    !serverState.deletedAt &&
+    ["title", "description", "notes", "note", "name"].includes(field) &&
+    typeof clientPatch[field] === "string";
+  const member = (id: string) =>
+    people.find((p) => p.id === id)?.displayName ?? "Former member";
+  const display = (key: string, state: Record<string, unknown>) => {
+    const value = state[key];
+    if (key === "paidByMemberId" && typeof value === "string")
+      return member(value);
+    const amount = (state.amount ?? serverState.amount) as
+      Expense["amount"] | undefined;
+    if (amount && key === "amount")
+      return (
+        decimal(amount.amountMinor, amount.currency) + " " + amount.currency
+      );
+    if (amount && key === "splits" && Array.isArray(value))
+      return value
+        .map((s) => {
+          const n = s.shareMinor ?? s.amountMinor;
+          const detail =
+            n != null
+              ? decimal(n, amount.currency) + " " + amount.currency
+              : s.percentBps != null
+                ? decimal(s.percentBps, "USD") + "%"
+                : s.shares != null
+                  ? s.shares + " shares"
+                  : "equal";
+          return member(s.memberId) + " · " + detail;
+        })
+        .join("\n");
+    return typeof value === "string" ? value : (JSON.stringify(value) ?? "—");
+  };
   return (
     <View style={s.card}>
       <Text style={s.heading}>
@@ -620,10 +939,10 @@ function Decision({
         <View key={key} style={{ gap: 5 }}>
           <Text style={s.meta}>{key}</Text>
           <Text selectable style={s.text}>
-            Mine · {display(clientPatch[key])}
+            Mine · {display(key, clientPatch)}
           </Text>
           <Text selectable style={s.text}>
-            Theirs · {display(serverState[key])}
+            Theirs · {display(key, serverState)}
           </Text>
         </View>
       ))}
@@ -638,13 +957,13 @@ function Decision({
         />
       )}
       <Button
-        label="Keep mine"
+        label={serverState.deletedAt ? "Restore with my changes" : "Keep mine"}
         disabled={disabled}
         act={() => choose("keep_mine")}
       />
       <Button
         quiet
-        label="Keep theirs"
+        label={serverState.deletedAt ? "Keep deleted" : "Keep theirs"}
         disabled={disabled}
         act={() => choose("keep_theirs")}
       />
@@ -846,6 +1165,7 @@ function Journal({
                   store.conflicts().map((row) => (
                     <Decision
                       key={row.id}
+                      people={store.detail(row.tripId).members}
                       conflict={row}
                       disabled={!isConnected || busy}
                       choose={(choice, patch) =>
@@ -1058,7 +1378,8 @@ export default function Home() {
         if (check?.quick_check !== "ok") throw Error("Integrity check failed");
         set(open());
       } catch (error) {
-        if (version !== 1 && check?.quick_check === "ok") throw error;
+        if (version !== 1 && version !== 2 && check?.quick_check === "ok")
+          throw error;
         const bundle = exportQueue(drizzle(source), id);
         const name = "recovery-" + id + ".db";
         const recovery = openDatabaseSync(name);

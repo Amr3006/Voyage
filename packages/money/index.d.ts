@@ -69,3 +69,21 @@ export function splitInputs(
   rows: { memberId: string; value: string }[],
   currency: string,
 ): SplitInput[];
+export const methods: Method[];
+export const categories: string[];
+export type ExpenseForm = Omit<Draft, "amount" | "splits" | "notes"> & {
+  amount: string;
+  values: Record<string, string | undefined>;
+  notes: string;
+};
+export function expenseForm(
+  ids: string[],
+  currency: string,
+  date: string,
+  old?: Expense,
+): ExpenseForm;
+export function preview(
+  form: ExpenseForm,
+  currency: string,
+): { draft?: Draft; parts?: Split[]; error?: string };
+export function expensePatch(old: Expense, draft: Draft): Partial<Draft>;

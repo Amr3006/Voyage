@@ -156,3 +156,83 @@ module.exports = {
   inputsOf,
   splitInputs,
 };
+
+const methods = ["equal", "exact", "percent", "shares"];
+const categories = [
+  "food",
+  "transport",
+  "lodging",
+  "activities",
+  "shopping",
+  "fees",
+  "other",
+];
+function expenseForm(ids, currency, date, old) {
+  const values = Object.fromEntries(
+    old
+      ? old.splits.map((s) => [
+          s.memberId,
+          old.splitMethod === "percent"
+            ? decimal(s.weight, "USD")
+            : old.splitMethod === "exact"
+              ? decimal(s.shareMinor, currency)
+              : String(s.weight ?? 1),
+        ])
+      : ids.map((id) => [id, "1"]),
+  );
+  return {
+    title: old?.title ?? "",
+    amount: old ? decimal(old.amount.amountMinor, currency) : "",
+    category: old?.category ?? "food",
+    expenseDate: old?.expenseDate ?? date,
+    notes: old?.notes ?? "",
+    paidByMemberId: old?.paidByMemberId ?? ids[0],
+    splitMethod: old?.splitMethod ?? "equal",
+    values,
+  };
+}
+function preview({ values, amount, ...fields }, currency) {
+  const rows = Object.entries(values)
+    .filter(([, v]) => v !== undefined)
+    .map(([memberId, value]) => ({ memberId, value }));
+  if (!rows.length) return { error: "Choose at least one participant." };
+  try {
+    const amountMinor = parseAmount(amount, currency);
+    if (!amountMinor) return { error: "Enter a positive amount." };
+    const splits = splitInputs(fields.splitMethod, rows, currency);
+    const parts = split(amountMinor, fields.splitMethod, splits);
+    return {
+      draft: { ...fields, amount: { currency, amountMinor }, splits },
+      parts,
+    };
+  } catch {
+    return {
+      error: {
+        equal: "Check the amount.",
+        exact: "Enter amounts that add up to the total.",
+        percent: "Percentages must add up to 100%.",
+        shares: "Use positive whole numbers for shares.",
+      }[fields.splitMethod],
+    };
+  }
+}
+function expensePatch(old, draft) {
+  const patch = {};
+  for (const key of ["title", "expenseDate", "notes", "category"])
+    if ((old[key] ?? "") !== (draft[key] ?? "")) patch[key] = draft[key];
+  const { amount, paidByMemberId, splitMethod, splits } = draft;
+  if (
+    old.amount.amountMinor !== amount.amountMinor ||
+    old.paidByMemberId !== paidByMemberId ||
+    old.splitMethod !== splitMethod ||
+    JSON.stringify(inputsOf(old)) !== JSON.stringify(splits)
+  )
+    Object.assign(patch, { amount, paidByMemberId, splitMethod, splits });
+  if (!Object.keys(patch).length) throw Error("No changes to save.");
+  return patch;
+}
+module.exports.expenseForm = expenseForm;
+module.exports.preview = preview;
+module.exports.methods = methods;
+module.exports.categories = categories;
+module.exports.expensePatch = expensePatch;

@@ -1,3 +1,4 @@
+import { localOwner, projectExpense } from "./expenses.ts";
 import { sql } from "drizzle-orm";
 import type { Database } from "./store.ts";
 
@@ -7,7 +8,7 @@ export function exportQueue(db: Database, user: string) {
     sql`PRAGMA user_version`,
   );
   if (
-    ![1, 2].includes(v) ||
+    ![1, 2, 3].includes(v) ||
     !db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length
   )
     throw Error("Cannot verify local account");
@@ -30,7 +31,7 @@ export function importQueue(
   try {
     for (const row of bundle.entries) {
       if (
-        !["trip", "saved_place", "itinerary_item"].includes(
+        !["trip", "saved_place", "expense", "itinerary_item"].includes(
           String(row.entity_type),
         )
       )
@@ -40,6 +41,22 @@ export function importQueue(
         sql`INSERT INTO outbox(created_seq,op_id,trip_id,entity_type,entity_id,action,base_version,patch,status,attempts,next_attempt_at,error_code,client_created_at,conflict_id,remote_version) VALUES(${row.created_seq},${row.op_id},${row.trip_id},${row.entity_type},${row.entity_id},${row.action},${row.base_version},${row.patch},${row.status === "inflight" ? "queued" : row.status},${row.attempts},${row.next_attempt_at},${row.error_code},${row.client_created_at},${row.conflict_id ?? null},${row.remote_version ?? null})`,
       );
       if (row.action === "create") {
+        if (row.entity_type === "trip")
+          db.run(
+            sql`INSERT INTO member VALUES(${row.trip_id},${localOwner},0,NULL,${JSON.stringify({ id: localOwner, version: 0, userId: user, displayName: "You", role: "owner" })})`,
+          );
+        if (row.entity_type === "expense") {
+          const body = projectExpense(
+            String(row.trip_id),
+            String(row.entity_id),
+            0,
+            patch,
+          );
+          db.run(
+            sql`INSERT INTO expense VALUES(${row.trip_id},${row.entity_id},0,NULL,${JSON.stringify(body)})`,
+          );
+          continue;
+        }
         const table =
           row.entity_type === "trip"
             ? sql.raw("trip")
