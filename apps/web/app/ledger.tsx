@@ -97,7 +97,13 @@ export function Ledger({
     });
   }
   const form = editor?.form,
-    result = form && preview(form, currency);
+    result =
+      form &&
+      preview(
+        form,
+        currency,
+        people.map((p) => p.id),
+      );
   function update(change: Partial<ExpenseForm>) {
     if (editor) setEditor({ ...editor, form: { ...editor.form, ...change } });
   }
@@ -225,6 +231,11 @@ export function Ledger({
                 value={form.paidByMemberId}
                 onChange={(e) => update({ paidByMemberId: e.target.value })}
               >
+                {!people.some((p) => p.id === form.paidByMemberId) && (
+                  <option disabled value={form.paidByMemberId}>
+                    Former member · Select a payer
+                  </option>
+                )}
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.displayName}
@@ -292,6 +303,14 @@ export function Ledger({
                 </div>
               );
             })}
+            {result?.activeValues && (
+              <button
+                type="button"
+                onClick={() => update({ values: result.activeValues! })}
+              >
+                Remove former shares
+              </button>
+            )}
             <p role="status">{form.amount && result?.error}</p>
           </fieldset>
           <label>

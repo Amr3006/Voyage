@@ -181,6 +181,7 @@ function expenseForm(ids, currency, date, old) {
       : ids.map((id) => [id, "1"]),
   );
   return {
+    originalCurrency: currency,
     title: old?.title ?? "",
     amount: old ? decimal(old.amount.amountMinor, currency) : "",
     category: old?.category ?? "food",
@@ -191,7 +192,35 @@ function expenseForm(ids, currency, date, old) {
     values,
   };
 }
-function preview({ values, amount, ...fields }, currency) {
+function preview(
+  { values, amount, originalCurrency, ...fields },
+  currency,
+  activeIds,
+) {
+  if (originalCurrency !== currency)
+    return {
+      error:
+        "Trip currency changed. Reopen the expense before entering an amount.",
+    };
+  if (activeIds) {
+    const active = new Set(activeIds);
+    const remaining = Object.entries(values).filter(
+      ([id, v]) => v !== undefined && active.has(id),
+    );
+    if (
+      Object.entries(values).some(
+        ([id, v]) => v !== undefined && !active.has(id),
+      )
+    ) {
+      return {
+        error:
+          "A participant left the trip. Remove former shares and review the new amounts.",
+        activeValues: Object.fromEntries(remaining),
+      };
+    }
+    if (!active.has(fields.paidByMemberId))
+      return { error: "The payer left the trip. Select an active payer." };
+  }
   const rows = Object.entries(values)
     .filter(([, v]) => v !== undefined)
     .map(([memberId, value]) => ({ memberId, value }));

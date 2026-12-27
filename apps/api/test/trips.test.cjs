@@ -99,6 +99,13 @@ test(
           },
           body: body && JSON.stringify(body),
         });
+        if (Array.isArray(status)) {
+          assert.ok(
+            status.includes(res.status),
+            method + " " + path + " returned " + res.status,
+          );
+          status = res.status;
+        }
         assert.equal(
           res.status,
           status,
@@ -300,7 +307,7 @@ test(
       );
       await t.test(
         "TC-INV-001.1 TC-INV-003.1 TC-INV-004.1 TC-INV-005.1 verified single-use invitations",
-        async () => {
+        async (t) => {
           const { io } = require("socket.io-client");
           const { once } = require("node:events");
           const connect = (token) =>
@@ -1027,7 +1034,9 @@ test(
               splitMethod: "equal",
               splits: [{ memberId: payer }],
             });
-            let lost = true;
+            let lost = true,
+              expenseAttempts = 0,
+              firstExpense;
             const transmit = async (url, body) => {
               const response = await request(
                 owner,
@@ -1041,13 +1050,27 @@ test(
                 assert.equal(body.operations.length, 1);
                 throw Error("lost reply");
               }
+              const purchase = body?.operations?.find(
+                (o) => o.entityId === expense && o.action === "create",
+              );
+              if (purchase) {
+                assert.notEqual(purchase.patch.paidByMemberId, payer);
+                assert.notEqual(purchase.patch.paidByMemberId, "local-owner");
+                if (!firstExpense) firstExpense = structuredClone(purchase);
+                assert.deepEqual(purchase, firstExpense);
+                if (++expenseAttempts <= 2) throw Error("lost expense reply");
+              }
               return response;
             };
             const sync = () => synchronize(store, transmit, () => {}, true);
             await assert.rejects(sync(), /lost reply/);
             assert.equal(store.status().count, 4);
             assert.equal(store.detail(id).members[0].version, 0);
+            await assert.rejects(sync(), /lost expense reply/);
+            await assert.rejects(sync(), /lost expense reply/);
             await sync();
+            assert.equal(expenseAttempts, 3);
+            assert.equal(store.expenses(id)[0].pending, false);
             assert.equal(store.status().count, 0);
             assert.equal(store.cursors()[id], 5);
             const confirmed = store.detail(id).members[0].id;

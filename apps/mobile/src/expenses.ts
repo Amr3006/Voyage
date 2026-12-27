@@ -45,7 +45,7 @@ export function expenseActions(
   const read = (id: string) =>
     db
       .all<{ body: string; pending: number }>(
-        sql`SELECT body,EXISTS(SELECT 1 FROM outbox o WHERE o.trip_id=e.trip_id AND o.entity_id=e.id AND o.entity_type='expense') pending FROM expense e WHERE trip_id=${id} ORDER BY json_extract(body,'$.expenseDate') DESC,id DESC`,
+        sql`SELECT body,version=0 OR coalesce(json_extract(body,'$.awaitingPull'),0) OR EXISTS(SELECT 1 FROM outbox o WHERE o.trip_id=e.trip_id AND o.entity_id=e.id AND o.entity_type='expense') pending FROM expense e WHERE trip_id=${id} ORDER BY json_extract(body,'$.expenseDate') DESC,id DESC`,
       )
       .map((r) => ({ ...JSON.parse(r.body), pending: !!r.pending }) as Expense);
   function save(tripId: string, draft: Draft, old?: Expense) {

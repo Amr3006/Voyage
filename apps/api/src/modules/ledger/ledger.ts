@@ -251,10 +251,14 @@ export async function writeExpense(
         [id, eid],
       )
     ).rows[0];
+    if (Number(limits.n) >= 5000) {
+      const problem = invalid();
+      problem.message = "This trip has reached 5,000 expenses.";
+      throw problem;
+    }
     if (
-      Number(limits.n) >= 5000 ||
       BigInt(limits.total) + BigInt(e.amount.amountMinor) >
-        BigInt(Number.MAX_SAFE_INTEGER)
+      BigInt(Number.MAX_SAFE_INTEGER)
     )
       throw invalid();
     const values = [

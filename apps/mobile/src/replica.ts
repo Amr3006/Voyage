@@ -358,6 +358,12 @@ export function replica(
           )
             throw Error("Invalid result");
           db.run(sql`DELETE FROM outbox WHERE op_id=${e.op_id}`);
+          // An acknowledgement has no projection. Keep the row read-only
+          // across restarts until pull supplies the confirmed version.
+          if (e.entity_type === "expense")
+            db.run(
+              sql`UPDATE expense SET body=json_set(body,'$.awaitingPull',1) WHERE trip_id=${e.trip_id} AND id=${e.entity_id}`,
+            );
           // A pull after a lost reply may have advanced past this operation
           // while its optimistic patch was still covering a newer remote edit.
           if (r.status === "duplicate")

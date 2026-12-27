@@ -396,7 +396,13 @@ function ExpenseBook({
     });
   }
   const form = editor?.form,
-    result = form && preview(form, currency);
+    result =
+      form &&
+      preview(
+        form,
+        currency,
+        people.map((p) => p.id),
+      );
   function change(patch: Partial<ExpenseForm>) {
     if (editor) setEditor({ ...editor, form: { ...editor.form, ...patch } });
   }
@@ -519,6 +525,13 @@ function ExpenseBook({
               </View>
             );
           })}
+          {result?.activeValues && (
+            <Button
+              quiet
+              label="Remove former shares"
+              act={() => change({ values: result.activeValues! })}
+            />
+          )}
           {!!form.amount && !!result?.error && (
             <Text style={s.pending}>{result.error}</Text>
           )}

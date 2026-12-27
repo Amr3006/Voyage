@@ -72,6 +72,7 @@ export function splitInputs(
 export const methods: Method[];
 export const categories: string[];
 export type ExpenseForm = Omit<Draft, "amount" | "splits" | "notes"> & {
+  originalCurrency: string;
   amount: string;
   values: Record<string, string | undefined>;
   notes: string;
@@ -85,5 +86,11 @@ export function expenseForm(
 export function preview(
   form: ExpenseForm,
   currency: string,
-): { draft?: Draft; parts?: Split[]; error?: string };
+  activeIds?: string[],
+): {
+  activeValues?: Record<string, string>;
+  draft?: Draft;
+  parts?: Split[];
+  error?: string;
+};
 export function expensePatch(old: Expense, draft: Draft): Partial<Draft>;

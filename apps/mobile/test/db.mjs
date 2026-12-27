@@ -30,7 +30,29 @@ export function connect(file = ":memory:", user = "me", device = "device") {
 }
 if (process.env.CRASH) {
   const { store, arm } = connect(process.argv[2]);
-  if (process.env.ACK) {
+  if (process.env.EXPENSE_ACK) {
+    store.apply(
+      { tripId: "t", changes: [], newCursor: 1 },
+      {
+        trip: { ...draft, id: "t", myRole: "owner", version: 1 },
+        members: [{ id: "m", role: "owner", version: 1, userId: "me" }],
+        entities: { itinerary_item: [], saved_place: [], expense: [] },
+        seq: 1,
+      },
+    );
+    store.saveExpense("t", {
+      title: "Ride",
+      category: "transport",
+      paidByMemberId: "m",
+      amount: { currency: "EGP", amountMinor: 123 },
+      splitMethod: "equal",
+      splits: [{ memberId: "m" }],
+      expenseDate: draft.startDate,
+    });
+    const [op] = store.batch();
+    arm();
+    store.acknowledge([{ opId: op.opId, status: "applied", entityVersion: 1 }]);
+  } else if (process.env.ACK) {
     store.createTrip(draft);
     const [op] = store.batch();
     arm();
