@@ -1,6 +1,6 @@
 # Sprint Planning
 
-> **Status:** S6 local implementation is under verification. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
+> **Status:** S7 local implementation is under verification. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
 
 ## 1. Working agreements
 

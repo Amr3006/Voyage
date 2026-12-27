@@ -316,7 +316,7 @@ CREATE TABLE expense_splits (
   member_id         uuid NOT NULL REFERENCES trip_members(id),
   share_minor       bigint NOT NULL CHECK (share_minor >= 0),
   base_share_minor  bigint NOT NULL CHECK (base_share_minor >= 0),
-  weight            bigint CHECK (weight > 0),
+  weight            bigint CHECK (weight >= 0), -- zero basis points allowed, share counts validated positive
   PRIMARY KEY (expense_id, member_id)
 );
 CREATE INDEX expense_splits_member_idx ON expense_splits (member_id);
@@ -364,7 +364,13 @@ BEGIN
   END IF;
 END $$;
 CREATE FUNCTION expense_splits_ledger_trg() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN PERFORM check_expense_ledger(COALESCE(NEW.expense_id, OLD.expense_id)); RETURN NULL; END $$;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.expense_id <> NEW.expense_id THEN
+    PERFORM check_expense_ledger(OLD.expense_id);
+  END IF;
+  PERFORM check_expense_ledger(COALESCE(NEW.expense_id, OLD.expense_id));
+  RETURN NULL;
+END $$;
 CREATE FUNCTION expenses_ledger_trg() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN PERFORM check_expense_ledger(NEW.id); RETURN NULL; END $$;
 CREATE CONSTRAINT TRIGGER expense_splits_sum_trg AFTER INSERT OR UPDATE OR DELETE ON expense_splits

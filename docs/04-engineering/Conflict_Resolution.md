@@ -98,3 +98,7 @@ No vector clocks, no operational transform, no CRDTs in MVP. Collaborative rich-
 ### Sprint 6 verification boundary
 
 The local implementation stores the server projection at conflict time for an actor-scoped comparison. Decisions use its version, so another overlapping manual change can produce a fresh conflict. The title/notes model ran 10,000 seeded schedules. See the QA Audit Log for live API and SQLite results. Ledger persistence and its financial conflict cases begin in S7. Notification delivery and audit/export workflows remain outstanding.
+
+## Sprint 7 implementation
+
+The shared editor sends only changed descriptive fields and includes the complete payer, amount, method and participant group on financial changes. A financial edit following deletion opens a decision. Keeping the edit restores the expense and validates the patch against the recorded version in one ledger transaction. Keeping the deletion leaves balances unchanged. An expired restore or changed version must not silently replace a newer expense.

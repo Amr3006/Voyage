@@ -146,3 +146,7 @@ Branch → implement with tests and doc updates → run `pnpm docs:check && pnpm
 ### Android offline smoke test
 
 Use a fresh disposable emulator and test account, with no queued edits. Start the development client, dismiss the developer menu and sign in. Keep Metro on 8081 using adb reverse. From the repository root run `maestro test apps/mobile/.maestro/offline.yaml` with a local Maestro installation. This test toggles airplane mode, writes three records and force-stops the app. It restores the radio setting to enabled connectivity on exit. Use a disposable emulator only. For a strict offline check also disconnect the test API and close existing connections, since adb reverse can still reach a loopback server in airplane mode.
+
+## Base-currency ledger
+
+Use numbered migrations through 006 and the local workspace package @voyage/money. Use a disposable local cluster for tests. Existing mobile installations refresh their cursors on the first schema 3 open. In Expenses, enter an amount in major units. Equal uses participant IDs to break ties, exact entries must total the purchase, percentages must total 100 and shares must be positive integers. Confirm the preview before saving. On mobile, disconnect and create a trip and purchase together. Reconnect and compare the web list and balances. Review pending decisions in Details. Test restoration within 30 days. Cross-currency entry and settlement recording remain outside this slice.

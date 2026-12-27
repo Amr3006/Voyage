@@ -14,7 +14,7 @@ Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: … 
 | Item | Value |
 |---|---|
 | Current phase | Phase 2 — implementation |
-| Current sprint | S6 — local replay and recovery verification |
+| Current sprint | S7 — expense and balance verification |
 | Measured velocity | **None yet** |
 | Open risks | See Risk_Register.md |
 | Open questions | See HANDOFF.md §Open questions |
@@ -110,3 +110,7 @@ Sprint 5 reads cached data without a network round trip. REST can discover new t
 OFF-003/004/005/006/008/009 address partition and replay risk R-02. Baseline at 7a9734e passed 13 API, 11 mobile and 3 web unit checks. d9665dd added migration 005 and the shared field policy, replay and reads. 7ba7b0a connected the mobile queue, conflict decisions, recovery and end-to-end SQLite/HTTP checks. See QA_Audit_Log for remaining checks and Setup_Guide for the offline demo. Sprint 8 and the period after Sprint 13 each have a dedicated UI/UX refinement milestone in Sprint_Planning. Keep ledger integration in S7 and leave release acceptance open.
 
 2026-12-27 · 8ffa3ae isolated malformed commands and protected concurrent title changes during notes editing. Added acknowledgement crash and retention checks. The Android reconnect and removal runs are recorded separately from final host tests. Sprint 7 can begin locally with financial conflict and dependency tests carried forward.
+
+## 2026-12-27 — Sprint 6 audit and Sprint 7 ledger
+
+Rechecked the sync baseline and corrected oversized HTTP errors and replay key normalization in a65ce4a. EXP-001, EXP-002, EXP-004 and EXP-005 now have local implementations in 237eeae, 54339b2 and e600890. Mobile gates expense replay on confirmed trip membership. Both clients share input conversion, allocation and edit diffs. The API reads balances in one aggregate statement under the trip lock. Settlement effects remain zero pending S8. The RTM stays in progress pending device, installation and broader acceptance evidence. Retain the dedicated S8 and post-S13 refinement milestones.

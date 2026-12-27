@@ -493,3 +493,7 @@ Decision for an open conflict.
 ### Local Sprint 6 release boundary
 
 The five routes are implemented for trips and planner data. Push supports trip create, update and delete, itinerary create, update, move, delete and restore, and saved-place create. Other domain writes remain gated. A duplicate can carry the original conflictId or errorCode. Inspect these before treating a duplicate as accepted. An ENTITY_DELETED rejection includes the tombstone version for restore. Read conflictingFields from the caller's open conflict list. A successful resolution may itself return a new conflict. A snapshot exposes only id, deletedAt and version for deleted stops.
+
+## Local Sprint 7 extension
+
+The expense entity uses create, update, delete and restore through the ledger mutation service. Snapshots include entities.expense. Deleted entries in sync carry only id, version and deletedAt. A provisional payer or split ID is never valid on the wire. Use the confirmed trip member UUID. Money conflicts return the server expense and original client patch for review.

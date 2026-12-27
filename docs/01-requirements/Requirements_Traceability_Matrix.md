@@ -59,11 +59,11 @@
 | FR-PLC-003 | De-duplicate places | I/R4+ | UC-08 | US-PLC-003 | `createSavedPlace`, `listSavedPlaces` | itinerary | TC-PLC-003.1, TC-PLC-003.2 | — | Not started |
 | FR-BUD-001 | Trip budget | I/R4+ | UC-12 | US-BUD-001 | `getBudget`, `putBudget` | ledger | TC-BUD-001.1, TC-BUD-001.2 | — | Not started |
 | FR-BUD-002 | Spend versus budget | I/R4+ | UC-12 | US-BUD-002 | `getBudget` | ledger | TC-BUD-002.1, TC-BUD-002.2 | — | Not started |
-| FR-EXP-001 | Record an expense | M/R2 | UC-10 | US-EXP-001 | `createExpense`, `listExpenses` | ledger | TC-EXP-001.1, TC-EXP-001.2, TC-EXP-001.3 | S7 | Not started |
-| FR-EXP-002 | Split methods | M/R2 | UC-10 | US-EXP-002 | `createExpense` | ledger | TC-EXP-002.1, TC-EXP-002.2, TC-EXP-002.3 | S7 | Not started |
+| FR-EXP-001 | Record an expense | M/R2 | UC-10 | US-EXP-001 | `createExpense`, `listExpenses` | ledger | TC-EXP-001.1, TC-EXP-001.2, TC-EXP-001.3 | S7 | In progress |
+| FR-EXP-002 | Split methods | M/R2 | UC-10 | US-EXP-002 | `createExpense` | ledger | TC-EXP-002.1, TC-EXP-002.2, TC-EXP-002.3 | S7 | In progress |
 | FR-EXP-003 | Multi-currency expenses | A/R3 | UC-10 | US-EXP-003 | `createExpense`, `getFxRate` | ledger | TC-EXP-003.1, TC-EXP-003.2, TC-EXP-003.3 | S10 | Not started |
-| FR-EXP-004 | Edit, delete, restore expenses | M/R2 | UC-10 | US-EXP-004 | `updateExpense`, `deleteExpense`, `restoreExpense`, `getExpense` | ledger | TC-EXP-004.1, TC-EXP-004.2, TC-EXP-004.3 | S7 | Not started |
-| FR-EXP-005 | Balances | M/R2 | UC-11 | US-EXP-005 | `getBalances` | ledger | TC-EXP-005.1, TC-EXP-005.2, TC-EXP-005.3, TC-EXP-005.4 | S7 | Not started |
+| FR-EXP-004 | Edit, delete, restore expenses | M/R2 | UC-10 | US-EXP-004 | `updateExpense`, `deleteExpense`, `restoreExpense`, `getExpense` | ledger | TC-EXP-004.1, TC-EXP-004.2, TC-EXP-004.3 | S7 | In progress |
+| FR-EXP-005 | Balances | M/R2 | UC-11 | US-EXP-005 | `getBalances` | ledger | TC-EXP-005.1, TC-EXP-005.2, TC-EXP-005.3, TC-EXP-005.4 | S7 | In progress |
 | FR-EXP-006 | Expense list and analytics | I/R4+ | UC-10 | US-EXP-006 | `listExpenses` | ledger | TC-EXP-006.1, TC-EXP-006.2 | — | Not started |
 | FR-EXP-007 | CSV export | I/R4+ | UC-10 | US-EXP-007 | `exportExpensesCsv` | ledger | TC-EXP-007.1, TC-EXP-007.2 | — | Not started |
 | FR-EXP-008 | Receipt attachment | I/R4+ | UC-10 | US-EXP-008 | `updateExpense`, `requestDocumentUpload` | ledger | TC-EXP-008.1, TC-EXP-008.2 | — | Not started |
