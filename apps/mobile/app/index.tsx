@@ -14,7 +14,9 @@ import {
   type ExpenseForm,
 } from "@voyage/money";
 import { io, type Socket } from "socket.io-client";
-import lake from "../assets/lake.png";
+import summit from "../assets/summit.jpg";
+import ridge from "../assets/ridge.jpg";
+import { Manrope_800ExtraBold as Display } from "@expo-google-fonts/manrope/800ExtraBold";
 import { useEffect, useState, useRef, useReducer, useMemo } from "react";
 import {
   ActivityIndicator,
@@ -87,8 +89,18 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  title: { fontFamily: "Fraunces", fontSize: 32, color: c.primary },
-  heading: { fontFamily: "Fraunces", fontSize: 23, color: c.primary },
+  title: {
+    fontFamily: "Display",
+    letterSpacing: -1.35,
+    fontSize: 34,
+    color: c.primary,
+  },
+  heading: {
+    fontFamily: "Display",
+    letterSpacing: -0.65,
+    fontSize: 22,
+    color: c.primary,
+  },
   text: { fontFamily: "Manrope", fontSize: 16, color: c.text },
   meta: {
     fontFamily: "Mono",
@@ -116,12 +128,27 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
   },
   card: {
-    borderTopWidth: 1,
+    backgroundColor: c.surface,
+    borderRadius: tokens.radius.lg,
+    borderWidth: 1,
     borderColor: c.border,
-    paddingVertical: 14,
-    gap: 6,
+    padding: 16,
+    gap: 10,
   },
-  pending: { fontFamily: "Mono", fontSize: 13, color: c.clayText },
+  pending: {
+    fontFamily: "Mono",
+    fontSize: 13,
+    color: c.clayText,
+    backgroundColor: "#FFF1E9",
+    padding: 10,
+    borderRadius: 8,
+  },
+  inset: { backgroundColor: c.surface2, borderRadius: 10, padding: 12, gap: 6 },
+  label: { fontFamily: "Manrope", fontSize: 14, color: c.primary },
+  tab: { flexGrow: 1, paddingHorizontal: 9, borderRadius: 8 },
+  cover: { width: "100%", height: 164, borderRadius: 12 },
+  money: { fontFamily: "Mono", fontSize: 17, color: c.primary },
+  wordmark: { fontFamily: "Fraunces", fontSize: 26, color: c.primary },
 });
 function Button({
   label,
@@ -145,10 +172,21 @@ function Button({
       style={({ pressed }) => [
         s.button,
         quiet && { backgroundColor: c.surface2 },
+        selected !== undefined && s.tab,
         (pressed || disabled) && { opacity: 0.65 },
       ]}
     >
-      <Text style={[s.text, { color: quiet ? c.primary : c.onPrimary }]}>
+      <Text
+        style={[
+          s.text,
+          {
+            fontFamily: "Display",
+            fontSize: 15,
+            textAlign: "center",
+            color: quiet ? c.primary : c.onPrimary,
+          },
+        ]}
+      >
         {label}
       </Text>
     </Pressable>
@@ -165,9 +203,10 @@ function Field({
   change: (v: string) => void;
   secret?: boolean;
 }) {
+  const [focused, focus] = useState(false);
   return (
-    <View style={{ gap: 5 }}>
-      <Text style={s.meta}>{label}</Text>
+    <View style={{ gap: 6 }}>
+      <Text style={s.label}>{label}</Text>
       <TextInput
         testID={
           "field-" + label.split(" · ")[0].replaceAll(" ", "-").toLowerCase()
@@ -176,7 +215,13 @@ function Field({
         keyboardType={
           /^(Payment amount|Amount) ·/.test(label) ? "decimal-pad" : "default"
         }
-        style={s.input}
+        style={[
+          s.input,
+          focused && { borderWidth: 2, borderColor: c.focusRing },
+        ]}
+        onFocus={() => focus(true)}
+        onBlur={() => focus(false)}
+        autoComplete={secret ? "password" : label === "Email" ? "email" : "off"}
         value={value}
         onChangeText={change}
         autoCapitalize="none"
@@ -238,27 +283,16 @@ function Login({
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
-      <View
-        style={{
-          width: "100%",
-          aspectRatio: 8 / 3,
-          maxWidth: 720,
-          alignSelf: "center",
-        }}
-      >
+      <View style={{ maxWidth: 720, width: "100%", alignSelf: "center" }}>
         <Image
-          source={lake}
+          source={summit}
           accessible={false}
-          style={{ position: "absolute", width: "100%", height: "100%" }}
+          style={{ width: "100%", height: undefined, aspectRatio: 1.95 }}
         />
-        <Text
-          style={[s.title, { marginLeft: "9%", fontSize: 28, marginTop: 3 }]}
-        >
-          Voyage
-        </Text>
       </View>
-      <View style={[s.body, { gap: 12 }]}>
-        <Text accessibilityRole="header" style={s.heading}>
+      <View style={[s.body, { gap: 16 }]}>
+        <Text style={s.wordmark}>Voyage</Text>
+        <Text accessibilityRole="header" style={s.title}>
           {register ? "Create an account" : "Welcome back"}
         </Text>
         <Text style={s.text}>
@@ -277,7 +311,7 @@ function Login({
           </Text>
         )}
         {!!(error || notice) && (
-          <Text accessibilityRole="alert" style={s.text}>
+          <Text accessibilityRole="alert" style={s.pending}>
             {error || notice}
           </Text>
         )}
@@ -327,7 +361,14 @@ function Wizard({
       automaticallyAdjustKeyboardInsets
       contentContainerStyle={s.body}
     >
-      <Text style={s.title}>New journey</Text>
+      <Text style={s.meta}>TRIP DETAILS</Text>
+      <Text accessibilityRole="header" style={s.title}>
+        New journey
+      </Text>
+      <Text style={s.text}>
+        You can plan offline. Dates and times follow the destination’s time
+        zone.
+      </Text>
       {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
         <Field
           key={k}
@@ -339,7 +380,7 @@ function Wizard({
         />
       ))}
       {error && (
-        <Text accessibilityRole="alert" style={s.text}>
+        <Text accessibilityRole="alert" style={s.pending}>
           Could not save. Check all fields, dates within 180 days and available
           storage.
         </Text>
@@ -862,7 +903,7 @@ function ExpenseBook({
       </Text>
       {report.map((b) => (
         <View key={b.memberId} style={s.card}>
-          <Text style={s.text}>
+          <Text style={s.money}>
             {name(b.memberId)} · Net {b.net.amountMinor > 0 ? "+" : ""}
             {money(b.net.amountMinor)}
           </Text>
@@ -874,7 +915,7 @@ function ExpenseBook({
                 position: "absolute",
                 height: 7,
                 width: `${(50 * Math.abs(b.net.amountMinor)) / peak}%`,
-                backgroundColor: b.net.amountMinor < 0 ? "#99502d" : c.primary,
+                backgroundColor: b.net.amountMinor < 0 ? c.clayText : c.primary,
                 ...(b.net.amountMinor < 0 ? { right: "50%" } : { left: "50%" }),
               }}
             />
@@ -986,6 +1027,7 @@ function Plan({
     places,
   } = useMemo(() => store.detail(id), [store, id, revision]);
   const write = !t.archivedAt && can(t.myRole, "planner.write");
+  const [expanded, expand] = useState(false);
   const [tab, setTab] = useState("Itinerary"),
     [title, setTitle] = useState(""),
     [day, setDay] = useState(""),
@@ -1051,26 +1093,49 @@ function Plan({
               {bucket(t)} · {t.myRole}
             </Text>
           </View>
-          <Text style={s.title}>{t.title}</Text>
+          <Text accessibilityRole="header" style={s.title}>
+            {t.title}
+          </Text>
           <Text style={s.text}>
             {t.destinationName}
             {t.pending ? " · Pending" : ""}
           </Text>
           <Text style={s.meta}>
             {t.startDate} → {t.endDate}
-            {"\n"}
-            {t.timezone} · {t.baseCurrency}
           </Text>
-          {!!t.description && <Text style={s.text}>{t.description}</Text>}
-          <Text style={s.text}>
-            {members.map((m) => m.displayName + " (" + m.role + ")").join(", ")}
-          </Text>
-          <View style={s.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            onPress={() => expand(!expanded)}
+            style={[s.row, { minHeight: 44 }]}
+          >
+            <Text style={s.label}>Trip details · {t.baseCurrency}</Text>
+            <Text style={s.label}>{expanded ? "Hide −" : "Show +"}</Text>
+          </Pressable>
+          {expanded && (
+            <View style={s.inset}>
+              <Text style={s.meta}>
+                {t.timezone} · {t.baseCurrency}
+              </Text>
+              {!!t.description && <Text style={s.text}>{t.description}</Text>}
+              <Text style={s.text}>
+                {members
+                  .map((m) => m.displayName + " (" + m.role + ")")
+                  .join(", ")}
+              </Text>
+            </View>
+          )}
+          {!write && (
+            <Text style={[s.meta, s.inset]}>
+              {t.archivedAt ? "Archived · Read only" : "Read only"}
+            </Text>
+          )}
+          <View style={[s.row, { gap: 4 }]}>
             {["Itinerary", "Places", "Expenses"].map((v) => (
               <Button
                 key={v}
                 label={v}
-                selected={!(tab !== v)}
+                selected={tab === v}
                 quiet={tab !== v}
                 act={() => {
                   reset();
@@ -1125,7 +1190,7 @@ function Plan({
                 )
               )}
               {!!error && (
-                <Text accessibilityRole="alert" style={s.text}>
+                <Text accessibilityRole="alert" style={s.pending}>
                   {error}
                 </Text>
               )}
@@ -1137,9 +1202,7 @@ function Plan({
               />
               {!!edit && <Button quiet label="Cancel" act={reset} />}
             </>
-          ) : (
-            <Text style={s.meta}>Read only</Text>
-          )}
+          ) : null}
           {placesTab &&
             places.map((p) => (
               <View style={s.card} key={p.id}>
@@ -1264,14 +1327,20 @@ function Decision({
         {String(serverState.title ?? "Review changes")}
       </Text>
       {Object.keys(clientPatch).map((key) => (
-        <View key={key} style={{ gap: 5 }}>
-          <Text style={s.meta}>{key}</Text>
-          <Text selectable style={s.text}>
-            Mine · {display(key, clientPatch)}
-          </Text>
-          <Text selectable style={s.text}>
-            Theirs · {display(key, serverState)}
-          </Text>
+        <View key={key} style={{ gap: 8 }}>
+          <Text style={s.label}>{key.replace(/([A-Z])/g, " $1")}</Text>
+          <View style={s.inset}>
+            <Text style={s.meta}>MINE · ON THIS DEVICE</Text>
+            <Text selectable style={s.text}>
+              {display(key, clientPatch)}
+            </Text>
+          </View>
+          <View style={[s.inset, { backgroundColor: c.background }]}>
+            <Text style={s.meta}>THEIRS · ON THE SERVER</Text>
+            <Text selectable style={s.text}>
+              {display(key, serverState)}
+            </Text>
+          </View>
         </View>
       ))}
       {text && (
@@ -1435,7 +1504,7 @@ function Journal({
       <View
         style={{
           paddingHorizontal: 20,
-          paddingVertical: 12,
+          paddingVertical: 4,
           backgroundColor: c.primary,
         }}
       >
@@ -1611,10 +1680,10 @@ function Journal({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={notice + " Dismiss"}
-          style={{ padding: 14 }}
+          style={{ padding: 14, backgroundColor: c.surface2 }}
           onPress={() => notify("")}
         >
-          <Text accessibilityRole="alert" style={s.text}>
+          <Text accessibilityRole="alert" style={s.pending}>
             {notice} ×
           </Text>
         </Pressable>
@@ -1632,10 +1701,18 @@ function Journal({
       ) : (
         <ScrollView contentContainerStyle={s.body}>
           <View style={s.row}>
-            <Text style={s.title}>Voyage</Text>
+            <Text accessibilityRole="header" style={s.title}>
+              Voyage
+            </Text>
             <Button label="New trip" act={() => show("new")} />
           </View>
           <Text style={s.meta}>YOUR TRIPS · {trips.length}</Text>
+          {!trips.length && (
+            <>
+              <Image source={ridge} accessible={false} style={s.cover} />
+              <Text style={s.heading}>Where to first?</Text>
+            </>
+          )}
           {!trips.length && (
             <Text style={s.text}>
               {busy
@@ -1643,13 +1720,19 @@ function Journal({
                 : "No trips on this device. Create one or load your trips while connected."}
             </Text>
           )}
-          {trips.map((t) => (
+          {trips.map((t, index) => (
             <Pressable
               accessibilityRole="button"
-              style={s.card}
+              style={({ pressed }) => [
+                s.card,
+                pressed && { backgroundColor: c.surface2 },
+              ]}
               key={t.id}
               onPress={() => show(t.id)}
             >
+              {index === 0 && (
+                <Image source={ridge} accessible={false} style={s.cover} />
+              )}
               <Text style={s.meta}>
                 {bucket(t)} · {t.destinationName}
               </Text>
@@ -1694,7 +1777,7 @@ function Journal({
   );
 }
 export default function Home() {
-  const [fonts, fontError] = useFonts({ Fraunces, Mono, Manrope });
+  const [fonts, fontError] = useFonts({ Fraunces, Mono, Manrope, Display });
   const [store, set] = useState<Store>(),
     [loading, load] = useState(true),
     [notice, msg] = useState("");
@@ -1773,7 +1856,18 @@ export default function Home() {
   return (
     <SafeAreaView style={s.page}>
       {loading || (!fonts && !fontError) ? (
-        <ActivityIndicator accessibilityLabel="Opening Voyage" />
+        <View
+          style={[
+            s.body,
+            { flex: 1, justifyContent: "center", alignItems: "center" },
+          ]}
+        >
+          <ActivityIndicator
+            color={c.primary}
+            accessibilityLabel="Opening Voyage"
+          />
+          <Text style={s.label}>Opening your journal…</Text>
+        </View>
       ) : store ? (
         <Journal store={store} leave={leave} />
       ) : (

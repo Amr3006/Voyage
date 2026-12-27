@@ -42,7 +42,7 @@ export function Atlas({
       {
         id: "water",
         type: "background",
-        paint: { "background-color": c.surface2 },
+        paint: { "background-color": c.water },
       },
       {
         id: "land",
@@ -59,8 +59,8 @@ export function Atlas({
         source: "pins",
         paint: {
           "circle-color": c.clayText,
-          "circle-radius": 6,
-          "circle-stroke-width": 2,
+          "circle-radius": 8,
+          "circle-stroke-width": 3,
           "circle-stroke-color": c.surface,
         },
       },
@@ -68,7 +68,7 @@ export function Atlas({
   };
   return (
     <Map
-      style={{ height: 220 }}
+      style={{ height: 264 }}
       mapStyle={style}
       onLongPress={(e) => pick?.(...e.nativeEvent.lngLat)}
     >

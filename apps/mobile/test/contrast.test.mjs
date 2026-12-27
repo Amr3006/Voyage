@@ -20,6 +20,10 @@ test("TC-A11Y-001.3 navigation, inputs and sync status token contrast", () => {
       ["primary", "surface2", 4.5],
       ["onPrimary", "primary", 4.5],
       ["borderStrong", "surface", 3],
+      ["textMutedStrong", "surface2", 4.5],
+      ["primary", "surface", 4.5],
+      ["clayText", "surface", 4.5],
+      ["focusRing", "surface", 3],
     ]) {
       const x = luminance(palette[fg]),
         y = luminance(palette[bg]);
