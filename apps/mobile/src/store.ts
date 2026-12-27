@@ -1,3 +1,5 @@
+import { paymentActions } from "@voyage/permissions";
+import type { Settlement, Decision } from "@voyage/money";
 import { expenseActions } from "./expenses.ts";
 import { replica } from "./replica.ts";
 import { sql, type SQL } from "drizzle-orm";
@@ -58,6 +60,7 @@ export type Snapshot = {
   places: Place[];
 };
 const tables = {
+  settlement: sql.raw("settlement"),
   expense: sql.raw("expense"),
   trip: sql.raw("trip"),
   member: sql.raw("member"),
@@ -117,7 +120,7 @@ export function openStore(
     const [{ user_version: v }] = db.all<{ user_version: number }>(
       sql`PRAGMA user_version`,
     );
-    if (v > 3) throw Error("Newer local database");
+    if (v > 4) throw Error("Newer local database");
     if (!v) {
       for (const table of Object.values(tables))
         db.run(
@@ -156,6 +159,13 @@ export function openStore(
       db.run(sql`DELETE FROM sync_cursor`);
       db.run(sql`PRAGMA user_version=3`);
     }
+    if (v < 4) {
+      db.run(
+        sql`CREATE TABLE IF NOT EXISTS settlement(trip_id TEXT NOT NULL,id TEXT NOT NULL,version INTEGER NOT NULL,deleted_at TEXT,body TEXT NOT NULL,PRIMARY KEY(trip_id,id))`,
+      );
+      db.run(sql`DELETE FROM sync_cursor`);
+      db.run(sql`PRAGMA user_version=4`);
+    }
     db.run(sql`UPDATE outbox SET status='queued' WHERE status='inflight'`);
     if (!db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length)
       throw Error("Account mismatch");
@@ -192,12 +202,90 @@ export function openStore(
       sql`INSERT INTO outbox(op_id,trip_id,entity_type,entity_id,action,base_version,patch,client_created_at) VALUES(${uuid()},${trip},${kind},${row.id},${action},${action === "create" ? null : base},${JSON.stringify(patch)},${new Date().toISOString()})`,
     );
   }
+  const settlements = (trip: string) =>
+    rows<Settlement & { awaitingPull?: number }>("settlement", trip).map(
+      (p) => ({ ...p, pending: !!(p.pending || p.awaitingPull || !p.version) }),
+    );
+  function pay(
+    trip: string,
+    input: {
+      fromMemberId: string;
+      toMemberId: string;
+      amountMinor: number;
+      settledOn: string;
+      method?: string;
+      note?: string;
+    },
+    currency: string,
+  ) {
+    return atomic(() => {
+      const t = writable(trip),
+        people = rows<Member>("member", trip);
+      const {
+        fromMemberId: from,
+        toMemberId: to,
+        amountMinor,
+        settledOn,
+      } = input;
+      if (
+        t.baseCurrency !== currency ||
+        !Number.isSafeInteger(amountMinor) ||
+        amountMinor <= 0 ||
+        !z.iso.date().safeParse(settledOn).success ||
+        settledOn.startsWith("0000") ||
+        (input.note?.length ?? 0) > 5000 ||
+        (input.method?.length ?? 0) > 100
+      )
+        throw Error("Check the amount, currency and date.");
+      if (
+        from === to ||
+        ![from, to].every((id) =>
+          people.some((p) => p.id === id && p.version),
+        ) ||
+        !people.some((p) => p.userId === user && [from, to].includes(p.id))
+      )
+        throw Error("Select yourself and another active participant.");
+      const id = uuid();
+      const row: Settlement = {
+        ...input,
+        id,
+        tripId: trip,
+        amount: { amountMinor, currency },
+        status: "pending",
+        version: 0,
+      };
+      enqueue(trip, "settlement", row, {
+        ...input,
+        id,
+        expectedCurrency: currency,
+      });
+      return id;
+    });
+  }
+  function decide(trip: string, payment: Settlement, decision: Decision) {
+    atomic(() => {
+      const t = writable(trip),
+        current = settlements(trip).find((p) => p.id === payment.id);
+      const me = rows<Member>("member", trip).find((p) => p.userId === user);
+      if (
+        !current ||
+        current.pending ||
+        current.version !== payment.version ||
+        !paymentActions(t.myRole, me?.id, current).includes(decision)
+      )
+        throw Error("Payment changed. Review the latest status.");
+      enqueue(trip, "settlement", current, { decision }, "update");
+    });
+  }
   function status() {
     return db.all<{ count: number; errors: number; last: string | null }>(
       sql`SELECT count(*) count,count(CASE WHEN status IN ('deadletter','conflicted','skipped') THEN 1 END) errors,(SELECT last_pull_at FROM sync_state) last FROM outbox WHERE status!='done'`,
     )[0];
   }
   return {
+    settlements,
+    pay,
+    decide,
     ...replica(db, atomic, put, uuid, user),
     ...expenseActions(
       db,

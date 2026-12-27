@@ -13,7 +13,12 @@ import type {
 export type Remote = {
   trip: Trip;
   members: Member[];
-  entities: { expense?: Row[]; itinerary_item: Stop[]; saved_place: Place[] };
+  entities: {
+    settlement?: Row[];
+    expense?: Row[];
+    itinerary_item: Stop[];
+    saved_place: Place[];
+  };
   seq: number;
 };
 export type Page = {
@@ -73,9 +78,14 @@ export function replica(
 ) {
   const tableFor = (kind: Kind) => {
     if (
-      !["trip", "member", "saved_place", "expense", "itinerary_item"].includes(
-        kind,
-      )
+      ![
+        "trip",
+        "member",
+        "saved_place",
+        "settlement",
+        "expense",
+        "itinerary_item",
+      ].includes(kind)
     )
       throw Error("Unknown local entity");
     return sql.raw(kind);
@@ -103,6 +113,7 @@ export function replica(
       "itinerary_item",
       "saved_place",
       "expense",
+      "settlement",
       "sync_cursor",
       ...(all ? ["outbox", "conflict"] : []),
     ])
@@ -148,6 +159,30 @@ export function replica(
             put("expense", id, projectExpense(id, e.entity_id, 0, bound));
           } else put("expense", id, projectExpense(id, e.entity_id, 0, draft));
         }
+        for (const entry of entries()) {
+          if (
+            entry.trip_id !== id ||
+            entry.entity_type !== "settlement" ||
+            entry.action !== "create" ||
+            !entry.patch ||
+            !["queued", "inflight"].includes(entry.status)
+          )
+            continue;
+          const patch = JSON.parse(entry.patch);
+          put("settlement", id, {
+            ...patch,
+            id: entry.entity_id,
+            tripId: id,
+            status: "pending",
+            version: 0,
+            amount: {
+              currency: patch.expectedCurrency ?? snap.trip.baseCurrency,
+              amountMinor: patch.amountMinor,
+            },
+          });
+        }
+        for (const row of snap.entities.settlement ?? [])
+          put("settlement", id, row);
         for (const e of snap.entities.expense ?? []) put("expense", id, e);
         for (const r of local) put(r.kind, id, JSON.parse(r.body));
         put("trip", id, snap.trip);
@@ -178,6 +213,7 @@ export function replica(
         sql`UPDATE trip SET body=json_set(body,'$.myRole',coalesce((SELECT json_extract(body,'$.role') FROM member WHERE trip_id=${id} AND deleted_at IS NULL AND json_extract(body,'$.userId')=(SELECT user_id FROM sync_state)),'viewer'),'$.memberCount',(SELECT count(*) FROM member WHERE trip_id=${id} AND deleted_at IS NULL)) WHERE trip_id=${id}`,
       );
       for (const e of entries()) {
+        if (e.entity_type === "settlement") continue;
         if (
           e.entity_type === "expense" &&
           e.trip_id === id &&
@@ -360,6 +396,10 @@ export function replica(
           db.run(sql`DELETE FROM outbox WHERE op_id=${e.op_id}`);
           // An acknowledgement has no projection. Keep the row read-only
           // across restarts until pull supplies the confirmed version.
+          if (e.entity_type === "settlement")
+            db.run(
+              sql`UPDATE settlement SET body=json_set(body,'$.awaitingPull',1) WHERE trip_id=${e.trip_id} AND id=${e.entity_id}`,
+            );
           if (e.entity_type === "expense")
             db.run(
               sql`UPDATE expense SET body=json_set(body,'$.awaitingPull',1) WHERE trip_id=${e.trip_id} AND id=${e.entity_id}`,

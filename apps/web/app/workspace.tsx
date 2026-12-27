@@ -26,6 +26,7 @@ export type Trip = {
   version: number;
 };
 type Member = {
+  userId?: string;
   version: number;
   id: string;
   displayName: string;
@@ -92,7 +93,7 @@ export async function api<T>(
       "Content-Type": "application/json",
       "X-Voyage-CSRF": "1",
       ...(method === "POST" &&
-        path.endsWith("/expenses") &&
+        (path.endsWith("/expenses") || path.endsWith("/settlements")) &&
         body &&
         "id" in body && { "Idempotency-Key": String(body.id) }),
       ...(version && { "If-Match": '"' + version + '"' }),
@@ -117,6 +118,7 @@ export function Workspace({
   realtime,
   invite,
   dismiss,
+  userId,
   name,
   avatarUrl,
   token,
@@ -126,6 +128,7 @@ export function Workspace({
   realtime: string;
   invite: string;
   dismiss: () => void;
+  userId: string;
   name: string;
   avatarUrl: string | null;
   token: string;
@@ -361,6 +364,14 @@ export function Workspace({
       )
         expire();
     });
+    socket.on("settlement.changed", (event) => {
+      if (event.tripId === id)
+        setNotice(
+          event.status === "pending"
+            ? "Payment awaiting your review."
+            : "Payment " + event.status + ".",
+        );
+    });
     socket.on("trip.changed", (event) => {
       if (event.tripId === id && event.seq > seq) {
         seq = event.seq;
@@ -505,6 +516,7 @@ export function Workspace({
               <Ledger
                 key={trip.id}
                 trip={trip}
+                me={view.members.find((m) => m.userId === userId)?.id}
                 people={view.members}
                 token={token}
                 online={online}

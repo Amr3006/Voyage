@@ -1,3 +1,5 @@
+import { Payments } from "./payments";
+import type { Settlement } from "@voyage/money";
 import { useEffect, useState } from "react";
 import { v7 } from "uuid";
 import {
@@ -17,11 +19,13 @@ import type { Trip, api as request } from "./workspace";
 export function Ledger({
   trip,
   people,
+  me,
   token,
   online,
   api,
 }: {
   trip: Trip;
+  me?: string;
   people: { id: string; displayName: string }[];
   token: string;
   online: boolean;
@@ -31,7 +35,11 @@ export function Ledger({
     root = "/" + trip.id,
     collection = root + "/expenses",
     write = trip.myRole !== "viewer" && !trip.archivedAt;
-  const [data, setData] = useState<{ items: Expense[]; balances: Balance[] }>(),
+  const [data, setData] = useState<{
+      items: Expense[];
+      balances: Balance[];
+      payments: Settlement[];
+    }>(),
     [revision, refresh] = useState(0),
     [error, fail] = useState(""),
     [busy, setBusy] = useState(false);
@@ -70,10 +78,23 @@ export function Ledger({
         items.push(...page.data);
         cursor = page.page.nextCursor;
       } while (cursor);
+      const payments: Settlement[] = [];
+      do {
+        const page: {
+          data: Settlement[];
+          page: { nextCursor: string | null };
+        } = await get(
+          root +
+            "/settlements?limit=100" +
+            (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+        );
+        payments.push(...page.data);
+        cursor = page.page.nextCursor;
+      } while (cursor);
       const { balances } = await get<{ balances: Balance[] }>(
         root + "/balances",
       );
-      if (!controller.signal.aborted) setData({ items, balances });
+      if (!controller.signal.aborted) setData({ items, balances, payments });
     }
     load().catch((e) => {
       if (!controller.signal.aborted) {
@@ -339,7 +360,30 @@ export function Ledger({
       )}
       {!data && !error && online && <p>Loading expenses…</p>}
       {data && (
-        <div className="ledger-grid">
+        <div className="ledger-book">
+          {!form && (
+            <Payments
+              trip={trip}
+              me={me}
+              people={people}
+              rows={data.balances}
+              payments={data.payments}
+              online={online}
+              send={async (body, row, decision) => {
+                await api(
+                  token,
+                  root +
+                    "/settlements" +
+                    (row ? "/" + row.id + "/" + decision : ""),
+                  "POST",
+                  body,
+                  row?.version,
+                );
+              }}
+              refresh={() => refresh((n) => n + 1)}
+            />
+          )}
+          <h3>Expense history</h3>
           <div>
             {!data.items.some((e) => !e.deletedAt) && <p>No expenses yet.</p>}
             {data.items
@@ -388,22 +432,6 @@ export function Ledger({
                 </article>
               ))}
           </div>
-          <aside>
-            <h3>Balances · {currency}</h3>
-            {data.balances.map((b) => (
-              <article key={b.memberId}>
-                <header>
-                  <strong>{name(b.memberId)}</strong>
-                  <b>Net {decimal(b.net.amountMinor, currency)}</b>
-                </header>
-                <p>
-                  Paid {decimal(b.paid.amountMinor, currency)} · Owed{" "}
-                  {decimal(b.owed.amountMinor, currency)} · Settled{" "}
-                  {decimal(b.settled.amountMinor, currency)}
-                </p>
-              </article>
-            ))}
-          </aside>
         </div>
       )}
     </section>

@@ -415,6 +415,9 @@ importers:
       '@voyage/money':
         specifier: workspace:*
         version: link:../../packages/money
+      '@voyage/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

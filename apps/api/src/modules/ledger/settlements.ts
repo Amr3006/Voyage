@@ -159,7 +159,9 @@ export async function writePayment(
   const [value] = await payments(db, id, [eid]);
   if (value.status === "confirmed") await checkLedgerRange(db, id);
   const target =
-    value.status === "confirmed" ? value.fromMemberId : value.toMemberId;
+    value.status === "confirmed" || value.status === "rejected"
+      ? value.fromMemberId
+      : value.toMemberId;
   await record(db, id, user, "settlement", eid, false, false, {
     recipient: target,
     status: value.status,

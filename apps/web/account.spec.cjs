@@ -234,7 +234,7 @@ test("Deployment checks reach both production servers and the same-site proxy", 
   });
 });
 
-test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 two travellers share a trip", async ({
+test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a trip", async ({
   page,
   browser,
   baseURL,
@@ -369,6 +369,26 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 two travellers share a trip", async (
     await expect(other.getByRole("button", { name: "Edit trip" })).toBeVisible({
       timeout: 2000,
     });
+    await click(page, "Expenses");
+    await click(other, "Expenses");
+    await click(page, "Add expense");
+    await page.getByLabel("Expense title").fill("Ferry");
+    await page.getByLabel("Amount ·").fill("20");
+    await click(page, "Save expense");
+    await click(other, "Use suggestion");
+    await expect(other.getByLabel("Payment amount")).toHaveValue(/^10(\.0+)?$/);
+    await audit(other);
+    await click(other, "Save payment");
+    await expect(other.getByText("Awaiting confirmation")).toBeVisible();
+    await expect(page.locator(".ledger aside")).toContainText("Net +10");
+    page.once("dialog", (d) => d.accept());
+    await click(page, "Confirm receipt");
+    await expect(other.getByText("All settled")).toBeVisible();
+    await expect(other.getByText("Payment confirmed.")).toBeVisible();
+    await expect(other.locator(".ledger aside")).toContainText("Settled 10");
+    await audit(page);
+    await click(page, "Overview");
+    await click(other, "Overview");
     await click(page, "Edit trip");
     await page.getByLabel("Trip title").fill("Coastal paths");
     await click(page, "Save changes");
@@ -403,7 +423,17 @@ test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-00
   page,
   baseURL,
 }) => {
-  test.setTimeout(75000);
+  test.setTimeout(140000);
+  // The preceding browser journeys share this API's loopback IP window.
+  // Reserve room for the planner and registration without changing limits.
+  const probe = await page.request.get("http://127.0.0.1:3310/v1/users/me");
+  const remaining = Number(probe.headers()["ratelimit-remaining"]);
+  const reset = Number(
+    probe.headers()["ratelimit-reset"] ?? probe.headers()["retry-after"],
+  );
+  if (remaining < 170 && reset > 0)
+    await new Promise((resolve) => setTimeout(resolve, (reset + 1) * 1000));
+
   const smtp = new SMTPServer({
     disabledCommands: ["AUTH", "STARTTLS"],
     onData(stream, _, done) {

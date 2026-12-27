@@ -507,3 +507,54 @@
   color: var(--ink);
   overflow: visible;
 }
+.balance-line {
+  height: 8px;
+  background: #e6e3d9;
+  position: relative;
+  border-radius: 5px;
+  margin-top: 14px;
+}
+.balance-line i {
+  position: absolute;
+  height: 100%;
+  border-radius: 5px;
+}
+.balance-line::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 16px;
+  top: -4px;
+  border-left: 1px solid var(--ink);
+}
+.paybook {
+  padding: 18px;
+  min-width: 0;
+}
+.paybook summary {
+  margin-top: 18px;
+  font-weight: 700;
+}
+.ledger dialog {
+  width: min(440px, 95vw);
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-radius: 18px;
+  max-height: 90dvh;
+  margin: auto;
+}
+.ledger dialog::backdrop {
+  background: #132b24a6;
+}
+.ledger dialog label {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.ledger button:focus-visible,
+.ledger summary:focus-visible {
+  outline: 3px solid #9b5328;
+  outline-offset: 3px;
+}

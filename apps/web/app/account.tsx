@@ -268,6 +268,7 @@ export default function Account({
   if (session && !profile)
     return (
       <Workspace
+        userId={session.user.id}
         realtime={realtime}
         key={session.user.id}
         invite={invite}

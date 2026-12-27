@@ -8,7 +8,7 @@ export function exportQueue(db: Database, user: string) {
     sql`PRAGMA user_version`,
   );
   if (
-    ![1, 2, 3].includes(v) ||
+    ![1, 2, 3, 4].includes(v) ||
     !db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length
   )
     throw Error("Cannot verify local account");
@@ -31,15 +31,20 @@ export function importQueue(
   try {
     for (const row of bundle.entries) {
       if (
-        !["trip", "saved_place", "expense", "itinerary_item"].includes(
-          String(row.entity_type),
-        )
+        ![
+          "trip",
+          "saved_place",
+          "settlement",
+          "expense",
+          "itinerary_item",
+        ].includes(String(row.entity_type))
       )
         throw Error("Unsupported pending edit");
       const patch = row.patch ? JSON.parse(String(row.patch)) : null;
       db.run(
         sql`INSERT INTO outbox(created_seq,op_id,trip_id,entity_type,entity_id,action,base_version,patch,status,attempts,next_attempt_at,error_code,client_created_at,conflict_id,remote_version) VALUES(${row.created_seq},${row.op_id},${row.trip_id},${row.entity_type},${row.entity_id},${row.action},${row.base_version},${row.patch},${row.status === "inflight" ? "queued" : row.status},${row.attempts},${row.next_attempt_at},${row.error_code},${row.client_created_at},${row.conflict_id ?? null},${row.remote_version ?? null})`,
       );
+      if (row.entity_type === "settlement") continue; // Rebuild after the authoritative trip currency arrives.
       if (row.action === "create") {
         if (row.entity_type === "trip")
           db.run(

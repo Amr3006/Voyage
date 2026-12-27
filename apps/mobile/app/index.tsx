@@ -1,5 +1,10 @@
 import {
   decimal,
+  suggestions,
+  parseAmount,
+  type Settlement,
+  type Balance,
+  type Transfer,
   expenseForm,
   preview,
   categories,
@@ -43,7 +48,7 @@ import {
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { v7 } from "uuid";
 import { getRandomValues } from "expo-crypto";
-import { can } from "@voyage/permissions";
+import { can, paymentActions } from "@voyage/permissions";
 import tokens from "../../../docs/05-design/design-tokens.json";
 import { openStore, type Store, type Trip } from "../src/store.ts";
 import {
@@ -122,16 +127,19 @@ function Button({
   label,
   act,
   quiet = false,
+  selected,
   disabled = false,
 }: {
   label: string;
   act: () => void;
+  selected?: boolean;
   quiet?: boolean;
   disabled?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={act}
       style={({ pressed }) => [
@@ -165,6 +173,9 @@ function Field({
           "field-" + label.split(" · ")[0].replaceAll(" ", "-").toLowerCase()
         }
         accessibilityLabel={label}
+        keyboardType={
+          /^(Payment amount|Amount) ·/.test(label) ? "decimal-pad" : "default"
+        }
         style={s.input}
         value={value}
         onChangeText={change}
@@ -364,6 +375,269 @@ function bucket(t: Trip) {
       ? "Past"
       : "Ongoing";
 }
+function SettleUp({
+  store,
+  trip,
+  rows,
+  payments,
+  update,
+}: {
+  store: Store;
+  trip: Trip;
+  rows: Balance[];
+  payments: Settlement[];
+  update: () => void;
+}) {
+  const people = store.detail(trip.id).members;
+  const me = people.find((p) => p.userId === store.user)?.id;
+  const others = people.filter((p) => p.id !== me && p.version);
+  const write =
+    !!me && !trip.archivedAt && can(trip.myRole, "settlement.write");
+  const [form, set] = useState<{
+    other: string;
+    received: boolean;
+    amount: string;
+    date: string;
+    currency: string;
+    note: string;
+    method: string;
+  }>();
+  const [error, fail] = useState(""),
+    [limit, more] = useState(10);
+  const name = (id: string) =>
+    people.find((p) => p.id === id)?.displayName ?? "Former member";
+  const summary = (p: Transfer) =>
+    name(p.fromMemberId) +
+    " → " +
+    name(p.toMemberId) +
+    " · " +
+    decimal(p.amount.amountMinor, p.amount.currency) +
+    " " +
+    p.amount.currency;
+  const plan = useMemo(() => suggestions(rows), [rows]);
+  function open(p?: Transfer) {
+    const received = p?.toMemberId === me;
+    fail("");
+    set({
+      other: p ? (received ? p.fromMemberId : p.toMemberId) : others[0].id,
+      received,
+      amount: p ? decimal(p.amount.amountMinor, trip.baseCurrency) : "",
+      currency: trip.baseCurrency,
+      date: new Intl.DateTimeFormat("sv-SE", {
+        timeZone: trip.timezone,
+      }).format(new Date()),
+      method: "",
+      note: "",
+    });
+  }
+  function run(action: () => void) {
+    try {
+      action();
+      set(undefined);
+      fail("");
+      update();
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "Unable to queue payment.");
+    }
+  }
+  function confirm(title: string, description: string, action: () => void) {
+    Alert.alert(title, description, [
+      { text: "Go back", style: "cancel" },
+      { text: title, onPress: () => run(action) },
+    ]);
+  }
+  function save() {
+    if (!me || !form) return;
+    const { other, received, date, currency, method, note } = form;
+    let amountMinor: number;
+    try {
+      amountMinor = parseAmount(form.amount, currency);
+      if (!amountMinor) throw Error();
+    } catch {
+      fail("Enter a positive amount in " + currency + ".");
+      return;
+    }
+    const input = {
+      amountMinor,
+      fromMemberId: received ? other : me,
+      toMemberId: received ? me : other,
+      settledOn: date,
+      method,
+      note,
+    };
+    const action = () => store.pay(trip.id, input, currency);
+    if (received)
+      confirm(
+        "Confirm receipt",
+        summary({ ...input, amount: { currency, amountMinor } }),
+        action,
+      );
+    else run(action);
+  }
+  const ordered = [
+    ...payments.filter((p) => p.status === "pending"),
+    ...payments.filter((p) => p.status !== "pending"),
+  ];
+  return (
+    <View style={s.card}>
+      <Text style={s.heading}>Settle up</Text>
+      {write && others.length > 0 && (
+        <Button label="Record payment" act={() => open()} />
+      )}
+      {!form && !!error && (
+        <Text accessibilityRole="alert" style={s.pending}>
+          {error}
+        </Text>
+      )}
+      {payments.some((p) => p.status === "pending") && (
+        <Text style={s.meta}>
+          Awaiting confirmation · Pending payments do not change balances. Check
+          them before paying again.
+        </Text>
+      )}
+      {ordered.slice(0, limit).map((p) => (
+        <View style={s.card} key={p.id}>
+          <Text style={s.text}>{summary(p)}</Text>
+          <Text style={s.meta}>
+            {p.settledOn} · {p.status}
+            {p.pending ? " · Awaiting sync" : ""} {p.method} {p.note}
+          </Text>
+          {write &&
+            !p.pending &&
+            paymentActions(trip.myRole, me, p).map((d) => {
+              const label =
+                d === "confirm"
+                  ? "Confirm receipt"
+                  : d === "reject"
+                    ? "Reject payment"
+                    : "Cancel payment";
+              return (
+                <Button
+                  quiet={d !== "confirm"}
+                  key={d}
+                  label={label}
+                  act={() =>
+                    confirm(label, summary(p), () =>
+                      store.decide(trip.id, p, d),
+                    )
+                  }
+                />
+              );
+            })}
+        </View>
+      ))}
+      {ordered.length > limit && (
+        <Button quiet label="More payments" act={() => more(limit + 10)} />
+      )}
+      <Text style={s.text}>
+        {plan.transfers.length
+          ? "Suggested payments"
+          : payments.some((p) => p.status === "pending")
+            ? "No outstanding balance"
+            : "All settled"}
+      </Text>
+      {plan.algorithm === "greedy" && (
+        <Text style={s.meta}>
+          Large group · This plan may use extra payments.
+        </Text>
+      )}
+      {plan.transfers.map((p, i) => (
+        <View key={i} style={{ gap: 8 }}>
+          <Text style={s.text}>{summary(p)}</Text>
+          {write &&
+            me &&
+            [p.fromMemberId, p.toMemberId].includes(me) &&
+            [p.fromMemberId, p.toMemberId].every((id) =>
+              people.some((m) => m.id === id),
+            ) &&
+            !payments.some(
+              (r) =>
+                r.status === "pending" &&
+                r.fromMemberId === p.fromMemberId &&
+                r.toMemberId === p.toMemberId,
+            ) && <Button quiet label="Use suggestion" act={() => open(p)} />}
+        </View>
+      ))}
+      {form && write && (
+        <Modal
+          animationType="none"
+          presentationStyle="pageSheet"
+          onRequestClose={() => set(undefined)}
+        >
+          <SafeAreaView style={{ flex: 1, backgroundColor: c.surface2 }}>
+            <ScrollView
+              contentContainerStyle={s.body}
+              keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets
+            >
+              <Text style={s.heading}>Record payment</Text>
+              <Text style={s.text}>
+                Only record money already exchanged. Voyage does not move funds.
+              </Text>
+              <View style={s.row}>
+                <Button
+                  label="I paid"
+                  selected={!form.received}
+                  quiet={form.received}
+                  act={() => set({ ...form, received: false })}
+                />
+                <Button
+                  label="I received"
+                  selected={!!form.received}
+                  quiet={!form.received}
+                  act={() => set({ ...form, received: true })}
+                />
+              </View>
+              <Text style={s.meta}>Other member</Text>
+              {others.map((p) => (
+                <Button
+                  key={p.id}
+                  label={p.displayName}
+                  selected={!(form.other !== p.id)}
+                  quiet={form.other !== p.id}
+                  act={() => set({ ...form, other: p.id })}
+                />
+              ))}
+              <Field
+                label={"Payment amount · " + form.currency}
+                value={form.amount}
+                change={(amount) => set({ ...form, amount })}
+              />
+              <Field
+                label="Payment date · YYYY-MM-DD"
+                value={form.date}
+                change={(date) => set({ ...form, date })}
+              />
+              <Field
+                label="Method (optional)"
+                value={form.method}
+                change={(method) => set({ ...form, method })}
+              />
+              <Field
+                label="Payment note (optional)"
+                value={form.note}
+                change={(note) => set({ ...form, note })}
+              />
+              <Text style={s.meta}>
+                {form.received
+                  ? "Receipt updates balances after sync."
+                  : "Balances update after the recipient confirms."}
+              </Text>
+              {!!error && (
+                <Text accessibilityRole="alert" style={s.pending}>
+                  {error}
+                </Text>
+              )}
+              <Button label="Save payment" act={save} />
+              <Button label="Close" quiet act={() => set(undefined)} />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+      )}
+    </View>
+  );
+}
+
 function ExpenseBook({
   store,
   trip,
@@ -416,6 +690,14 @@ function ExpenseBook({
       fail(e instanceof Error ? e.message : "Could not save this expense.");
     }
   }
+  const payments = store.settlements(trip.id),
+    report = balances(
+      currency,
+      people.map((p) => p.id),
+      rows,
+      payments,
+    );
+  const peak = Math.max(1, ...report.map((b) => Math.abs(b.net.amountMinor)));
   const visible = rows.filter((e) => !e.deletedAt || write);
   return (
     <>
@@ -451,6 +733,7 @@ function ExpenseBook({
               <Button
                 key={category}
                 label={category}
+                selected={!(category !== form.category)}
                 quiet={category !== form.category}
                 act={() => change({ category })}
               />
@@ -462,6 +745,7 @@ function ExpenseBook({
               <Button
                 key={p.id}
                 label={p.displayName}
+                selected={!(p.id !== form.paidByMemberId)}
                 quiet={p.id !== form.paidByMemberId}
                 act={() => change({ paidByMemberId: p.id })}
               />
@@ -473,6 +757,7 @@ function ExpenseBook({
               <Button
                 key={splitMethod}
                 label={splitMethod}
+                selected={!(form.splitMethod !== splitMethod)}
                 quiet={form.splitMethod !== splitMethod}
                 act={() =>
                   change({
@@ -504,6 +789,7 @@ function ExpenseBook({
                     displayName +
                     (part ? " · " + money(part.shareMinor) : "")
                   }
+                  selected={!(value === undefined)}
                   quiet={value === undefined}
                   act={() => set(value === undefined ? "1" : undefined)}
                 />
@@ -565,15 +851,28 @@ function ExpenseBook({
           Local estimate · Check pending edits in Sync
         </Text>
       )}
-      {balances(
-        currency,
-        people.map((p) => p.id),
-        rows,
-      ).map((b) => (
+      <Text style={s.meta}>
+        Positive balances are owed money. Negative balances owe money.
+      </Text>
+      {report.map((b) => (
         <View key={b.memberId} style={s.card}>
           <Text style={s.text}>
-            {name(b.memberId)} · Net {money(b.net.amountMinor)}
+            {name(b.memberId)} · Net {b.net.amountMinor > 0 ? "+" : ""}
+            {money(b.net.amountMinor)}
           </Text>
+          <View
+            style={{ height: 7, borderRadius: 4, backgroundColor: c.surface2 }}
+          >
+            <View
+              style={{
+                position: "absolute",
+                height: 7,
+                width: `${(50 * Math.abs(b.net.amountMinor)) / peak}%`,
+                backgroundColor: b.net.amountMinor < 0 ? "#99502d" : c.primary,
+                ...(b.net.amountMinor < 0 ? { right: "50%" } : { left: "50%" }),
+              }}
+            />
+          </View>
           <Text style={s.meta}>
             Paid {decimal(b.paid.amountMinor, currency)} · Owed{" "}
             {decimal(b.owed.amountMinor, currency)} · Settled{" "}
@@ -581,6 +880,15 @@ function ExpenseBook({
           </Text>
         </View>
       ))}
+      {!editor && (
+        <SettleUp
+          store={store}
+          trip={trip}
+          rows={report}
+          payments={payments}
+          update={update}
+        />
+      )}
       <Text style={s.heading}>Expenses</Text>
       {!rows.some((e) => !e.deletedAt) && (
         <Text style={s.text}>No expenses yet.</Text>
@@ -756,6 +1064,7 @@ function Plan({
               <Button
                 key={v}
                 label={v}
+                selected={!(tab !== v)}
                 quiet={tab !== v}
                 act={() => {
                   reset();
@@ -1037,6 +1346,13 @@ function Journal({
           reconnection: false,
         });
         socket.current = live;
+        live.on("settlement.changed", (e) =>
+          notify(
+            e.status === "pending"
+              ? "Payment awaiting your review."
+              : "Payment " + e.status + ".",
+          ),
+        );
         for (const event of [
           "trip.changed",
           "member.changed",
@@ -1197,13 +1513,20 @@ function Journal({
                           "Unsynced change"}
                       </Text>
                       <Text style={s.text}>
-                        {e.error_code === "EXPIRED"
-                          ? "This edit is over 30 days old. Copy it before discarding."
-                          : e.error_code === "ENTITY_DELETED"
-                            ? "This stop was deleted on another device."
-                            : e.error_code === "FORBIDDEN"
-                              ? "You no longer have permission to edit."
-                              : "Could not save this change · " + e.error_code}
+                        {e.entity_type === "settlement" &&
+                        [
+                          "VERSION_CONFLICT",
+                          "SETTLEMENT_INVALID_STATE",
+                        ].includes(e.error_code ?? "")
+                          ? "Payment already changed. Review the latest status in Expenses."
+                          : e.error_code === "EXPIRED"
+                            ? "This edit is over 30 days old. Copy it before discarding."
+                            : e.error_code === "ENTITY_DELETED"
+                              ? "This stop was deleted on another device."
+                              : e.error_code === "FORBIDDEN"
+                                ? "You no longer have permission to edit."
+                                : "Could not save this change · " +
+                                  e.error_code}
                       </Text>
                       {e.patch && (
                         <Text selectable style={s.meta}>
@@ -1391,7 +1714,12 @@ export default function Home() {
         if (check?.quick_check !== "ok") throw Error("Integrity check failed");
         set(open());
       } catch (error) {
-        if (version !== 1 && version !== 2 && check?.quick_check === "ok")
+        if (
+          version !== 1 &&
+          version !== 2 &&
+          version !== 3 &&
+          check?.quick_check === "ok"
+        )
           throw error;
         const bundle = exportQueue(drizzle(source), id);
         const name = "recovery-" + id + ".db";
