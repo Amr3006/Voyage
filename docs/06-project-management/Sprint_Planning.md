@@ -1,6 +1,6 @@
 # Sprint Planning
 
-> **Status:** S5 local implementation is under verification. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
+> **Status:** S6 local implementation is under verification. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
 
 ## 1. Working agreements
 
@@ -31,6 +31,11 @@
 | S13 | R3 | Itinerary generation and flagship evaluation | AI-002 |
 
 These are sequencing targets. At planning, split oversized groups across additional iterations using measured capacity. Record any reassignment in the backlog and matrix before commitment. S3 starts with a role-protected invite and S4 starts with one editable day. Do not hold back a working increment to complete the entire group.
+
+## Dedicated UI/UX refinement milestones
+
+- **Sprint 8, MVP refinement.** Reserve a separate review and implementation pass before MVP verification. Walk through account, trips, invitations, planning, maps, offline recovery, conflict decisions and the ledger on mobile and web. Test large text, keyboard paths, contrast, reduced motion, VoiceOver and TalkBack. Record screenshots, task outcomes, remaining defects and regression evidence.
+- **After Sprint 13, flagship refinement.** Schedule a dedicated pass across the complete journey including AI consent, proposals, corrections and non-AI alternatives. Review responsive layouts, typography, navigation, content and performance against the established design system. Repeat usability and accessibility checks after fixes. Record outstanding gaps before release decisions.
 
 ## S0 — Foundations (detailed)
 

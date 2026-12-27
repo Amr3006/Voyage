@@ -6,7 +6,7 @@ The sections below describe the wider product roadmap. The current implementatio
 
 Open a trip and select **Day planner** to schedule stops, move them between days and Ideas, restore deleted stops, or save places. The local regional map uses Natural Earth geometry and GeoNames town labels. Search covers cities and towns. Use coordinates or a map long press for a specific address or attraction. See the [planner guide](docs/08-delivery/Setup_Guide.md#day-planner).
 
-The [Expo companion](docs/08-delivery/Setup_Guide.md#mobile-development-client) downloads new trips from the local API. After sign-in you can read trips, create one, add or rename stops and save places offline. Changes stay in an account-specific SQLite queue on that device. **Uploads and remote changes to cached trips are pending Sprint 6.** Use disposable test accounts.
+The [Expo companion](docs/08-delivery/Setup_Guide.md#mobile-development-client) downloads new trips from the local API. After sign-in you can read trips, create one, add or rename stops and save places offline. Changes stay in an account-specific SQLite queue on that device. Sync runs on reconnect, foreground, local edits, change hints and a one-minute timer. Open **Details** to review conflicting stop notes, rejected edits and deleted stops. The local API requires numbered migrations through 005. Use disposable test accounts.
 
 ## What Voyage is
 

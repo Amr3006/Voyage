@@ -1,6 +1,6 @@
 # Offline Sync Strategy
 
-> **Status:** Proposed protocol (ADR-003, ADR-004, ADR-010). Requirements: FR-OFF-001..010. Pure logic lives in `@voyage/sync-protocol`; the server entry points are `POST /sync/push`, `POST /sync/pull`, `GET /sync/trips/{id}/snapshot` ([API_Contract_Sync.md](../03-api/API_Contract_Sync.md)). S5 implements local persistence and initial REST import in apps/mobile. Network replay and cursor pulls remain S6.
+> **Status:** Proposed protocol (ADR-003, ADR-004, ADR-010). Requirements: FR-OFF-001..010. Pure logic lives in `@voyage/sync-protocol`; the server entry points are `POST /sync/push`, `POST /sync/pull`, `GET /sync/trips/{id}/snapshot` ([API_Contract_Sync.md](../03-api/API_Contract_Sync.md)). S5 implements local persistence and initial REST import in apps/mobile. S6 replaces bootstrap with cursor discovery, snapshots and durable replay.
 
 ## 1. Design goals
 
@@ -187,4 +187,12 @@ Client metrics (sent via batched, privacy-safe telemetry when enabled): outbox d
 
 One SQLite file per account. Migration 1 uses SQLite user_version, a composite trip and entity key, a JSON body for each REST projection, and separate version and deletion columns. Pending is an indexed EXISTS query. The store uses synchronous Drizzle statements under BEGIN IMMEDIATE with WAL and FULL durability. An unconfirmed row has version zero locally. An edit to a never-attempted stop create folds into that create. An acknowledged row retains its server version across edits. Read outbox in created_seq order, parse patch and omit null base_version for creates. Never send provisional member IDs.
 
-REST imports have no sequence guarantee. Only seed missing trips and leave cursors absent until S6. Keep provisional trips out of discovery. A successful import timestamp records completion of discovery, not push acknowledgement. Migration failures must preserve the original file. Recovery export, cursor rebuild, conflict handling and replay are still pending.
+REST imports have no sequence guarantee. Only seed missing trips and leave cursors absent until S6. Keep provisional trips out of discovery. A successful import timestamp records completion of discovery, not push acknowledgement. Migration failures must preserve the original file. See the S6 implementation below.
+
+### Sprint 6 local implementation
+
+Migration 005 and SQLite user_version 2 support the current trip and planner surface. Sync uses the same MutationService as REST for trip create/update/delete, itinerary create/update/move/delete/restore and saved-place create. Member administration remains online. Expense persistence starts in S7. No document or notification caches exist yet.
+
+The mobile client pushes eligible edits, pulls every known cursor and discovers other memberships. A missing watermark (including a Sprint 5 import), a new membership or a resync flag triggers a snapshot. A provisional trip stays excluded until its create succeeds. The next snapshot replaces its owner and opens the dependency gate. Batches include only the first eligible command for each entity. Attempts are persisted before dispatch. A restart requeues interrupted attempts under the original operation ID. Rejected edits remain available in Details, with dependent work blocked. Restore queues a restore followed by an edit based on the acknowledged restore version.
+
+Startup checks SQLite integrity. For a failed v1 migration or reported integrity failure, the app can stage a readable, account-checked outbox in a separate SQLite file, verify it and copy the rebuilt database back using SQLite backup. A later pull rebuilds confirmed data. Future versions, unverifiable accounts and unreadable queues fail closed. Device corruption testing remains open. The recovery file is internal and temporary. No credentials are exported.

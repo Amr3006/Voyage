@@ -94,3 +94,7 @@ All writes are serialised by the per-trip sequence at the server. Each replica's
 ## 9. What is deliberately *not* done
 
 No vector clocks, no operational transform, no CRDTs in MVP. Collaborative rich-text editing, if ever needed, will be introduced for `note.body` only (Yjs), behind the same field policy, with its own ADR.
+
+### Sprint 6 verification boundary
+
+The local implementation stores the server projection at conflict time for an actor-scoped comparison. Decisions use its version, so another overlapping manual change can produce a fresh conflict. The title/notes model ran 10,000 seeded schedules. See the QA Audit Log for live API and SQLite results. Ledger persistence and its financial conflict cases begin in S7. Notification delivery and audit/export workflows remain outstanding.

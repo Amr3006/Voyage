@@ -14,7 +14,7 @@ Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: … 
 | Item | Value |
 |---|---|
 | Current phase | Phase 2 — implementation |
-| Current sprint | S5 — mobile persistence and pending writes |
+| Current sprint | S6 — local replay and recovery verification |
 | Measured velocity | **None yet** |
 | Open risks | See Risk_Register.md |
 | Open questions | See HANDOFF.md §Open questions |
@@ -104,3 +104,9 @@ ADR-009 keeps providers replaceable. For local use the selected sources are Natu
 Sprint 5 reads cached data without a network round trip. REST can discover new trips but cannot establish an authoritative sync cursor. Existing snapshots stay intact. Sprint 6 must replace this bridge with push, pull, conflict handling, missed-change recovery and revocation. Review device evidence separately before accepting the three stories. No hosted verification or release.
 
 42d3d0e pins the two Expo-native peers required by the Android compiler and adds the Maestro force-stop flow. Android emulator evidence now covers offline reading, durable writes and sync status. The checklist retains iOS, screen readers and hardware performance checks.
+
+## 2026-12-26 · Sprint 6 local implementation
+
+OFF-003/004/005/006/008/009 address partition and replay risk R-02. Baseline at 7a9734e passed 13 API, 11 mobile and 3 web unit checks. d9665dd added migration 005 and the shared field policy, replay and reads. 7ba7b0a connected the mobile queue, conflict decisions, recovery and end-to-end SQLite/HTTP checks. See QA_Audit_Log for remaining checks and Setup_Guide for the offline demo. Sprint 8 and the period after Sprint 13 each have a dedicated UI/UX refinement milestone in Sprint_Planning. Keep ledger integration in S7 and leave release acceptance open.
+
+2026-12-27 · 8ffa3ae isolated malformed commands and protected concurrent title changes during notes editing. Added acknowledgement crash and retention checks. The Android reconnect and removal runs are recorded separately from final host tests. Sprint 7 can begin locally with financial conflict and dependency tests carried forward.

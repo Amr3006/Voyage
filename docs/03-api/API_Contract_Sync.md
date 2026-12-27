@@ -489,3 +489,7 @@ Decision for an open conflict.
 |---|---|:-:|---|---|
 | `resolution` | `enum(keep_mine,keep_theirs,merged)` | ✓ |  | `merged` |
 | `mergedPatch` | `json` |  | Required for merged: final field values | `{"body":"Merged text"}` |
+
+### Local Sprint 6 release boundary
+
+The five routes are implemented for trips and planner data. Push supports trip create, update and delete, itinerary create, update, move, delete and restore, and saved-place create. Other domain writes remain gated. A duplicate can carry the original conflictId or errorCode. Inspect these before treating a duplicate as accepted. An ENTITY_DELETED rejection includes the tombstone version for restore. Read conflictingFields from the caller's open conflict list. A successful resolution may itself return a new conflict. A snapshot exposes only id, deletedAt and version for deleted stops.

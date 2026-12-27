@@ -59,9 +59,9 @@ When building manually after CocoaPods installation, open `apps/mobile/ios/Voyag
 
 Phone mode binds a separate HTTP API to the private IPv4 address on en0, port 36300. Set VOYAGE_INTERFACE to select another Wi-Fi interface. It stores test data and keys under .local/iphone and uses Mailpit on http://127.0.0.1:36303. Anyone on that network may be able to reach Metro and the API. Use disposable credentials only. Stop the launcher with Ctrl+C when finished. Restart it after changing networks.
 
-1. Sign in or register while connected. Load new trips and wait for the first trip check to finish. Open a downloaded trip and inspect its members, scheduled stops, Ideas and Places. The map uses bundled regional boundaries from Natural Earth via world-atlas. Typing coordinates works without gestures.
+1. Sign in or register while connected. Wait for Synced or tap Sync now. Open a downloaded trip and inspect its members, scheduled stops, Ideas and Places. The map uses bundled regional boundaries from Natural Earth via world-atlas. Typing coordinates works without gestures.
 2. Disconnect the test device from the API. Create a trip, add one stop and save a place. Expect three pending operations on a fresh account. Rename that unsent stop and verify that the count stays at three. Tap Details to check the trip breakdown.
-3. Force-stop and reopen without access to the API. Keep Metro available over USB for development bundles. Validate the trip, its sole provisional owner, the edited stop, place and counts. Reconnect and check that loading new trips preserves these changes.
+3. Force-stop and reopen without access to the API. Keep Metro available over USB for development bundles. Validate the trip, its sole provisional owner, the edited stop, place and counts. Reconnect to the isolated API with migrations 001–005. Expect Synced within ten seconds. Check one owner, one stop and one place from a second client. Change notes on two offline copies, reconnect each and compare both versions in Details. Remove an editor while disconnected and verify their trip disappears on reconnect.
 4. Signing out locks the local copy and removes credentials. Signing back in as the same account reopens the queue. Offline logout cannot confirm server revocation. Uninstalling or clearing app data destroys unsent work.
 
 Run `pnpm --filter @voyage/mobile test` for host SQLite, process-kill, credential and status checks. From apps/mobile, `pnpm exec expo export --platform android --platform ios` checks Metro output. This does not verify a native executable. The test suite uses Node SQLite and a fake SecureStore. Native keychain, rendering, airplane mode and accessibility require separate verification.
@@ -119,7 +119,7 @@ Create `apps/api/.env` from the variable table in [Deployment_Guide §3](Deploym
 | `pnpm db:migrate` / `pnpm db:seed` | Migrations and deterministic demo data |
 | `pnpm lint` / `pnpm typecheck` / `pnpm boundaries` | Static checks |
 | `pnpm docs:check` | Links, Mermaid render, OpenAPI validate, traceability |
-| `pnpm sim:sync --seeds 1000` | Sync convergence simulator |
+| `node --test apps/api/test/convergence.test.cjs` | Sync convergence simulator |
 
 ## 6. First-day checklist
 

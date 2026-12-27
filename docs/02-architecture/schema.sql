@@ -457,6 +457,7 @@ CREATE TABLE sync_conflicts (
   op_id               uuid NOT NULL,
   user_id             uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   base_version        integer NOT NULL,
+  server_state        jsonb NOT NULL,
   server_version      integer NOT NULL,
   client_patch        jsonb NOT NULL,
   conflicting_fields  text[] NOT NULL,

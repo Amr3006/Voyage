@@ -91,13 +91,13 @@
 | FR-NTF-004 | Trip reminders | I/R4+ | UC-18 | US-NTF-004 | — | notifications | TC-NTF-004.1, TC-NTF-004.2 | — | Not started |
 | FR-OFF-001 | Offline reading | M/R2 | UC-15 | US-OFF-001 | — | sync | TC-OFF-001.1, TC-OFF-001.2 | S5 | In progress |
 | FR-OFF-002 | Offline writing and outbox | M/R2 | UC-15 | US-OFF-002 | `syncPush` | sync | TC-OFF-002.1, TC-OFF-002.2, TC-OFF-002.3 | S5 | In progress |
-| FR-OFF-003 | Automatic synchronisation | M/R2 | UC-15 | US-OFF-003 | `syncPush`, `syncPull` | sync | TC-OFF-003.1, TC-OFF-003.2, TC-OFF-003.3 | S6 | Not started |
-| FR-OFF-004 | Idempotent operations | M/R2 | UC-15 | US-OFF-004 | `syncPush` | sync | TC-OFF-004.1, TC-OFF-004.2 | S6 | Not started |
-| FR-OFF-005 | Conflict policies | M/R2 | UC-16 | US-OFF-005 | `syncPush`, `listConflicts`, `resolveConflict` | sync | TC-OFF-005.1, TC-OFF-005.2, TC-OFF-005.3 | S6 | Not started |
-| FR-OFF-006 | Tombstones and delete-vs-edit | M/R2 | UC-16 | US-OFF-006 | `syncPush` | sync | TC-OFF-006.1, TC-OFF-006.2 | S6 | Not started |
+| FR-OFF-003 | Automatic synchronisation | M/R2 | UC-15 | US-OFF-003 | `syncPush`, `syncPull` | sync | TC-OFF-003.1, TC-OFF-003.2, TC-OFF-003.3 | S6 | In progress |
+| FR-OFF-004 | Idempotent operations | M/R2 | UC-15 | US-OFF-004 | `syncPush` | sync | TC-OFF-004.1, TC-OFF-004.2 | S6 | In progress |
+| FR-OFF-005 | Conflict policies | M/R2 | UC-16 | US-OFF-005 | `syncPush`, `listConflicts`, `resolveConflict` | sync | TC-OFF-005.1, TC-OFF-005.2, TC-OFF-005.3 | S6 | In progress |
+| FR-OFF-006 | Tombstones and delete-vs-edit | M/R2 | UC-16 | US-OFF-006 | `syncPush` | sync | TC-OFF-006.1, TC-OFF-006.2 | S6 | In progress |
 | FR-OFF-007 | Sync status visibility | M/R2 | UC-15 | US-OFF-007 | — | sync | TC-OFF-007.1, TC-OFF-007.2 | S5 | In progress |
-| FR-OFF-008 | Resync recovery | M/R2 | UC-15 | US-OFF-008 | `getTripSnapshot`, `syncPull` | sync | TC-OFF-008.1, TC-OFF-008.2 | S6 | Not started |
-| FR-OFF-009 | Access revocation propagates | M/R2 | UC-15 | US-OFF-009 | `syncPull` | sync | TC-OFF-009.1, TC-OFF-009.2, TC-OFF-009.3 | S6 | Not started |
+| FR-OFF-008 | Resync recovery | M/R2 | UC-15 | US-OFF-008 | `getTripSnapshot`, `syncPull` | sync | TC-OFF-008.1, TC-OFF-008.2 | S6 | In progress |
+| FR-OFF-009 | Access revocation propagates | M/R2 | UC-15 | US-OFF-009 | `syncPull` | sync | TC-OFF-009.1, TC-OFF-009.2, TC-OFF-009.3 | S6 | In progress |
 | FR-OFF-010 | Web read cache | I/R4+ | UC-15 | US-OFF-010 | — | sync | TC-OFF-010.1 | — | Not started |
 | FR-AI-001 | AI opt-in and graceful absence | A/R3 | UC-19 | US-AI-001 | `getAiStatus`, `updateMyPreferences`, `getMyPreferences` | ai | TC-AI-001.1, TC-AI-001.2, TC-AI-001.3 | S11 | Not started |
 | FR-AI-002 | AI itinerary generation | A/R3 | UC-19 | US-AI-002 | `generateItinerary`, `getProposal` | ai | TC-AI-002.1, TC-AI-002.2, TC-AI-002.3 | S13 | Not started |
