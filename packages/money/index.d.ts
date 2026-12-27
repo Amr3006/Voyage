@@ -1,0 +1,71 @@
+export type Money = { currency: string; amountMinor: number };
+export type Method = "equal" | "percent" | "exact" | "shares";
+export type SplitInput = {
+  memberId: string;
+  amountMinor?: number;
+  percentBps?: number;
+  shares?: number;
+};
+export type Split = {
+  memberId: string;
+  shareMinor: number;
+  baseShareMinor: number;
+  weight: number | null;
+};
+export type Draft = {
+  title: string;
+  amount: Money;
+  paidByMemberId: string;
+  category: string;
+  expenseDate: string;
+  splitMethod: Method;
+  splits: SplitInput[];
+  notes?: string | null;
+};
+export type Expense = Omit<Draft, "splits"> & {
+  id: string;
+  tripId: string;
+  version: number;
+  baseAmount: Money;
+  splits: Split[];
+  deletedAt?: string | null;
+  pending?: boolean;
+  createdBy?: string;
+  itineraryItemId?: string | null;
+};
+export type Balance = {
+  memberId: string;
+  paid: Money;
+  owed: Money;
+  net: Money;
+  settled: Money;
+};
+export function split(
+  amount: number,
+  method: Method,
+  inputs: SplitInput[],
+): Split[];
+export function allocate(
+  amount: number,
+  weights: number[],
+  ids: string[],
+): number[];
+export function balances(
+  currency: string,
+  ids: string[],
+  expenses: Expense[],
+): Balance[];
+export function inputsOf(expense: Expense): SplitInput[];
+export function parseAmount(text: string, currency: string): number;
+export function decimal(value: number, currency: string): string;
+export function toBase(
+  amount: number,
+  rateScaled: number,
+  currency: string,
+  baseCurrency: string,
+): number;
+export function splitInputs(
+  method: Method,
+  rows: { memberId: string; value: string }[],
+  currency: string,
+): SplitInput[];

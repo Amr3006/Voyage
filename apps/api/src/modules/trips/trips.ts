@@ -1,3 +1,4 @@
+import { LedgerController } from "../ledger/controller";
 import { PlannerController } from "../itinerary/controller";
 import { GeoController, LocalCities, GeocodingProvider } from "../geo/geo";
 import {
@@ -109,6 +110,7 @@ class TripsController {
   controllers: [
     TripsController,
     Collaboration,
+    LedgerController,
     PlannerController,
     GeoController,
   ],

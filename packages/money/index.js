@@ -1,0 +1,158 @@
+function check(ok) {
+  if (!ok) throw new RangeError("Invalid split or amount");
+}
+function integer(n) {
+  check(Number.isSafeInteger(n) && n >= 0);
+  return BigInt(n);
+}
+function safe(n) {
+  const v = Number(n);
+  check(Number.isSafeInteger(v));
+  return v;
+}
+function allocate(amount, weights, ids) {
+  const total = integer(amount);
+  check(weights.length === ids.length && new Set(ids).size === ids.length);
+  const sum = weights.reduce((s, w) => s + integer(w), 0n);
+  check(sum > 0n);
+  const rows = weights.map((weight, i) => {
+    const n = total * BigInt(weight);
+    return { id: ids[i], share: n / sum, rem: n % sum };
+  });
+  const left = total - rows.reduce((s, r) => s + r.share, 0n);
+  const ranked = [...rows].sort((a, b) =>
+    a.rem === b.rem
+      ? a.id < b.id
+        ? -1
+        : a.id > b.id
+          ? 1
+          : 0
+      : a.rem > b.rem
+        ? -1
+        : 1,
+  );
+  for (let i = 0; i < Number(left); i++) ranked[i].share++;
+  return rows.map((r) => safe(r.share));
+}
+function exponent(currency) {
+  return new Intl.NumberFormat("en", {
+    style: "currency",
+    currency,
+  }).resolvedOptions().maximumFractionDigits;
+}
+function parseAmount(text, currency) {
+  const digits = exponent(currency);
+  const match = /^(\d{1,16})(?:\.(\d+))?$/.exec(text.trim());
+  if (!match || (match[2]?.length ?? 0) > digits)
+    throw new RangeError(
+      "Use up to " + digits + " decimal places for " + currency,
+    );
+  return safe(BigInt(match[1] + (match[2] ?? "").padEnd(digits, "0")));
+}
+function decimal(value, currency) {
+  const digits = exponent(currency);
+  const s = integer(Math.abs(value))
+    .toString()
+    .padStart(digits + 1, "0");
+  return (
+    (value < 0 ? "-" : "") +
+    (digits ? s.slice(0, -digits) + "." + s.slice(-digits) : s)
+  );
+}
+function toBase(amount, rateScaled, currency, baseCurrency) {
+  const n =
+    integer(amount) *
+    integer(rateScaled) *
+    10n ** BigInt(exponent(baseCurrency));
+  const d = 100000000n * 10n ** BigInt(exponent(currency));
+  const q = n / d,
+    r = (n % d) * 2n;
+  return safe(q + (r > d || (r === d && q % 2n === 1n) ? 1n : 0n));
+}
+function split(amount, method, inputs) {
+  check(integer(amount) > 0n && inputs.length > 0 && inputs.length <= 30);
+  const ids = inputs.map((i) => i.memberId);
+  check(new Set(ids).size === ids.length);
+  const key = {
+    equal: null,
+    exact: "amountMinor",
+    percent: "percentBps",
+    shares: "shares",
+  }[method];
+  check(key !== undefined);
+  const weights = inputs.map((i) => {
+    check(Object.keys(i).every((k) => k === "memberId" || k === key));
+    const w = key ? i[key] : 1;
+    check(integer(w) > 0n || method === "exact" || method === "percent");
+    return w;
+  });
+  const sum = weights.reduce((s, w) => s + BigInt(w), 0n);
+  if (method === "exact") check(sum === BigInt(amount));
+  if (method === "percent") check(sum === 10000n);
+  const shares = method === "exact" ? weights : allocate(amount, weights, ids);
+  return ids.map((memberId, i) => ({
+    memberId,
+    shareMinor: shares[i],
+    baseShareMinor: shares[i],
+    weight: method === "percent" || method === "shares" ? weights[i] : null,
+  }));
+}
+function balances(currency, ids, expenses) {
+  const rows = new Map();
+  function get(id) {
+    if (!rows.has(id)) rows.set(id, { paid: 0n, owed: 0n });
+    return rows.get(id);
+  }
+  ids.forEach(get);
+  for (const e of expenses) {
+    if (e.deletedAt) continue;
+    check(e.baseAmount.currency === currency);
+    get(e.paidByMemberId).paid += integer(e.baseAmount.amountMinor);
+    for (const part of e.splits)
+      get(part.memberId).owed += integer(part.baseShareMinor);
+  }
+  const money = (n) => ({ amountMinor: safe(n), currency });
+  return [...rows.keys()].sort().map((memberId) => {
+    const { paid, owed } = get(memberId);
+    return {
+      memberId,
+      paid: money(paid),
+      owed: money(owed),
+      settled: money(0n),
+      net: money(paid - owed),
+    };
+  });
+}
+function splitInputs(method, rows, currency) {
+  return rows.map(({ memberId, value }) => {
+    if (method === "equal") return { memberId };
+    if (method === "exact")
+      return { memberId, amountMinor: parseAmount(value, currency) };
+    if (method === "percent")
+      return { memberId, percentBps: parseAmount(value, "USD") };
+    check(/^\d+$/.test(value));
+    return { memberId, shares: Number(value) };
+  });
+}
+function inputsOf(expense) {
+  return expense.splits.map(({ memberId, shareMinor, weight }) => ({
+    memberId,
+    ...(expense.splitMethod === "exact"
+      ? { amountMinor: shareMinor }
+      : expense.splitMethod === "shares"
+        ? { shares: weight }
+        : expense.splitMethod === "percent"
+          ? { percentBps: weight }
+          : {}),
+  }));
+}
+module.exports = {
+  allocate,
+  split,
+  balances,
+  decimal,
+  parseAmount,
+  toBase,
+  inputsOf,
+  splitInputs,
+};

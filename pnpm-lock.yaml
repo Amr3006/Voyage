@@ -209,6 +209,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@voyage/money':
+        specifier: workspace:*
+        version: link:../../packages/money
       '@nestjs/common':
         specifier: 12.7.3
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -279,6 +282,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      fast-check:
+        specifier: 3.23.2
+        version: 3.23.2
       '@types/node':
         specifier: ^24
         version: 24.19.5
@@ -291,6 +297,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@voyage/money':
+        specifier: workspace:*
+        version: link:../../packages/money
       '@expo-google-fonts/fraunces':
         specifier: ^0.4
         version: 0.4.3
@@ -403,6 +412,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@voyage/money':
+        specifier: workspace:*
+        version: link:../../packages/money
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -471,11 +483,19 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/money: {}
+
   packages/permissions: {}
 
   packages/sync-protocol: {}
 
 packages:
+
+  pure-rand@6.1.0:
+    resolution: {integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==}
+
+  fast-check@3.23.2:
+    resolution: {integrity: sha512-h5+1OzzfCC3Ef7VbtKdcv7zsstUQwUDlYpUTvjeUsJAssPgLn7QzbboPtL5ro04Mq0rPOsMzl7q5hIbRs2wD1A==}
 
   2g@1.0.1:
     resolution: {integrity: sha512-+uViadKOS/wwR4pFu5g8TPn3QHpKqoX19JHCnp8k/3cLpImdcXozwvZA6Q/5PeW3AcU8neL8faaMidBcv7o8CA==}
@@ -4683,6 +4703,12 @@ packages:
         optional: true
 
 snapshots:
+
+  pure-rand@6.1.0: {}
+
+  fast-check@3.23.2:
+    dependencies:
+      pure-rand: 6.1.0
 
   2g@1.0.1(typescript@6.0.3):
     optionalDependencies:

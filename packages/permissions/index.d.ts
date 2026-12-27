@@ -1,5 +1,7 @@
 export type Role = "viewer" | "editor" | "owner";
 export type Action =
+  | "expense.read"
+  | "expense.write"
   | "trip.read"
   | "summary"
   | "members.list"

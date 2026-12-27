@@ -6,6 +6,7 @@ import { digest, Problem, invalid } from "../identity/security";
 import { MutationService } from "../trips/mutations";
 import { read } from "../trips/store";
 import { create, update } from "../trips/validation";
+import { createExpense, editExpense, getExpense } from "../ledger/ledger";
 import { getItem, plannerInputs } from "../itinerary/planner";
 
 export const operation = z
@@ -47,19 +48,23 @@ export const operation = z
     // Keep range checks, parent lookups and permissions inside each transaction.
     if (!o.patch) return;
     const schema =
-      o.entityType === "trip"
+      o.entityType === "expense"
         ? o.action === "create"
-          ? create
-          : update
-        : o.entityType === "itinerary_item"
+          ? createExpense
+          : editExpense
+        : o.entityType === "trip"
           ? o.action === "create"
-            ? plannerInputs.create
-            : o.action === "move"
-              ? plannerInputs.move
-              : plannerInputs.update
-          : o.entityType === "saved_place" && o.action === "create"
-            ? plannerInputs.save
-            : undefined;
+            ? create
+            : update
+          : o.entityType === "itinerary_item"
+            ? o.action === "create"
+              ? plannerInputs.create
+              : o.action === "move"
+                ? plannerInputs.move
+                : plannerInputs.update
+            : o.entityType === "saved_place" && o.action === "create"
+              ? plannerInputs.save
+              : undefined;
     if (schema && !schema.safeParse(o.patch).success)
       ctx.addIssue({
         code: "custom",
@@ -122,7 +127,9 @@ export async function replay(
                 : root
                   ? "trip.read"
                   : "trip.update"
-              : "planner.write",
+              : entityType === "expense"
+                ? "expense.write"
+                : "planner.write",
             true,
           );
     if (prior) return { ...prior.result.dto, status: "duplicate" };
@@ -134,6 +141,7 @@ export async function replay(
     )
       throw invalid();
     if (
+      entityType !== "expense" &&
       entityType !== "trip" &&
       entityType !== "itinerary_item" &&
       !(entityType === "saved_place" && action === "create")
@@ -143,10 +151,19 @@ export async function replay(
       mergedFields: string[] = [];
     if (baseVersion && trip) {
       const isTrip = entityType === "trip";
-      const current = isTrip ? trip : await getItem(db, tripId, entityId, true);
+      const current = isTrip
+        ? trip
+        : entityType === "expense"
+          ? await getExpense(db, tripId, entityId, true)
+          : await getItem(db, tripId, entityId, true);
       version = current.version;
       if (baseVersion > version) throw new Problem("VERSION_CONFLICT");
-      if (!isTrip && current.deletedAt && action !== "restore")
+      if (
+        !isTrip &&
+        entityType !== "expense" &&
+        current.deletedAt &&
+        action !== "restore"
+      )
         return await remember({
           opId,
           status: "rejected",
@@ -159,7 +176,9 @@ export async function replay(
         await db.query(
           isTrip
             ? "SELECT field_clocks FROM trips WHERE id=$1"
-            : "SELECT field_clocks FROM itinerary_items WHERE id=$1 AND trip_id=$2",
+            : entityType === "expense"
+              ? "SELECT field_clocks FROM expenses WHERE id=$1 AND trip_id=$2"
+              : "SELECT field_clocks FROM itinerary_items WHERE id=$1 AND trip_id=$2",
           isTrip ? [tripId] : [entityId, tripId],
         )
       ).rows[0].field_clocks;
@@ -168,6 +187,8 @@ export async function replay(
         clocks,
         action === "move" ? ["position"] : Object.keys(patch ?? {}),
       );
+      if (entityType === "expense" && current.deletedAt && action === "update")
+        decision.conflicts.push("deletedAt");
       if (decision.conflicts.length) {
         const conflictId = v7();
         await db.query(
@@ -200,6 +221,16 @@ export async function replay(
     if (root) {
       const created = await service.apply(db, user, { action: "create", body });
       if (created.replay) throw invalid();
+    } else if (entityType === "expense") {
+      if (action === "move") throw invalid();
+      await service.apply(db, user, {
+        action: "expense",
+        id: tripId,
+        entityId,
+        operation: action,
+        body,
+        etag,
+      });
     } else if (entityType === "trip") {
       if (action !== "update" && action !== "delete") throw invalid();
       await service.apply(db, user, { id: tripId, action, body, etag });

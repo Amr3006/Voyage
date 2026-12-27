@@ -90,5 +90,24 @@ export async function summary(db: PoolClient, user: string, id: string) {
  FROM itinerary_items WHERE trip_id=$1 AND deleted_at IS NULL`,
     [id, trip.startDate, trip.timezone],
   );
-  return { trip, ...counts };
+  const totals = (
+    await db.query(
+      `WITH ledger AS (SELECT id,paid_by_member_id,base_amount_minor FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL)
+ SELECT coalesce(sum(base_amount_minor),0) spent,coalesce(sum(base_amount_minor) FILTER(WHERE paid_by_member_id=m.id),0)-coalesce((SELECT sum(base_share_minor) FROM expense_splits JOIN ledger ON ledger.id=expense_id WHERE member_id=m.id),0) net,
+ (SELECT count(*)::int FROM sync_conflicts WHERE user_id=$2 AND trip_id=$1 AND status='open') conflicts FROM trip_members m LEFT JOIN ledger ON true WHERE m.trip_id=$1 AND m.user_id=$2 AND m.deleted_at IS NULL GROUP BY m.id`,
+      [id, user],
+    )
+  ).rows[0];
+  const money = (n: string) => ({
+    amountMinor: Number(n),
+    currency: trip.baseCurrency,
+  });
+  return {
+    trip,
+    ...counts,
+    spent: money(totals.spent),
+    openBalance: money(totals.net),
+    pendingSettlements: 0,
+    openConflicts: totals.conflicts,
+  };
 }

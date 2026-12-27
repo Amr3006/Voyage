@@ -87,6 +87,12 @@ export async function principal(header?: string) {
 }
 
 const catalogue = {
+  SPLIT_SUM_MISMATCH: [422, "Check split values and totals."],
+  CURRENCY_UNSUPPORTED: [422, "Use the trip currency."],
+  BASE_CURRENCY_LOCKED: [
+    409,
+    "The trip currency is locked while expenses exist.",
+  ],
   BATCH_TOO_LARGE: [413, "Batch too large."],
   OWNER_REQUIRED: [409, "Transfer ownership first."],
   MEMBER_NOT_IN_TRIP: [422, "Choose an active member."],

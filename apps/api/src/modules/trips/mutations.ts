@@ -1,3 +1,8 @@
+import {
+  writeExpense,
+  type LedgerCommand,
+  type LedgerResult,
+} from "../ledger/ledger";
 import { record } from "../../platform/changes";
 import { Injectable } from "@nestjs/common";
 import type { PoolClient } from "pg";
@@ -165,13 +170,19 @@ async function createTrip(
 
 @Injectable()
 export class MutationService {
+  async apply(
+    db: PoolClient,
+    user: string,
+    cmd: LedgerCommand,
+  ): Promise<LedgerResult>;
   async apply(db: PoolClient, user: string, cmd: Plan): Promise<PlanResult>;
   async apply(db: PoolClient, user: string, cmd: Command): Promise<Result>;
   async apply(
     db: PoolClient,
     user: string,
-    cmd: Command | Plan,
+    cmd: Command | Plan | LedgerCommand,
   ): Promise<Result | PlanResult> {
+    if (cmd.action === "expense") return writeExpense(db, user, cmd);
     if (cmd.action === "plan") return plan(db, user, cmd);
     if (cmd.action === "create") return createTrip(db, user, cmd.body, cmd.key);
     const id = z.uuid().parse(cmd.id);
@@ -188,6 +199,16 @@ export class MutationService {
       const patch = update.parse(cmd.body);
       const next = { ...trip, ...patch };
       validateRange(next);
+      if (
+        next.baseCurrency !== trip.baseCurrency &&
+        (
+          await db.query(
+            "SELECT 1 FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL LIMIT 1",
+            [id],
+          )
+        ).rowCount
+      )
+        throw new Problem("BASE_CURRENCY_LOCKED");
       if (cmd.undo && (!patch.startDate || !patch.endDate)) throw invalid();
       const clocks = Object.fromEntries(
         Object.keys(patch).map((k) => [k, trip.version + 1]),
@@ -272,6 +293,9 @@ export class Retention {
       );
       await db.query(
         "DELETE FROM sync_conflicts WHERE resolved_at<=now()-interval '90 days'",
+      );
+      await db.query(
+        "DELETE FROM expenses WHERE deleted_at<=now()-interval '90 days'",
       );
       await db.query(
         "DELETE FROM itinerary_items WHERE deleted_at<=now()-interval '90 days'",

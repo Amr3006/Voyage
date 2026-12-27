@@ -75,6 +75,7 @@ test(
         "003_collaboration",
         "004_planner",
         "005_sync",
+        "006_ledger",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
@@ -119,6 +120,7 @@ test(
               /itinerary-items\/[a-f0-9-]{36}/,
               "itinerary-items/{itemId}",
             )
+            .replace(/expenses\/[a-f0-9-]{36}/, "expenses/{expenseId}")
             .replace(/members\/[a-f0-9-]{36}/, "members/{memberId}")
             .replace(/^invitations\/[^/]+/, "invitations/{token}");
         const shape =
@@ -1122,6 +1124,20 @@ test(
             db.close();
           }
         },
+      );
+      await t.test(
+        "TC-EXP-001.2,002.3,004.1–3,005.3–4 TC-MEM-006 ledger lifecycle, conflicts and removal",
+        () =>
+          require("./ledger.cjs")({
+            request,
+            owner,
+            editor,
+            viewer,
+            other,
+            pool,
+            trip,
+            match,
+          }),
       );
     } finally {
       await app.close();

@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { expenses } from "../ledger/ledger";
 import { members, read } from "../trips/store";
 import { places, projection } from "../itinerary/planner";
 
@@ -17,6 +18,9 @@ export async function snapshot(
       ? { id: row.id, version: row.version, deletedAt: row.deletedAt }
       : row,
   );
+  const ledger = (await expenses(db, id, ids)).map((e) =>
+    e.deletedAt ? { id: e.id, version: e.version, deletedAt: e.deletedAt } : e,
+  );
   const saved = (await db.query(places + filter, args)).rows;
   const seq = Number(
     (await db.query("SELECT change_seq FROM trips WHERE id=$1", [id])).rows[0]
@@ -25,7 +29,7 @@ export async function snapshot(
   return {
     trip,
     members: people.data,
-    entities: { itinerary_item: items, saved_place: saved },
+    entities: { expense: ledger, itinerary_item: items, saved_place: saved },
     seq,
   };
 }

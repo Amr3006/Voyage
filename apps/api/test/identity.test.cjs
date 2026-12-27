@@ -41,7 +41,7 @@ test(
     await pool.query(readFileSync("sql/001_identity.sql", "utf8"));
     await pool.query(readFileSync("sql/002_trips.sql", "utf8"));
     await pool.query(readFileSync("sql/003_collaboration.sql", "utf8"));
-    for (const file of ["004_planner", "005_sync"])
+    for (const file of ["004_planner", "005_sync", "006_ledger"])
       await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
     const messages = [];
     app.get(MailPort).send = async (to, action, token) =>

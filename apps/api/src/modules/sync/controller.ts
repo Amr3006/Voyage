@@ -64,6 +64,7 @@ export class SyncController {
       const dependency = [
         op.tripId,
         op.entityId,
+        op.patch?.itineraryItemId,
         op.patch?.savedPlaceId,
         op.patch?.beforeItemId,
         op.patch?.afterItemId,
@@ -121,6 +122,30 @@ export class SyncController {
       if (!c) throw new Problem("NOT_FOUND");
       await read(db, user, c.trip_id, "trip.read", true);
       const opId = v7();
+      // A financial delete-versus-edit decision is a single restore with the edits.
+      if (
+        c.entity_type === "expense" &&
+        c.server_state.deletedAt &&
+        resolution !== "keep_theirs"
+      ) {
+        const restored = await this.service.apply(db, user, {
+          action: "expense",
+          id: c.trip_id,
+          entityId: c.entity_id,
+          operation: "restore",
+          body: mergedPatch ?? c.client_patch,
+          etag: '"' + c.server_version + '"',
+        });
+        await db.query(
+          "UPDATE sync_conflicts SET status='resolved',resolution=$2,resolved_at=now() WHERE id=$1",
+          [id, resolution],
+        );
+        return {
+          opId,
+          status: "applied",
+          entityVersion: restored.value?.version,
+        };
+      }
       const result: Result =
         resolution === "keep_theirs"
           ? { opId, status: "applied" }

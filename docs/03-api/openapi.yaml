@@ -5024,6 +5024,7 @@ components:
           - $ref: '#/components/schemas/Trip'
           - $ref: '#/components/schemas/Member'
           - $ref: '#/components/schemas/ItineraryItem'
+          - $ref: '#/components/schemas/Expense'
         type:
           type: string
           description: URI reference identifying the problem type
