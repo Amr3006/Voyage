@@ -7,6 +7,7 @@ export async function record(
   entity: string,
   deleted = false,
   profile = false,
+  payment?: { recipient: string; status: string },
 ) {
   const {
     rows: [{ seq }],
@@ -21,6 +22,6 @@ export async function record(
   );
   await db.query(
     "INSERT INTO outbox_events(aggregate_type,aggregate_id,event_type,payload) VALUES('trip',$1,'trip.changed',$2)",
-    [trip, { seq, entity, type, op, profile }],
+    [trip, { seq, entity, type, op, profile, payment }],
   );
 }

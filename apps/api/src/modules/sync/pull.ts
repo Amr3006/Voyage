@@ -1,3 +1,4 @@
+import { payments } from "../ledger/settlements";
 import type { PoolClient } from "pg";
 import { expenses } from "../ledger/ledger";
 import { members, read } from "../trips/store";
@@ -29,7 +30,12 @@ export async function snapshot(
   return {
     trip,
     members: people.data,
-    entities: { expense: ledger, itinerary_item: items, saved_place: saved },
+    entities: {
+      settlement: await payments(db, id, ids),
+      expense: ledger,
+      itinerary_item: items,
+      saved_place: saved,
+    },
     seq,
   };
 }

@@ -87,6 +87,10 @@ export async function principal(header?: string) {
 }
 
 const catalogue = {
+  SETTLEMENT_INVALID_STATE: [
+    409,
+    "This payment is no longer pending or you cannot make that decision.",
+  ],
   SPLIT_SUM_MISMATCH: [422, "Check split values and totals."],
   CURRENCY_UNSUPPORTED: [422, "Use the trip currency."],
   BASE_CURRENCY_LOCKED: [

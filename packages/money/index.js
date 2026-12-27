@@ -97,10 +97,10 @@ function split(amount, method, inputs) {
     weight: method === "percent" || method === "shares" ? weights[i] : null,
   }));
 }
-function balances(currency, ids, expenses) {
+function balances(currency, ids, expenses, payments = []) {
   const rows = new Map();
   function get(id) {
-    if (!rows.has(id)) rows.set(id, { paid: 0n, owed: 0n });
+    if (!rows.has(id)) rows.set(id, { paid: 0n, owed: 0n, settled: 0n });
     return rows.get(id);
   }
   ids.forEach(get);
@@ -111,15 +111,22 @@ function balances(currency, ids, expenses) {
     for (const part of e.splits)
       get(part.memberId).owed += integer(part.baseShareMinor);
   }
+  for (const p of payments) {
+    if (p.status !== "confirmed") continue;
+    check(p.amount.currency === currency);
+    const n = integer(p.amount.amountMinor);
+    get(p.fromMemberId).settled += n;
+    get(p.toMemberId).settled -= n;
+  }
   const money = (n) => ({ amountMinor: safe(n), currency });
   return [...rows.keys()].sort().map((memberId) => {
-    const { paid, owed } = get(memberId);
+    const { paid, owed, settled } = get(memberId);
     return {
       memberId,
       paid: money(paid),
       owed: money(owed),
-      settled: money(0n),
-      net: money(paid - owed),
+      settled: money(settled),
+      net: money(paid - owed + settled),
     };
   });
 }
@@ -265,3 +272,73 @@ module.exports.preview = preview;
 module.exports.methods = methods;
 module.exports.categories = categories;
 module.exports.expensePatch = expensePatch;
+
+// Partition into the maximum number of disjoint zero-sum groups. Descending
+// submasks containing the lowest bit give the reference tie-break order.
+function suggestions(rows, limit = 12) {
+  const nz = rows
+    .filter((r) => r.net.amountMinor !== 0)
+    .sort((a, b) => (a.memberId < b.memberId ? -1 : 1));
+  const n = nz.length,
+    transfers = [],
+    algorithm = n > Math.min(12, limit) ? "greedy" : "optimal";
+  check(
+    new Set(nz.map((r) => r.memberId)).size === n &&
+      nz.every(
+        (r) =>
+          Number.isSafeInteger(r.net.amountMinor) &&
+          r.net.currency === nz[0].net.currency,
+      ) &&
+      nz.reduce((s, r) => s + BigInt(r.net.amountMinor), 0n) === 0n,
+  );
+  function greedy(group) {
+    const creditors = [],
+      debtors = [];
+    for (const { memberId, net } of group)
+      (net.amountMinor > 0 ? creditors : debtors).push({
+        id: memberId,
+        left: Math.abs(net.amountMinor),
+      });
+    const rank = (a, b) => b.left - a.left || (a.id < b.id ? -1 : 1);
+    while (debtors.length) {
+      const d = debtors.sort(rank)[0],
+        c = creditors.sort(rank)[0],
+        amountMinor = Math.min(d.left, c.left);
+      transfers.push({
+        fromMemberId: d.id,
+        toMemberId: c.id,
+        amount: { amountMinor, currency: nz[0].net.currency },
+      });
+      d.left -= amountMinor;
+      c.left -= amountMinor;
+      if (!d.left) debtors.shift();
+      if (!c.left) creditors.shift();
+    }
+  }
+  if (algorithm === "greedy") greedy(nz);
+  else {
+    const size = 1 << n,
+      sums = [0n],
+      count = new Uint8Array(size),
+      choice = new Uint16Array(size);
+    for (let mask = 1; mask < size; mask++) {
+      const bit = mask & -mask,
+        rest = mask ^ bit;
+      sums[mask] =
+        sums[rest] + BigInt(nz[31 - Math.clz32(bit)].net.amountMinor);
+      if (sums[mask] !== 0n) continue;
+      for (let sub = rest; ; sub = (sub - 1) & rest) {
+        const group = sub | bit;
+        if (sums[group] === 0n && 1 + count[mask ^ group] > count[mask]) {
+          count[mask] = 1 + count[mask ^ group];
+          choice[mask] = group;
+        }
+        if (!sub) break;
+      }
+    }
+    for (let mask = size - 1; mask; mask ^= choice[mask])
+      greedy(nz.filter((_, i) => choice[mask] & (1 << i)));
+  }
+  return { algorithm, transfers };
+}
+module.exports.suggestions = suggestions;

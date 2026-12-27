@@ -76,6 +76,7 @@ test(
         "004_planner",
         "005_sync",
         "006_ledger",
+        "007_settlements",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
@@ -127,6 +128,7 @@ test(
               /itinerary-items\/[a-f0-9-]{36}/,
               "itinerary-items/{itemId}",
             )
+            .replace(/settlements\/[a-f0-9-]{36}/, "settlements/{settlementId}")
             .replace(/expenses\/[a-f0-9-]{36}/, "expenses/{expenseId}")
             .replace(/members\/[a-f0-9-]{36}/, "members/{memberId}")
             .replace(/^invitations\/[^/]+/, "invitations/{token}");
@@ -1195,6 +1197,18 @@ test(
             trip,
             match,
           }),
+      );
+      await t.test("TC-SET-002.1,003.2 payments and offline decisions", () =>
+        require("./payments.cjs")({
+          request,
+          owner,
+          editor,
+          viewer,
+          other,
+          pool,
+          trip,
+          match,
+        }),
       );
     } finally {
       await app.close();

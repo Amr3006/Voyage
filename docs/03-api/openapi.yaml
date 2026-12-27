@@ -5025,6 +5025,7 @@ components:
           - $ref: '#/components/schemas/Member'
           - $ref: '#/components/schemas/ItineraryItem'
           - $ref: '#/components/schemas/Expense'
+          - $ref: '#/components/schemas/Settlement'
         type:
           type: string
           description: URI reference identifying the problem type
@@ -7149,6 +7150,10 @@ components:
       type: object
       description: Record a payment.
       properties:
+        expectedCurrency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: Reject a queued payment if the trip currency has changed.
         id:
           type: string
           format: uuid

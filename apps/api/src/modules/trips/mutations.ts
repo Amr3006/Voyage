@@ -1,4 +1,9 @@
 import {
+  writePayment,
+  type PaymentCommand,
+  type PaymentResult,
+} from "../ledger/settlements";
+import {
   writeExpense,
   type LedgerCommand,
   type LedgerResult,
@@ -173,6 +178,11 @@ export class MutationService {
   async apply(
     db: PoolClient,
     user: string,
+    cmd: PaymentCommand,
+  ): Promise<PaymentResult>;
+  async apply(
+    db: PoolClient,
+    user: string,
     cmd: LedgerCommand,
   ): Promise<LedgerResult>;
   async apply(db: PoolClient, user: string, cmd: Plan): Promise<PlanResult>;
@@ -180,8 +190,9 @@ export class MutationService {
   async apply(
     db: PoolClient,
     user: string,
-    cmd: Command | Plan | LedgerCommand,
-  ): Promise<Result | PlanResult> {
+    cmd: Command | Plan | LedgerCommand | PaymentCommand,
+  ): Promise<Result | PlanResult | PaymentResult> {
+    if (cmd.action === "settlement") return writePayment(db, user, cmd);
     if (cmd.action === "expense") return writeExpense(db, user, cmd);
     if (cmd.action === "plan") return plan(db, user, cmd);
     if (cmd.action === "create") return createTrip(db, user, cmd.body, cmd.key);
@@ -203,7 +214,7 @@ export class MutationService {
         next.baseCurrency !== trip.baseCurrency &&
         (
           await db.query(
-            "SELECT 1 FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL LIMIT 1",
+            "SELECT 1 FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL UNION ALL SELECT 1 FROM settlements WHERE trip_id=$1 AND deleted_at IS NULL LIMIT 1",
             [id],
           )
         ).rowCount

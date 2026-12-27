@@ -93,7 +93,8 @@ export async function summary(db: PoolClient, user: string, id: string) {
   const totals = (
     await db.query(
       `WITH ledger AS (SELECT id,paid_by_member_id,base_amount_minor FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL)
- SELECT coalesce(sum(base_amount_minor),0) spent,coalesce(sum(base_amount_minor) FILTER(WHERE paid_by_member_id=m.id),0)-coalesce((SELECT sum(base_share_minor) FROM expense_splits JOIN ledger ON ledger.id=expense_id WHERE member_id=m.id),0) net,
+ SELECT coalesce(sum(base_amount_minor),0) spent,coalesce(sum(base_amount_minor) FILTER(WHERE paid_by_member_id=m.id),0)-coalesce((SELECT sum(base_share_minor) FROM expense_splits JOIN ledger ON ledger.id=expense_id WHERE member_id=m.id),0)+coalesce((SELECT sum(CASE WHEN from_member_id=m.id THEN amount_minor ELSE -amount_minor END) FROM settlements WHERE trip_id=$1 AND status='confirmed' AND deleted_at IS NULL AND m.id IN(from_member_id,to_member_id)),0) net,
+ (SELECT count(*)::int FROM settlements WHERE trip_id=$1 AND status='pending' AND deleted_at IS NULL) pending,
  (SELECT count(*)::int FROM sync_conflicts WHERE user_id=$2 AND trip_id=$1 AND status='open') conflicts FROM trip_members m LEFT JOIN ledger ON true WHERE m.trip_id=$1 AND m.user_id=$2 AND m.deleted_at IS NULL GROUP BY m.id`,
       [id, user],
     )
@@ -107,7 +108,7 @@ export async function summary(db: PoolClient, user: string, id: string) {
     ...counts,
     spent: money(totals.spent),
     openBalance: money(totals.net),
-    pendingSettlements: 0,
+    pendingSettlements: totals.pending,
     openConflicts: totals.conflicts,
   };
 }

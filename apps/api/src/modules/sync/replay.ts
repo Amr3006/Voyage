@@ -1,3 +1,4 @@
+import { payment, transition } from "../ledger/settlements";
 import type { PoolClient } from "pg";
 import { v7 } from "uuid";
 import { z } from "zod";
@@ -46,25 +47,34 @@ export const operation = z
   .superRefine((o, ctx) => {
     // Reject malformed commands before any operation in the batch commits.
     // Keep range checks, parent lookups and permissions inside each transaction.
+    if (
+      o.entityType === "settlement" &&
+      !["create", "update"].includes(o.action)
+    )
+      ctx.addIssue({ code: "custom", message: "Invalid settlement operation" });
     if (!o.patch) return;
     const schema =
-      o.entityType === "expense"
+      o.entityType === "settlement"
         ? o.action === "create"
-          ? createExpense
-          : editExpense
-        : o.entityType === "trip"
+          ? payment
+          : transition
+        : o.entityType === "expense"
           ? o.action === "create"
-            ? create
-            : update
-          : o.entityType === "itinerary_item"
+            ? createExpense
+            : editExpense
+          : o.entityType === "trip"
             ? o.action === "create"
-              ? plannerInputs.create
-              : o.action === "move"
-                ? plannerInputs.move
-                : plannerInputs.update
-            : o.entityType === "saved_place" && o.action === "create"
-              ? plannerInputs.save
-              : undefined;
+              ? create
+              : update
+            : o.entityType === "itinerary_item"
+              ? o.action === "create"
+                ? plannerInputs.create
+                : o.action === "move"
+                  ? plannerInputs.move
+                  : plannerInputs.update
+              : o.entityType === "saved_place" && o.action === "create"
+                ? plannerInputs.save
+                : undefined;
     if (schema && !schema.safeParse(o.patch).success)
       ctx.addIssue({
         code: "custom",
@@ -127,9 +137,11 @@ export async function replay(
                 : root
                   ? "trip.read"
                   : "trip.update"
-              : entityType === "expense"
-                ? "expense.write"
-                : "planner.write",
+              : entityType === "settlement"
+                ? "settlement.write"
+                : entityType === "expense"
+                  ? "expense.write"
+                  : "planner.write",
             true,
           );
     if (prior) return { ...prior.result.dto, status: "duplicate" };
@@ -141,6 +153,7 @@ export async function replay(
     )
       throw invalid();
     if (
+      entityType !== "settlement" &&
       entityType !== "expense" &&
       entityType !== "trip" &&
       entityType !== "itinerary_item" &&
@@ -149,7 +162,7 @@ export async function replay(
       throw new Problem("FORBIDDEN");
     let version = 0,
       mergedFields: string[] = [];
-    if (baseVersion && trip) {
+    if (baseVersion && trip && entityType !== "settlement") {
       const isTrip = entityType === "trip";
       const current = isTrip
         ? trip
@@ -221,6 +234,17 @@ export async function replay(
     if (root) {
       const created = await service.apply(db, user, { action: "create", body });
       if (created.replay) throw invalid();
+    } else if (entityType === "settlement") {
+      const saved = await service.apply(db, user, {
+        action: "settlement",
+        id: tripId,
+        entityId,
+        body,
+        decision:
+          action === "update" ? transition.parse(patch).decision : undefined,
+        etag: '"' + baseVersion + '"',
+      });
+      version = saved.value.version - 1;
     } else if (entityType === "expense") {
       if (action === "move") throw invalid();
       await service.apply(db, user, {

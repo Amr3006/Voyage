@@ -54,6 +54,7 @@ export function balances(
   currency: string,
   ids: string[],
   expenses: Expense[],
+  payments?: Settlement[],
 ): Balance[];
 export function inputsOf(expense: Expense): SplitInput[];
 export function parseAmount(text: string, currency: string): number;
@@ -94,3 +95,24 @@ export function preview(
   error?: string;
 };
 export function expensePatch(old: Expense, draft: Draft): Partial<Draft>;
+export type Transfer = {
+  fromMemberId: string;
+  toMemberId: string;
+  amount: Money;
+};
+export type Settlement = Transfer & {
+  id: string;
+  tripId: string;
+  settledOn: string;
+  version: number;
+  status: "pending" | "confirmed" | "cancelled" | "rejected";
+  note?: string | null;
+  method?: string | null;
+  confirmedAt?: string | null;
+  pending?: boolean;
+};
+export type Decision = "confirm" | "reject" | "cancel";
+export function suggestions(
+  rows: Pick<Balance, "memberId" | "net">[],
+  limit?: number,
+): { algorithm: "optimal" | "greedy"; transfers: Transfer[] };

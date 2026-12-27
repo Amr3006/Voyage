@@ -1,3 +1,4 @@
+import { checkLedgerRange } from "./settlements";
 import type { PoolClient } from "pg";
 import { v7 } from "uuid";
 import { z } from "zod";
@@ -134,9 +135,10 @@ export async function ledgerBalances(db: PoolClient, trip: Trip) {
     `WITH live AS (SELECT * FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL),
  paid AS (SELECT paid_by_member_id id,sum(base_amount_minor) n FROM live GROUP BY 1),
  owed AS (SELECT member_id id,sum(base_share_minor) n FROM live JOIN expense_splits s ON s.expense_id=live.id GROUP BY 1)
- SELECT m.id,coalesce(p.n,0) paid,coalesce(o.n,0) owed,t.change_seq FROM trip_members m JOIN trips t ON m.trip_id=t.id
- LEFT JOIN paid p ON p.id=m.id LEFT JOIN owed o ON o.id=m.id
- WHERE t.id=$1 AND (m.deleted_at IS NULL OR p.id IS NOT NULL OR o.id IS NOT NULL) ORDER BY m.id`,
+, flow AS (SELECT v.id,sum(v.amount) n FROM settlements s CROSS JOIN LATERAL (VALUES (s.from_member_id,s.amount_minor),(s.to_member_id,-s.amount_minor)) v(id,amount) WHERE s.trip_id=$1 AND s.status='confirmed' AND s.deleted_at IS NULL GROUP BY v.id)
+ SELECT m.id,coalesce(f.n,0) settled,coalesce(p.n,0) paid,coalesce(o.n,0) owed,t.change_seq FROM trip_members m JOIN trips t ON m.trip_id=t.id
+ LEFT JOIN flow f ON f.id=m.id LEFT JOIN paid p ON p.id=m.id LEFT JOIN owed o ON o.id=m.id
+ WHERE t.id=$1 AND (m.deleted_at IS NULL OR p.id IS NOT NULL OR o.id IS NOT NULL OR f.id IS NOT NULL) ORDER BY m.id`,
     [trip.id],
   );
   const money = (amountMinor: number) => ({
@@ -150,8 +152,8 @@ export async function ledgerBalances(db: PoolClient, trip: Trip) {
       memberId: r.id,
       paid: money(Number(r.paid)),
       owed: money(Number(r.owed)),
-      settled: money(0),
-      net: money(Number(r.paid) - Number(r.owed)),
+      settled: money(Number(r.settled)),
+      net: money(Number(r.paid) - Number(r.owed) + Number(r.settled)),
     })),
   };
 }
@@ -301,6 +303,7 @@ export async function writeExpense(
       ],
     );
   }
+  if (operation !== "delete") await checkLedgerRange(db, id);
   await record(db, id, user, "expense", eid, operation === "delete");
   await db.query(
     "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id,metadata) VALUES($1,$2,$3,'expense',$4,$5)",

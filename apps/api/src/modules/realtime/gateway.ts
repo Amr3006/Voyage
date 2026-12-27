@@ -192,6 +192,13 @@ export class Gateway {
             s.disconnect(true);
             continue;
           }
+          for (const e of events)
+            if (e.payment?.recipient === member.id)
+              s.emit("settlement.changed", {
+                tripId,
+                id: e.entity,
+                status: e.payment.status,
+              });
           for (const event of events)
             if (event.type === "member" && !event.profile) {
               const target = active.find((m) => m.id === event.entity);

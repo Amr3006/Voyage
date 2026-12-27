@@ -1,3 +1,5 @@
+import { listPayments } from "./settlements";
+import { suggestions, type Decision } from "@voyage/money";
 import {
   Controller,
   Get,
@@ -29,6 +31,78 @@ export class LedgerController {
     private sessions: Sessions,
     private mutations: MutationService,
   ) {}
+  @Get("settlements") payments(@Req() r: Request) {
+    return this.sessions.authorized(
+      r.headers.authorization,
+      async (db, user) => {
+        const t = await read(
+          db,
+          user,
+          z.uuid().parse(r.params.trip),
+          "expense.read",
+          true,
+        );
+        return listPayments(db, t.id, r.query);
+      },
+    );
+  }
+  @Get("settlement-suggestions") suggestions(@Req() r: Request) {
+    return this.sessions.authorized(
+      r.headers.authorization,
+      async (db, user) => {
+        const t = await read(
+          db,
+          user,
+          z.uuid().parse(r.params.trip),
+          "expense.read",
+          true,
+        );
+        const { balances, asOfSeq } = await ledgerBalances(db, t);
+        return { ...suggestions(balances), asOfSeq };
+      },
+    );
+  }
+  private async pay(r: Request, res: Response, decision?: Decision) {
+    const saved = await this.sessions.authorized(
+      r.headers.authorization,
+      (db, user) =>
+        this.mutations.apply(db, user, {
+          action: "settlement",
+          id: z.uuid().parse(r.params.trip),
+          entityId: decision ? z.uuid().parse(r.params.id) : undefined,
+          decision,
+          body: r.body,
+          etag: r.get("If-Match"),
+          key: r.get("Idempotency-Key"),
+        }),
+    );
+    if (saved.replay) res.set("Idempotency-Replayed", "true");
+    res
+      .set("ETag", '"' + saved.value.version + '"')
+      .status(saved.status)
+      .json(saved.value);
+  }
+  @Post("settlements") addPayment(@Req() r: Request, @Res() res: Response) {
+    return this.pay(r, res);
+  }
+  @Post("settlements/:id/confirm") confirm(
+    @Req() r: Request,
+    @Res() res: Response,
+  ) {
+    return this.pay(r, res, "confirm");
+  }
+  @Post("settlements/:id/reject") reject(
+    @Req() r: Request,
+    @Res() res: Response,
+  ) {
+    return this.pay(r, res, "reject");
+  }
+  @Post("settlements/:id/cancel") cancel(
+    @Req() r: Request,
+    @Res() res: Response,
+  ) {
+    return this.pay(r, res, "cancel");
+  }
   @Get("expenses") list(@Req() r: Request) {
     return this.sessions.authorized(r.headers.authorization, async (db, user) =>
       listExpenses(
