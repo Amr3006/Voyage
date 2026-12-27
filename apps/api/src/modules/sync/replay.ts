@@ -5,7 +5,8 @@ import { mergeFields } from "@voyage/sync-protocol";
 import { digest, Problem, invalid } from "../identity/security";
 import { MutationService } from "../trips/mutations";
 import { read } from "../trips/store";
-import { getItem } from "../itinerary/planner";
+import { create, update } from "../trips/validation";
+import { getItem, plannerInputs } from "../itinerary/planner";
 
 export const operation = z
   .strictObject({
@@ -40,7 +41,32 @@ export const operation = z
       (o.action !== "move" || o.entityType === "itinerary_item") &&
       (o.action !== "restore" ||
         ["expense", "itinerary_item"].includes(o.entityType)),
-  );
+  )
+  .superRefine((o, ctx) => {
+    // Reject malformed commands before any operation in the batch commits.
+    // Keep range checks, parent lookups and permissions inside each transaction.
+    if (!o.patch) return;
+    const schema =
+      o.entityType === "trip"
+        ? o.action === "create"
+          ? create
+          : update
+        : o.entityType === "itinerary_item"
+          ? o.action === "create"
+            ? plannerInputs.create
+            : o.action === "move"
+              ? plannerInputs.move
+              : plannerInputs.update
+          : o.entityType === "saved_place" && o.action === "create"
+            ? plannerInputs.save
+            : undefined;
+    if (schema && !schema.safeParse(o.patch).success)
+      ctx.addIssue({
+        code: "custom",
+        path: ["patch"],
+        message: "Invalid command",
+      });
+  });
 type Op = z.infer<typeof operation>;
 export type Result = {
   opId: string;

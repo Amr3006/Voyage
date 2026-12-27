@@ -1,5 +1,5 @@
 import type { Store } from "./store.ts";
-import { synchronize, Missing } from "./sync.ts";
+import { synchronize, InvalidBatch } from "./sync.ts";
 import type { Result } from "./replica.ts";
 type Vault = {
   getItemAsync(key: string): Promise<string | null>;
@@ -33,7 +33,10 @@ export async function request<T>(
       body: body ? JSON.stringify(body) : undefined,
     });
     if (res.status === 401) throw new Unauthorized();
-    if (res.status === 404) throw new Missing();
+    if (path === "sync/push" && (res.status === 422 || res.status === 413))
+      throw new InvalidBatch(
+        res.status === 413 ? "BATCH_TOO_LARGE" : "VALIDATION_FAILED",
+      );
     if (!res.ok) throw Error("Request failed");
     return res.status === 204 ? (undefined as T) : await res.json();
   } finally {

@@ -382,7 +382,8 @@ function Plan({
   const [lat, setLat] = useState(""),
     [lng, setLng] = useState("");
   const [notes, setNotes] = useState("");
-  const original = useRef(""),
+  const originalTitle = useRef(""),
+    original = useRef(""),
     editingVersion = useRef(0);
   const placesTab = tab === "Places";
   const list = useRef<FlatList>(null);
@@ -410,6 +411,7 @@ function Plan({
           title,
           notes === original.current ? undefined : notes,
           editingVersion.current,
+          originalTitle.current,
         );
       else store.addStop(id, title, day.trim() || null);
       reset();
@@ -486,9 +488,7 @@ function Plan({
           {write ? (
             <>
               <Field
-                label={
-                  placesTab ? "Place name" : edit ? "Rename stop" : "Stop title"
-                }
+                label={placesTab ? "Place name" : "Stop title"}
                 value={title}
                 change={setTitle}
               />
@@ -579,10 +579,11 @@ function Plan({
           {write && (
             <Button
               quiet
-              label={"Rename " + i.title}
+              label={"Edit " + i.title}
               act={() => {
                 setEdit(i.id);
                 setTitle(i.title);
+                originalTitle.current = i.title;
                 editingVersion.current = i.version;
                 original.current = i.notes ?? "";
                 setNotes(original.current);
@@ -749,18 +750,20 @@ function Journal({
       return;
     const timer = setTimeout(
       () => void discover(),
-      error ? 4000 : status.errors ? 10000 : 500,
+      Math.max(store.nextDelay(), error ? 4000 : 500),
     );
     return () => clearTimeout(timer);
   }, [status.count, status.errors, busy, isConnected, error]);
   const label =
-    (conflicts ? conflicts + " to review · " : "") +
-    statusLabel(
-      isConnected !== false && (reachable || busy || !!error),
-      busy,
-      !!error,
-      status,
-    );
+    conflicts && !busy && !error && isConnected
+      ? (conflicts === 1 ? "1 conflict" : conflicts + " conflicts") +
+        " · Review changes"
+      : statusLabel(
+          isConnected !== false && (reachable || busy || !!error),
+          busy,
+          !!error,
+          status,
+        );
   useEffect(() => {
     if (Platform.OS === "ios")
       AccessibilityInfo.announceForAccessibility(label);
@@ -943,7 +946,12 @@ function Journal({
         )}
       </View>
       {!!notice && (
-        <Pressable onPress={() => notify("")}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={notice + " Dismiss"}
+          style={{ padding: 14 }}
+          onPress={() => notify("")}
+        >
           <Text accessibilityRole="alert" style={s.text}>
             {notice} ×
           </Text>

@@ -828,6 +828,18 @@ test(
             deviceId,
             operations: [root, op("update", {})],
           });
+          await request(owner, "sync/push", 422, "POST", {
+            deviceId,
+            operations: [root, op("update", { notes: 123 }, 1)],
+          });
+          await request(owner, "sync/push", 413, "POST", {
+            deviceId,
+            operations: Array(101).fill(root),
+          });
+          await request(null, "sync/push", 401, "POST", {
+            deviceId,
+            operations: [root],
+          });
           assert.deepEqual(
             (await Promise.all([push([root]), push([root])]))
               .flat()
@@ -845,6 +857,24 @@ test(
             "rejected",
           );
           const create = op("create", { title: "Tea", itemType: "activity" });
+          const bad = v7();
+          const rejected = {
+            ...root,
+            opId: v7(),
+            entityId: bad,
+            tripId: bad,
+            patch: { ...root.patch, id: bad, endDate: "2089-01-01" },
+          };
+          assert.deepEqual(
+            (
+              await push([
+                rejected,
+                { ...create, tripId: bad, opId: v7() },
+                op("update", { title: "Missing" }, 1),
+              ])
+            ).map((r) => r.status),
+            ["rejected", "skipped", "rejected"],
+          );
           const notes = op("update", { notes: "one" }, 1);
           const edits = await push([
             create,
@@ -901,6 +931,51 @@ test(
           await app.get(Retention).purge();
           assert.equal((await pull(1)).resyncRequired, true);
           assert.equal((await pull(2)).resyncRequired, false);
+          // TC-OFF-006.2: restore eligibility ends before the tombstone horizon.
+          await push([op("delete", undefined, 7)]);
+          await pool.query(
+            "UPDATE itinerary_items SET deleted_at=now()-interval '89 days' WHERE id=$1",
+            [entityId],
+          );
+          await app.get(Retention).purge();
+          assert.equal(
+            (
+              await pool.query("SELECT 1 FROM itinerary_items WHERE id=$1", [
+                entityId,
+              ])
+            ).rowCount,
+            1,
+          );
+          assert.equal(
+            (await push([op("restore", undefined, 8)]))[0].errorCode,
+            "NOT_FOUND",
+          );
+          await pool.query(
+            "UPDATE itinerary_items SET deleted_at=now()-interval '91 days' WHERE id=$1",
+            [entityId],
+          );
+          await pool.query(
+            "UPDATE processed_operations SET created_at=now()-interval '31 days' WHERE op_id=$1",
+            [notes.opId],
+          );
+          await app.get(Retention).purge();
+          assert.equal(
+            (
+              await pool.query("SELECT 1 FROM itinerary_items WHERE id=$1", [
+                entityId,
+              ])
+            ).rowCount,
+            0,
+          );
+          assert.equal(
+            (
+              await pool.query(
+                "SELECT 1 FROM processed_operations WHERE op_id=$1",
+                [notes.opId],
+              )
+            ).rowCount,
+            0,
+          );
           await request(
             owner,
             "trips/" + tripId,

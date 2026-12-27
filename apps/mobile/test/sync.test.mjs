@@ -165,3 +165,109 @@ test("TC-OFF-009.3 clear every trip table without removing unrelated work", () =
   assert.equal(store.status().count, 1);
   db.close();
 });
+test("TC-OFF-005.2 notes-only edits never overwrite a concurrently renamed title", () => {
+  const { store, db } = connect();
+  store.apply(page, state);
+  store.rename("t", "s", "Original", "new notes", 3, "Original");
+  assert.deepEqual(store.batch()[0].patch, { notes: "new notes" });
+  db.close();
+});
+test("TC-OFF-003.2 malformed edits cannot poison independent operations", async () => {
+  const { InvalidBatch } = await import("../src/sync.ts");
+  const { store, db } = connect();
+  const bad = store.createTrip(draft),
+    good = store.createTrip(draft);
+  await synchronize(
+    store,
+    async (path, body) => {
+      if (path === "sync/push") {
+        if (body.operations.some((op) => op.tripId === bad))
+          throw new InvalidBatch("VALIDATION_FAILED");
+        return {
+          results: [
+            {
+              opId: body.operations[0].opId,
+              status: "applied",
+              entityVersion: 1,
+            },
+          ],
+        };
+      }
+      if (path === "sync/pull")
+        return { trips: [{ ...page, tripId: good }], newTripIds: [] };
+      if (path === "sync/conflicts") return { data: [] };
+      return { ...state, trip: { ...state.trip, id: good } };
+    },
+    () => {},
+  );
+  assert.equal(store.failures()[0].trip_id, bad);
+  assert.equal(store.status().count, 1);
+  assert.equal(store.cursors()[good], 3);
+  db.close();
+});
+test("TC-OFF-003.2 SIGKILL before and after acknowledgement commit", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(tmpdir() + "/ack-");
+  t.after(() => rmSync(dir, { recursive: true }));
+  for (let step = 1; step <= 4; step++) {
+    const file = dir + "/" + step;
+    const child = spawnSync(process.execPath, ["test/db.mjs", file], {
+      env: { ...process.env, ACK: "1", CRASH: String(step) },
+    });
+    assert.equal(child.signal, "SIGKILL", child.stderr.toString());
+    const { store, db } = connect(file);
+    assert.equal(store.trips().length, 1);
+    assert.equal(store.queued().length, step === 4 ? 0 : 1);
+    assert.equal(store.roots().size, step === 4 ? 0 : 1);
+    db.close();
+  }
+});
+test("TC-OFF-004.1 duplicate after a lost reply reveals newer remote changes", async () => {
+  const { store, db } = connect();
+  store.apply(page, state);
+  store.rename("t", "s", "Mine");
+  const [op] = store.batch();
+  store.retry();
+  const remote = {
+    ...state.entities.itinerary_item[0],
+    version: 5,
+    title: "Later",
+  };
+  store.apply({
+    ...page,
+    newCursor: 5,
+    changes: [
+      {
+        entityType: "itinerary_item",
+        entityId: "s",
+        op: "upsert",
+        data: remote,
+        version: 5,
+      },
+    ],
+  });
+  assert.equal(store.detail("t").items[0].title, "Mine");
+  await synchronize(
+    store,
+    async (path, body) => {
+      if (path === "sync/push")
+        return {
+          results: [{ opId: op.opId, status: "duplicate", entityVersion: 4 }],
+        };
+      if (path === "sync/pull") {
+        assert.equal(body.cursors.t, 0);
+        return { trips: [page], newTripIds: [] };
+      }
+      if (path === "sync/conflicts") return { data: [] };
+      return {
+        ...state,
+        seq: 5,
+        entities: { saved_place: [], itinerary_item: [remote] },
+      };
+    },
+    () => {},
+    true,
+  );
+  assert.equal(store.detail("t").items[0].title, "Later");
+  db.close();
+});

@@ -30,7 +30,12 @@ export function connect(file = ":memory:", user = "me", device = "device") {
 }
 if (process.env.CRASH) {
   const { store, arm } = connect(process.argv[2]);
-  if (process.env.EDIT) {
+  if (process.env.ACK) {
+    store.createTrip(draft);
+    const [op] = store.batch();
+    arm();
+    store.acknowledge([{ opId: op.opId, status: "applied", entityVersion: 1 }]);
+  } else if (process.env.EDIT) {
     store.seed({
       trip: { ...draft, id: "trip", version: 1, myRole: "editor" },
       members: [],

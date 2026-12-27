@@ -79,6 +79,10 @@ export class SyncController {
         failed.set(op.tripId + op.entityId, result.errorCode);
       results.push(result);
     }
+    const counts: Record<string, number> = {};
+    for (const result of results)
+      counts[result.status] = (counts[result.status] ?? 0) + 1;
+    console.info(JSON.stringify({ metric: "sync_ops_total", counts }));
     return { results, serverTime: new Date() };
   }
   @Get("conflicts")

@@ -92,6 +92,7 @@ const save = z.strictObject({
   note: z.string().max(5000).optional(),
   tags: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
 });
+export const plannerInputs = { create, update: details, move: slot, save };
 export const projection = `SELECT id,trip_id AS "tripId",day_date::text AS "dayDate",outside_day IS NOT NULL AS "outsideDates",position,item_type AS "itemType",title,notes,
 to_char(start_time,'HH24:MI') AS "startTime",to_char(end_time,'HH24:MI') AS "endTime",duration_minutes AS "durationMinutes",
 saved_place_id AS "savedPlaceId",location_name AS "locationName",lat,lng,

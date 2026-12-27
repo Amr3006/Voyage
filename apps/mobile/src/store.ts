@@ -295,16 +295,18 @@ export function openStore(
       name: string,
       notes?: string,
       base?: number,
+      originalTitle?: string,
     ) =>
       atomic(() => {
         writable(trip);
         const [item] = rows<Stop>("itinerary_item", trip, id);
         const patch = {
-          title: title.parse(name),
+          ...(originalTitle === name ? {} : { title: title.parse(name) }),
           ...(notes !== undefined
             ? { notes: z.string().max(5000).parse(notes) }
             : {}),
         };
+        if (!Object.keys(patch).length) return;
         if (item.version)
           enqueue(
             trip,

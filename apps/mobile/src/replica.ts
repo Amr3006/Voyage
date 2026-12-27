@@ -280,6 +280,10 @@ export function replica(
           )
             throw Error("Invalid result");
           db.run(sql`DELETE FROM outbox WHERE op_id=${e.op_id}`);
+          // A pull after a lost reply may have advanced past this operation
+          // while its optimistic patch was still covering a newer remote edit.
+          if (r.status === "duplicate")
+            db.run(sql`DELETE FROM sync_cursor WHERE trip_id=${e.trip_id}`);
           if (e.action === "restore") {
             db.run(
               sql`UPDATE outbox SET base_version=${r.entityVersion} WHERE trip_id=${e.trip_id} AND entity_id=${e.entity_id} AND status='queued' AND attempts=0`,
@@ -336,6 +340,16 @@ export function replica(
   }
   return {
     batch,
+    nextDelay: () => {
+      const [row] = db.all<{ due: string | null }>(
+        sql`SELECT min(coalesce(next_attempt_at,'')) due FROM outbox o WHERE status='queued' AND NOT EXISTS (SELECT 1 FROM outbox earlier WHERE earlier.trip_id=o.trip_id AND earlier.entity_id=o.entity_id AND earlier.entity_type=o.entity_type AND earlier.created_seq<o.created_seq)`,
+      );
+      return row.due === null
+        ? 60000
+        : row.due
+          ? Math.max(500, Date.parse(row.due) - Date.now())
+          : 500;
+    },
     retry,
     acknowledge,
     apply,
