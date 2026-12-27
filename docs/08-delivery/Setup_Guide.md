@@ -149,4 +149,12 @@ Use a fresh disposable emulator and test account, with no queued edits. Start th
 
 ## Base-currency ledger
 
-Use numbered migrations through 006 and the local workspace package @voyage/money. Use a disposable local cluster for tests. Existing mobile installations refresh their cursors on the first schema 3 open. In Expenses, enter an amount in major units. Equal uses participant IDs to break ties, exact entries must total the purchase, percentages must total 100 and shares must be positive integers. Confirm the preview before saving. On mobile, disconnect and create a trip and purchase together. Reconnect and compare the web list and balances. Review pending decisions in Details. Test restoration within 30 days. Cross-currency entry and settlement recording remain outside this slice.
+Use numbered migrations through 007 and the local workspace package @voyage/money. Use a disposable local cluster for tests. Existing mobile installations refresh their cursors on the first schema 4 open. In Expenses, enter an amount in major units. Equal uses participant IDs to break ties, exact entries must total the purchase, percentages must total 100 and shares must be positive integers. Confirm the preview before saving. On mobile, disconnect and create a trip and purchase together. Reconnect and compare the web list and balances. Review pending decisions in Details. Test restoration within 30 days. Cross-currency entry remains outside this slice.
+
+## Local settlement walkthrough
+
+1. Add a second account as editor. Create a 20.00 expense paid by the owner and split equally between the two travellers.
+2. As the second traveller, open Expenses and choose Use suggestion. Check the amount and recipient. Save only after exchanging money outside Voyage.
+3. Verify both nets remain unchanged while pending. As owner, choose Confirm receipt and check the names and amount. Check both nets reach zero and the payer sees the confirmation.
+4. Repeat with Reject payment or Cancel payment. Neither changes net amounts. To test offline, queue a payment on mobile, restart, then reconnect. Inspect Details after a competing decision.
+5. Run Chromium tests only against a disposable database migrated through 007. The planner test waits for the loopback rate window when needed. Screenshots are generated in apps/web/test-results.

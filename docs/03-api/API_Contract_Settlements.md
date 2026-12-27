@@ -64,7 +64,9 @@ Access: **viewer** · Success: **200** · Release: R2
 
 Access: **editor** · Success: **201** · Release: R2
 
-If the caller is the payee the settlement is created confirmed; otherwise pending.
+The caller must be a payment party with editor or owner access. The payee records a confirmed receipt and the payer records a pending payment. Both members must belong to this trip and be active. Send a stable Idempotency-Key on retries. The optional expectedCurrency protects against a change of trip currency before dispatch.
+
+Send a quoted If-Match version for a decision on a pending record. Only the payee can confirm or reject. The payer or owner can cancel. A stale version returns the current payment in Problem.current. Terminal records are immutable. Record a counter-payment for a correction.
 
 **Request body:** [SettlementCreate](#schema-settlementcreate)
 
@@ -273,6 +275,7 @@ Record a payment.
 | `fromMemberId` | `uuid` | ✓ |  |  |
 | `toMemberId` | `uuid` | ✓ |  |  |
 | `amountMinor` | `int` | ✓ | > 0, trip base currency | `3333` |
+| `expectedCurrency` | `cur` | | Must match the current trip currency if supplied | `USD` |
 | `method` | `str` |  |  | `cash` |
 | `note` | `str` |  |  |  |
 | `settledOn` | `date` | ✓ |  | `2027-04-19` |

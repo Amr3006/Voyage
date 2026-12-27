@@ -67,9 +67,9 @@
 | FR-EXP-006 | Expense list and analytics | I/R4+ | UC-10 | US-EXP-006 | `listExpenses` | ledger | TC-EXP-006.1, TC-EXP-006.2 | — | Not started |
 | FR-EXP-007 | CSV export | I/R4+ | UC-10 | US-EXP-007 | `exportExpensesCsv` | ledger | TC-EXP-007.1, TC-EXP-007.2 | — | Not started |
 | FR-EXP-008 | Receipt attachment | I/R4+ | UC-10 | US-EXP-008 | `updateExpense`, `requestDocumentUpload` | ledger | TC-EXP-008.1, TC-EXP-008.2 | — | Not started |
-| FR-SET-001 | Settlement suggestions | M/R2 | UC-11 | US-SET-001 | `getSettlementSuggestions` | ledger | TC-SET-001.1, TC-SET-001.2 | S8 | Not started |
-| FR-SET-002 | Record a settlement | M/R2 | UC-11 | US-SET-002 | `createSettlement`, `listSettlements` | ledger | TC-SET-002.1, TC-SET-002.2 | S8 | Not started |
-| FR-SET-003 | Confirm, reject, cancel | M/R2 | UC-11 | US-SET-003 | `confirmSettlement`, `rejectSettlement`, `cancelSettlement` | ledger | TC-SET-003.1, TC-SET-003.2, TC-SET-003.3 | S8 | Not started |
+| FR-SET-001 | Settlement suggestions | M/R2 | UC-11 | US-SET-001 | `getSettlementSuggestions` | ledger | TC-SET-001.1, TC-SET-001.2 | S8 | In progress |
+| FR-SET-002 | Record a settlement | M/R2 | UC-11 | US-SET-002 | `createSettlement`, `listSettlements` | ledger | TC-SET-002.1, TC-SET-002.2 | S8 | In progress |
+| FR-SET-003 | Confirm, reject, cancel | M/R2 | UC-11 | US-SET-003 | `confirmSettlement`, `rejectSettlement`, `cancelSettlement` | ledger | TC-SET-003.1, TC-SET-003.2, TC-SET-003.3 | S8 | In progress |
 | FR-SET-004 | Settlement reminders | I/R4+ | UC-18 | US-SET-004 | — | ledger | TC-SET-004.1, TC-SET-004.2 | — | Not started |
 | FR-BKG-001 | Bookings | I/R4+ | UC-13 | US-BKG-001 | `createBooking`, `getBooking`, `updateBooking`, `deleteBooking`, `listBookings` | travel-docs | TC-BKG-001.1, TC-BKG-001.2, TC-BKG-001.3 | — | Not started |
 | FR-BKG-002 | Bookings on timeline and map | I/R4+ | UC-13 | US-BKG-002 | `listBookings` | travel-docs | TC-BKG-002.1, TC-BKG-002.2 | — | Not started |

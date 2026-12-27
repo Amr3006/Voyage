@@ -497,3 +497,7 @@ The five routes are implemented for trips and planner data. Push supports trip c
 ## Local Sprint 7 extension
 
 The expense entity uses create, update, delete and restore through the ledger mutation service. Snapshots include entities.expense. Deleted entries in sync carry only id, version and deletedAt. A provisional payer or split ID is never valid on the wire. Use the confirmed trip member UUID. Money conflicts return the server expense and original client patch for review.
+
+## Sprint 8 payments
+
+Settlement creates carry SettlementCreate with a client ID and expectedCurrency. A transition is an update with a base version and a decision of confirm, reject or cancel. The same trip lock, permissions and version check apply to REST and replay. Conflicting decisions are rejected and the client pulls authoritative status. Payment records are never field-merged. Snapshot entities.settlement contains the history.

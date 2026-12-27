@@ -14,7 +14,7 @@ Done: …  Not done / carried over: …  Decisions: …  Surprises/defects: … 
 | Item | Value |
 |---|---|
 | Current phase | Phase 2 — implementation |
-| Current sprint | S7 — expense and balance verification |
+| Current sprint | S8 — settlement and MVP verification |
 | Measured velocity | **None yet** |
 | Open risks | See Risk_Register.md |
 | Open questions | See HANDOFF.md §Open questions |
@@ -114,3 +114,7 @@ OFF-003/004/005/006/008/009 address partition and replay risk R-02. Baseline at 
 ## 2026-12-27 — Sprint 6 audit and Sprint 7 ledger
 
 Rechecked the sync baseline and corrected oversized HTTP errors and replay key normalization in a65ce4a. EXP-001, EXP-002, EXP-004 and EXP-005 now have local implementations in 237eeae, 54339b2 and e600890. Mobile gates expense replay on confirmed trip membership. Both clients share input conversion, allocation and edit diffs. The API reads balances in one aggregate statement under the trip lock. Settlement effects remain zero pending S8. The RTM stays in progress pending device, installation and broader acceptance evidence. Retain the dedicated S8 and post-S13 refinement milestones.
+
+## 2026-12-27 — Sprint 8 local settlements and MVP review
+
+SET-001/002/003 use the shared suggestion algorithm, settlement permissions, locked mutation path and SQLite replay. Confirmed payments update balances and summaries. No payment provider is involved. The dedicated UI pass improved signed balances, comparison tables, pending decisions, keyboard focus, reduced motion, payment sheets and mobile accessibility semantics. Review caught an account footer style overlapping payment fields. Scope and regression evidence are in QA_Audit_Log. Physical-device and full MVP acceptance remain open. Keep the next dedicated refinement pass after S13.

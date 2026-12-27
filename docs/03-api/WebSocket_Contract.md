@@ -79,3 +79,7 @@ Membership is re-validated on every `trip:join`, on role/membership events (the 
 ## 8. Tests
 
 Two-client Playwright test (propagation ≤ 2 s p95 in CI-sized environment), join-without-membership refused, removal disconnects within 1 s, token expiry handling, hint coalescing, rate-limit enforcement, reconnect-then-pull consistency.
+
+## Sprint 8 payment notices
+
+After commit, the trip relay sends settlement.changed with tripId, id and status to an active recipient in the room. Pending and cancelled records notify the payee. Confirmed and rejected records notify the payer. The ordinary trip.changed hint triggers refresh for active travellers. Notices are best effort. The settlement list and sync pull remain authoritative when disconnected. The durable notification inbox remains R3.

@@ -8,7 +8,7 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 
 ## Local Sprint 7 surface
 
-Migration 006 enables unfiltered cursor paging, expense create, get, patch, delete, restore and balances. Owners and editors may request deleted rows. Use the trip currency and rate one. Send a stable client UUIDv7 and Idempotency-Key on create. Send a quoted version in If-Match on patch and delete. Restore also checks a supplied version. A stale write can return the latest expense in Problem.current. Changing the amount or method requires split inputs. Removed members may remain in historical balances by member ID. Settled is zero until the settlement lifecycle lands. Later filters, foreign currency, suggestions, export and budget operations remain roadmap items.
+Migration 006 enables unfiltered cursor paging, expense create, get, patch, delete, restore and balances. Owners and editors may request deleted rows. Use the trip currency and rate one. Send a stable client UUIDv7 and Idempotency-Key on create. Send a quoted version in If-Match on patch and delete. Restore also checks a supplied version. A stale write can return the latest expense in Problem.current. Changing the amount or method requires split inputs. Removed members may remain in historical balances by member ID. Migration 007 adds confirmed settlement effects and advisory suggestions. Later filters, foreign currency, export and budget operations remain roadmap items.
 
 ## Operations summary
 
