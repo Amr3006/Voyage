@@ -147,5 +147,45 @@ module.exports = async ({
     balances("USD", [a, b, c], [], local.store.settlements(id)),
   );
   assert.equal((await request(owner, base, 200)).data.length, 6);
+  const contested = await add(editor);
+  const outcomes = await Promise.all([
+    decide(owner, contested, "confirm", [200, 409]),
+    decide(editor, contested, "cancel", [200, 409]),
+  ]);
+  assert.equal(outcomes.filter((r) => r.version === 2).length, 1);
+  assert.equal(outcomes.filter((r) => r.code === "VERSION_CONFLICT").length, 1);
+  const history = [];
+  let cursor = null;
+  do {
+    const page = await request(
+      owner,
+      base +
+        "?limit=2" +
+        (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+      200,
+    );
+    history.push(...page.data);
+    cursor = page.page.nextCursor;
+  } while (cursor && history.length < 8);
+  assert.equal(new Set(history.map((p) => p.id)).size, 7);
+  assert.deepEqual(await report(), balances("USD", [a, b, c], [], history));
+  assert.equal(
+    (
+      await pool.query(
+        "SELECT count(*)::int n FROM audit_events WHERE entity_id=$1",
+        [contested.id],
+      )
+    ).rows[0].n,
+    2,
+  );
+  await request(owner, root, 409, "PATCH", { baseCurrency: "EUR" }, match(1));
+  await request(owner, root + "/archive", 200, "POST");
+  await add(editor, 409);
+  await request(owner, root + "/unarchive", 200, "POST");
+  await pool.query("UPDATE trip_members SET deleted_at=now() WHERE id=$1", [b]);
+  await sync();
+  assert.deepEqual(local.store.settlements(id), []);
+  await request(editor, base, 404);
+  await request(editor, root + "/settlement-suggestions", 404);
   local.db.close();
 };

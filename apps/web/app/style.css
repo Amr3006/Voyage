@@ -14,7 +14,7 @@ main {
   grid-template-columns: 1fr 1fr;
   min-height: 100svh;
 }
-section {
+section:not(.ledger, .paybook) {
   position: relative;
   display: grid;
   align-items: center;
@@ -179,7 +179,7 @@ text {
   fill: currentColor;
   font-size: 19px;
 }
-footer {
+aside > footer {
   position: absolute;
   left: 9%;
   bottom: 9%;
@@ -199,7 +199,7 @@ h2 {
   main {
     display: block;
   }
-  section {
+  section:not(.ledger, .paybook) {
     min-height: 100svh;
     padding: 112px 7% 56px;
   }
@@ -209,5 +209,15 @@ h2 {
   }
   aside {
     display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

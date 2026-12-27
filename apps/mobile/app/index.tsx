@@ -480,7 +480,9 @@ function SettleUp({
   ];
   return (
     <View style={s.card}>
-      <Text style={s.heading}>Settle up</Text>
+      <Text accessibilityRole="header" style={s.heading}>
+        Settle up
+      </Text>
       {write && others.length > 0 && (
         <Button label="Record payment" act={() => open()} />
       )}
@@ -561,6 +563,7 @@ function SettleUp({
       {form && write && (
         <Modal
           animationType="none"
+          accessibilityViewIsModal
           presentationStyle="pageSheet"
           onRequestClose={() => set(undefined)}
         >
@@ -845,14 +848,17 @@ function ExpenseBook({
           />
         </View>
       )}
-      <Text style={s.heading}>Balances · {currency}</Text>
+      <Text accessibilityRole="header" style={s.heading}>
+        Balances · {currency}
+      </Text>
       {rows.some((e) => e.pending) && (
         <Text style={s.pending}>
           Local estimate · Check pending edits in Sync
         </Text>
       )}
       <Text style={s.meta}>
-        Positive balances are owed money. Negative balances owe money.
+        A positive net means you’re owed money. A negative net means you owe
+        money.
       </Text>
       {report.map((b) => (
         <View key={b.memberId} style={s.card}>

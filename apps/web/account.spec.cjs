@@ -375,18 +375,51 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a t
     await page.getByLabel("Expense title").fill("Ferry");
     await page.getByLabel("Amount ·").fill("20");
     await click(page, "Save expense");
-    await click(other, "Use suggestion");
+    await other.setViewportSize({ width: 375, height: 780 });
+    await other.emulateMedia({ reducedMotion: "reduce" });
+    const suggestion = other.getByRole("button", { name: "Use suggestion" });
+    await suggestion.focus();
+    await other.keyboard.press("Enter");
+    await expect(
+      other.getByRole("dialog", { name: "Record payment" }),
+    ).toBeVisible();
+    await other.keyboard.press("Escape");
+    await expect(suggestion).toBeFocused();
+    await other.keyboard.press("Enter");
+    await other.screenshot({ path: "test-results/payment-mobile.png" });
+    await other.getByText("Method and note (optional)").click();
+    const note = other.getByLabel("Payment note (optional)");
+    await note.fill("Ferry");
+    const noteBox = await note.boundingBox();
+    const saveBox = await other
+      .getByRole("button", { name: "Save payment" })
+      .boundingBox();
+    expect(saveBox.y).toBeGreaterThanOrEqual(noteBox.y + noteBox.height);
+    await expect(other.getByRole("dialog")).toHaveJSProperty("scrollLeft", 0);
+
     await expect(other.getByLabel("Payment amount")).toHaveValue(/^10(\.0+)?$/);
     await audit(other);
     await click(other, "Save payment");
     await expect(other.getByText("Awaiting confirmation")).toBeVisible();
     await expect(page.locator(".ledger aside")).toContainText("Net +10");
+    await expect(
+      page.getByRole("button", { name: "Confirm receipt" }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: "test-results/payment-pending.png",
+      fullPage: true,
+    });
     page.once("dialog", (d) => d.accept());
     await click(page, "Confirm receipt");
     await expect(other.getByText("All settled")).toBeVisible();
     await expect(other.getByText("Payment confirmed.")).toBeVisible();
     await expect(other.locator(".ledger aside")).toContainText("Settled 10");
+    await page.getByText("Compare balances").click();
+    await expect(
+      page.getByRole("table", { name: "Amounts in EUR" }),
+    ).toBeVisible();
     await audit(page);
+    await other.setViewportSize({ width: 1280, height: 720 });
     await click(page, "Overview");
     await click(other, "Overview");
     await click(page, "Edit trip");

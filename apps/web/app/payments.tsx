@@ -140,7 +140,10 @@ export function Payments({
     <div className="ledger-grid">
       <aside>
         <h3>Balances · {currency}</h3>
-        <p>Positive balances are owed money. Negative balances owe money.</p>
+        <p>
+          A positive net means you’re owed money. A negative net means you owe
+          money.
+        </p>
         {rows.map((b) => {
           const n = b.net.amountMinor;
           return (
@@ -169,8 +172,40 @@ export function Payments({
             </article>
           );
         })}
+        <details>
+          <summary>Compare balances</summary>
+          <div
+            className="balance-table"
+            role="region"
+            tabIndex={0}
+            aria-label="Balance comparison"
+          >
+            <table>
+              <caption>Amounts in {currency}</caption>
+              <thead>
+                <tr>
+                  {["Member", "Paid", "Owed", "Settled", "Net"].map((label) => (
+                    <th scope="col" key={label}>
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((b) => (
+                  <tr key={b.memberId}>
+                    <th scope="row">{name(b.memberId)}</th>
+                    {(["paid", "owed", "settled", "net"] as const).map((k) => (
+                      <td key={k}>{decimal(b[k].amountMinor, currency)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </aside>
-      <section className="paybook">
+      <section className="paybook" aria-label="Payments">
         <header>
           <h3>Settle up</h3>
           {write && others.length > 0 && (
@@ -214,7 +249,7 @@ export function Payments({
             )}
           </article>
         ))}
-        <h4>
+        <h4 aria-live="polite">
           {plan.transfers.length
             ? "Suggested payments"
             : pending.length
@@ -322,22 +357,25 @@ export function Payments({
                 onChange={(e) => set({ ...form, date: e.target.value })}
               />
             </label>
-            <label>
-              Method (optional)
-              <input
-                maxLength={100}
-                value={form.method}
-                onChange={(e) => set({ ...form, method: e.target.value })}
-              />
-            </label>
-            <label>
-              Payment note (optional)
-              <input
-                maxLength={5000}
-                value={form.note}
-                onChange={(e) => set({ ...form, note: e.target.value })}
-              />
-            </label>
+            <details>
+              <summary>Method and note (optional)</summary>
+              <label>
+                Method (optional)
+                <input
+                  maxLength={100}
+                  value={form.method}
+                  onChange={(e) => set({ ...form, method: e.target.value })}
+                />
+              </label>
+              <label>
+                Payment note (optional)
+                <input
+                  maxLength={5000}
+                  value={form.note}
+                  onChange={(e) => set({ ...form, note: e.target.value })}
+                />
+              </label>
+            </details>
             <p>
               {form.received
                 ? "Receipt will immediately update balances."

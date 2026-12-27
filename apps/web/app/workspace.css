@@ -439,6 +439,7 @@
   flex-wrap: wrap;
 }
 .ledger footer {
+  position: static;
   justify-content: flex-start;
   margin-top: 14px;
 }
@@ -551,10 +552,81 @@
 .ledger dialog label {
   display: grid;
   gap: 5px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 .ledger button:focus-visible,
 .ledger summary:focus-visible {
   outline: 3px solid #9b5328;
   outline-offset: 3px;
+}
+.balance-table {
+  overflow: auto;
+  margin-top: 12px;
+}
+.balance-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.balance-table th,
+.balance-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.balance-table th:first-child {
+  text-align: left;
+}
+.balance-table caption {
+  text-align: left;
+  color: var(--muted);
+}
+.workspace .ledger :is(summary, button) {
+  min-height: 44px;
+}
+.workspace .ledger summary {
+  padding-block: 12px;
+}
+.ledger :is(aside, article, form, label) {
+  min-width: 0;
+}
+.workspace .paybook > header button {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 560px) {
+  .ledger-grid .paybook {
+    padding: 4px 0;
+  }
+  .ledger dialog form {
+    padding: 16px;
+  }
+  .ledger dialog :is(input, select) {
+    min-width: 0;
+    width: 100%;
+  }
+  .workspace .trip-tabs {
+    column-gap: 16px;
+  }
+}
+
+.workspace .ledger dialog form {
+  margin: 0;
+  gap: 12px;
+}
+.ledger dialog :is(h3, p, footer, input, select) {
+  margin: 0;
+}
+.ledger dialog p {
+  font-size: 14px;
+}
+.ledger dialog details label {
+  margin-top: 10px;
+}
+.ledger dialog summary {
+  color: var(--ink);
+}
+.ledger .paybook h3 {
+  margin: 6px 0;
 }
