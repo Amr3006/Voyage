@@ -422,3 +422,88 @@
 .invitation button {
   margin: 10px 12px 0 0;
 }
+.workspace .trip-tabs {
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.ledger {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ledger :is(header, footer, fieldset div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ledger footer {
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+.ledger :is(form, aside) {
+  background: var(--paper);
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.ledger-grid,
+.ledger-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+  align-items: start;
+  margin-block: 18px;
+}
+.ledger article {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.ledger p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.ledger fieldset {
+  border: 1px solid var(--line);
+  margin: 16px 0;
+  padding: 12px;
+  min-width: 0;
+}
+.ledger fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workspace .ledger fieldset input {
+  width: 7em;
+}
+.workspace .ledger input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+.ledger summary {
+  cursor: pointer;
+}
+.workspace .ledger button {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.workspace .ledger > header button,
+.workspace .ledger form footer button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ledger button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.workspace .ledger aside {
+  display: block;
+  color: var(--ink);
+  overflow: visible;
+}

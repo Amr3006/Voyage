@@ -471,6 +471,23 @@ test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-00
       .getByRole("button", { name: new RegExp(trip.title) })
       .first()
       .click();
+    await btn("Expenses").click();
+    await btn("Add expense").click();
+    await page.getByLabel("Expense title").fill("Taxi");
+    await page.getByLabel("Amount ·").fill("12");
+    await page.getByLabel("Split method").selectOption("percent");
+    await page.locator(".ledger fieldset input[inputmode]").fill("100");
+    await audit();
+    await btn("Save expense").click();
+    await expect(page.locator(".ledger aside")).toContainText("Paid 12");
+    await btn("Edit expense").click();
+    await page.getByLabel("Expense title").fill("Taxi ride");
+    await btn("Save expense").click();
+    await expect(page.getByText("Taxi ride", { exact: true })).toBeVisible();
+    page.once("dialog", (d) => d.accept());
+    await btn("Delete expense").click();
+    await btn("Restore expense").click();
+    await expect(btn("Edit expense")).toBeVisible();
     await btn("Day planner").click();
     await expect(page.locator(".rail button")).toHaveCount(8);
     await btn("Add stop").click();

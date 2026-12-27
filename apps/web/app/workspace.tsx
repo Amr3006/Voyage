@@ -1,3 +1,4 @@
+import { Ledger } from "./ledger";
 import { Planner } from "./planner";
 import { io } from "socket.io-client";
 import { Invitation } from "./invitation";
@@ -74,7 +75,7 @@ function variant(trip: Trip) {
     3
   );
 }
-async function api<T>(
+export async function api<T>(
   token: string,
   path: string,
   method = "GET",
@@ -90,6 +91,10 @@ async function api<T>(
       Authorization: "Bearer " + token,
       "Content-Type": "application/json",
       "X-Voyage-CSRF": "1",
+      ...(method === "POST" &&
+        path.endsWith("/expenses") &&
+        body &&
+        "id" in body && { "Idempotency-Key": String(body.id) }),
       ...(version && { "If-Match": '"' + version + '"' }),
       ...(undo && { "X-Voyage-Undo-Dates": "1" }),
     },
@@ -135,7 +140,7 @@ export function Workspace({
   const [notice, setNotice] = useState("");
   const [view, setView] = useState<View | null>(null);
   const [edit, setEdit] = useState<Trip | boolean>(false);
-  const [planning, setPlanning] = useState(false);
+  const [planning, setPlanning] = useState<boolean | "expenses">(false);
   const [grid, setGrid] = useState(false);
   const [revision, reload] = useState(0);
   const [undo, setUndo] = useState<Trip | null>(null);
@@ -483,11 +488,29 @@ export function Workspace({
               >
                 Overview
               </button>
-              <button aria-pressed={planning} onClick={() => setPlanning(true)}>
+              <button
+                aria-pressed={planning === true}
+                onClick={() => setPlanning(true)}
+              >
                 Day planner
               </button>
+              <button
+                aria-pressed={planning === "expenses"}
+                onClick={() => setPlanning("expenses")}
+              >
+                Expenses
+              </button>
             </nav>
-            {planning ? (
+            {planning === "expenses" ? (
+              <Ledger
+                key={trip.id}
+                trip={trip}
+                people={view.members}
+                token={token}
+                online={online}
+                api={api}
+              />
+            ) : planning ? (
               <Planner
                 key={trip.id}
                 trip={trip}
