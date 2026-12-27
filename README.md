@@ -53,7 +53,7 @@ Release labels indicate the earliest available capability. Shared endpoints and 
 | Database tables | 32 |
 | Defined test cases | 280 requirement-derived + 20 cross-cutting + 43 non-functional + 22 executed database tests |
 | ADRs | 10 |
-| Planned sprints | 14 planning targets (MVP through S8) |
+| Planned sprints | 15 planning targets including S8.5 Alpine White before S9 |
 
 ## What was actually verified in Phase 1 (and what was not)
 

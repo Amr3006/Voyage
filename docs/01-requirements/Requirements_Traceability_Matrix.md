@@ -1,5 +1,7 @@
 # Requirements Traceability Matrix
 
+S8.5 consolidates product-wide redesign between S8 and S9 under existing stories, including A11Y-001. Story assignments and acceptance statuses stay unchanged. See Sprint_Planning and QA_Audit_Log.
+
 > A dash in the sprint column marks unscheduled work, including later extensions of shared rules. Status values: **Not started** (no implementation exists in Phase 1), **Specified** (documented only). Tests are *defined*, not executed, except the database DDL tests noted in [QA_Audit_Log.md](../07-quality-assurance/QA_Audit_Log.md).
 
 ## 1. Functional requirements

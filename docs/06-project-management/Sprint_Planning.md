@@ -1,6 +1,6 @@
 # Sprint Planning
 
-> **Status:** S8 local implementation is under verification. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
+> **Status:** S8.5 in progress. S8 acceptance remains open. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
 
 ## 1. Working agreements
 
@@ -24,6 +24,7 @@
 | S6 | R2 | Replay, conflicts, recovery and revocation | OFF-003, OFF-004, OFF-005, OFF-006, OFF-008, OFF-009 |
 | S7 | R2 | Base-currency expenses and balances | EXP-001, EXP-002, EXP-004, EXP-005 |
 | S8 | R2 | Settlement lifecycle and MVP verification | SET-001, SET-002, SET-003 |
+| S8.5 | R2 | Alpine White redesign | Cross-cutting work across existing stories |
 | S9 | R3 | Google linking, privacy and audit | AUTH-003, AUTH-005, USR-004, AUD-001 |
 | S10 | R3 | Notes, lists, routing, notifications and FX | NOT-001, CHK-001, MAP-003, NTF-001, EXP-003 |
 | S11 | R3 | AI consent, budgets and context protection | AI-001, AI-011, AI-012 |
@@ -32,10 +33,15 @@
 
 These are sequencing targets. At planning, split oversized groups across additional iterations using measured capacity. Record any reassignment in the backlog and matrix before commitment. S3 starts with a role-protected invite and S4 starts with one editable day. Do not hold back a working increment to complete the entire group.
 
-## Dedicated UI/UX refinement milestones
+## S8.5 — Major UI/UX redesign
 
-- **Sprint 8, MVP refinement.** Reserve a separate review and implementation pass before MVP verification. Walk through account, trips, invitations, planning, maps, offline recovery, conflict decisions and the ledger on mobile and web. Test large text, keyboard paths, contrast, reduced motion, VoiceOver and TalkBack. Record screenshots, task outcomes, remaining defects and regression evidence.
-- **After Sprint 13, flagship refinement.** Schedule a dedicated pass across the complete journey including AI consent, proposals, corrections and non-AI alternatives. Review responsive layouts, typography, navigation, content and performance against the established design system. Repeat usability and accessibility checks after fixes. Record outstanding gaps before release decisions.
+1. Audit S8 journeys and capture baseline desktop, narrow web and mobile views using isolated fixtures.
+2. Build Alpine White tokens, local imagery, type hierarchy and reusable navigation, fields, feedback and actions.
+3. Apply to account, profile, trips, members, invitations, planning, maps, expenses, settlements, sync, conflict decisions and recovery wherever implemented.
+4. Compare renders, exercise empty, pending, offline, denied and recovery paths. Verify focus, reduced motion, contrast, large text, screen readers and layout across Chromium, Android and iOS.
+5. Require unchanged permissions, money results, persistence and replay. Record test and build evidence, before/after captures and open defects before S9 review.
+
+This is the sole product-wide design sprint. Future features include their own accessibility and interaction checks using this system. All S8 release checks remain in force.
 
 ## S0 — Foundations (detailed)
 

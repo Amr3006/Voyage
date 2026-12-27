@@ -118,3 +118,7 @@ Rechecked the sync baseline and corrected oversized HTTP errors and replay key n
 ## 2026-12-27 — Sprint 8 local settlements and MVP review
 
 SET-001/002/003 use the shared suggestion algorithm, settlement permissions, locked mutation path and SQLite replay. Confirmed payments update balances and summaries. No payment provider is involved. The dedicated UI pass improved signed balances, comparison tables, pending decisions, keyboard focus, reduced motion, payment sheets and mobile accessibility semantics. Review caught an account footer style overlapping payment fields. Scope and regression evidence are in QA_Audit_Log. Physical-device and full MVP acceptance remain open. Keep the next dedicated refinement pass after S13.
+
+## 2026-12-27 · S8.5 scope decision
+
+Owner consolidated remaining S8 and post-S13 design work into one Alpine White sprint before S9. This supersedes both dates in earlier log entries. Preserve S8 evidence and open pilot checks. Future features, including AI journeys, retain feature-specific usability and accessibility acceptance.

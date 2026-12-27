@@ -9,7 +9,7 @@
 | Release | Target | Stories | Outcome |
 |---|---|---|---|
 | R1 | S0–S4 | 32 | Online collaboration |
-| R2 | S5–S8 | 16 | Offline mobile and shared ledger, MVP pilot |
+| R2 | S5–S8.5 | 16 | Offline mobile and shared ledger, MVP pilot |
 | R3 | S9–S13 | 16 | Flagship release |
 | R4+ | — | 48 | Post-MVP improvements, unscheduled |
 
@@ -27,6 +27,7 @@ Release labels indicate the earliest available capability. Shared endpoints and 
 | S3–S4 | Two browsers plan a day on the same map | Verify invite binding, immediate removal and reconnection without presence |
 | S5–S6 | Create a trip offline, restart and sync a dependent item | Simulate lost responses, conflicts, revoked access and expired cursors |
 | S7–S8 | Split a bill and confirm a settlement offline and online | Reconcile after replay, test recovery and complete R2 checks before pilot |
+| S8.5 | Alpine White across existing clients | Review visual, accessibility and workflow evidence before S9 |
 | S9–S10 | Link Google, add notes, route stops and convert expenses | Review privacy, account deletion and cross-runtime FX vectors |
 | S11–S13 | Review and approve an AI itinerary edit | Pass safety, grounding, AI-off, accessibility and operational gates |
 | R4+ | Select improvements from observed friction | Define dependencies, acceptance tests and capacity before scheduling |
@@ -44,7 +45,7 @@ Confirm the database and compiler at first use, map licensing by S4, mobile devi
 ```mermaid
 flowchart TD
   A["R1 · Online collaboration · 32 stories<br/>S0–S2 · Foundations, identity and trips<br/>S3–S4 · Invitations, live planning and maps"]
-  B["R2 · Offline mobile and ledger · 16 more<br/>S5–S6 · Local edits, sync and recovery<br/>S7–S8 · Expenses and settlements"]
+  B["R2 · Offline mobile and ledger · 16 more<br/>S5–S6 · Local edits, sync and recovery<br/>S7–S8 · Expenses and settlements<br/>S8.5 · Alpine White"]
   C["MVP pilot · 48 stories<br/>Test accounts only"]
   D["R3 · Flagship · 16 more<br/>S9–S10 · Privacy, routes, notes and FX<br/>S11–S13 · AI planning and evaluation"]
   E["Public release candidate · 64 stories"]
