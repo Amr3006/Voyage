@@ -8015,7 +8015,13 @@ components:
           type: string
           format: uuid
         cursors:
-          description: Map tripId -> last applied seq (0 for a newly joined trip)
+          type: object
+          description: Trip UUID to last applied sequence (0 for a new trip). Keys are normalized to lowercase. Duplicate UUIDs differing only by case return 422.
+          propertyNames:
+            format: uuid
+          additionalProperties:
+            type: integer
+            minimum: 0
         limit:
           type: integer
           description: 1-500, default 200 changes total

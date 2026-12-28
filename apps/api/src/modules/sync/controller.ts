@@ -24,7 +24,24 @@ const push = z.strictObject({
 });
 const query = z.strictObject({
   deviceId: z.uuid(),
-  cursors: z.record(z.uuid(), z.int().nonnegative()),
+  // PostgreSQL emits lowercase UUIDs. Normalize before sorting locks and
+  // matching change rows, without silently dropping a second cursor.
+  cursors: z.record(z.uuid(), z.int().nonnegative()).transform((raw, ctx) => {
+    const cursors: Record<string, number> = {};
+    for (const [key, value] of Object.entries(raw)) {
+      const id = key.toLowerCase();
+      if (Object.hasOwn(cursors, id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: [key],
+          message: "Duplicate trip cursor",
+        });
+        return z.NEVER;
+      }
+      cursors[id] = value;
+    }
+    return cursors;
+  }),
   limit: z.int().min(1).max(500).default(200),
 });
 @Controller("v1/sync")

@@ -23,6 +23,8 @@
 | `user:{userId}` | Automatically on connect | Notifications, account events, conflict notices |
 | `trip:{tripId}` | `trip:join` after membership check | Change hints, presence, member events |
 
+Trip room UUIDs use lowercase. A role hint at or before the authorized join sequence cannot evict that newer join. Removal always checks current membership.
+
 Membership is re-validated on every `trip:join`, on role/membership events (the server removes affected sockets from rooms immediately) and on token refresh.
 
 ## 3. Client → server events

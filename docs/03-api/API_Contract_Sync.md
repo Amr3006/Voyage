@@ -75,6 +75,8 @@ Each operation is authorised independently; the HTTP status is 200 even when ind
 
 **POST `/v1/sync/pull`** — Pull changes since cursors
 
+Cursor keys identify trips by UUID. The API normalizes case before ordering row locks and matching change records. Two keys naming the same UUID with different case return 422 VALIDATION_FAILED. Use one nonnegative integer sequence per trip.
+
 Access: **user** · Success: **200** · Release: R2
 
 POST because the cursor map can be large.

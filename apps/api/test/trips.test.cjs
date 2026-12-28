@@ -826,7 +826,7 @@ test(
         "TC-OFF-004.1,005.2,006.1,008.1,009.2 replay, conflict and horizon",
         async () => {
           const deviceId = v7(),
-            tripId = v7(),
+            tripId = v7().slice(0, -1) + "a",
             entityId = v7();
           const op = (action, patch, baseVersion) => ({
             opId: v7(),
@@ -891,6 +891,20 @@ test(
               .sort(),
             ["applied", "duplicate"],
           );
+          const upper = tripId.toUpperCase();
+          const mixed = await request(owner, "sync/pull", 200, "POST", {
+            deviceId,
+            cursors: { [upper]: 0 },
+          });
+          assert.equal(mixed.trips[0].tripId, tripId);
+          assert.equal(
+            mixed.trips[0].changes.find((c) => c.entityType === "trip").op,
+            "upsert",
+          );
+          await request(owner, "sync/pull", 422, "POST", {
+            deviceId,
+            cursors: { [upper]: 0, [tripId]: 1 },
+          });
           assert.equal((await push([root], other))[0].errorCode, "NOT_FOUND");
           assert.equal(
             (
