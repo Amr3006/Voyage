@@ -391,6 +391,22 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a t
     ).toBeVisible({ timeout: 2000 });
     await click(page, "Overview");
     await click(other, "Overview");
+    // A viewer can respond to their own receipt without becoming an editor.
+    await click(page, "Expenses");
+    await click(other, "Expenses");
+    await click(page, "Record payment");
+    await page.getByLabel("Payment amount").fill("1");
+    await click(page, "Save payment");
+    await expect(
+      other.getByRole("button", { name: "Confirm receipt" }),
+    ).toBeVisible();
+    for (const name of ["Cancel payment", "Add expense", "Record payment"])
+      await expect(other.getByRole("button", { name })).toHaveCount(0);
+    other.once("dialog", (dialog) => dialog.accept());
+    await click(other, "Reject payment");
+    await expect(page.getByText("Payment rejected.")).toBeVisible();
+    await click(page, "Overview");
+    await click(other, "Overview");
     await click(page, "Make editor");
     await expect(other.getByRole("button", { name: "Edit trip" })).toBeVisible({
       timeout: 2000,

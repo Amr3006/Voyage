@@ -34,7 +34,8 @@ export function Payments({
   const currency = trip.baseCurrency,
     others = people.filter((p) => p.id !== me);
   const name = (id: string) =>
-    people.find((p) => p.id === id)?.displayName ?? "Former member";
+    people.find((p) => p.id === id)?.displayName ??
+    "Former member · " + id.slice(-8).toUpperCase();
   const amount = (n: number) => decimal(n, currency) + " " + currency;
   const summary = (p: Transfer) =>
     name(p.fromMemberId) +
@@ -76,7 +77,16 @@ export function Payments({
     dialog.current?.showModal();
   }
   async function save(row?: Settlement, decision?: Decision) {
-    if (busy || !me || !online || !write) return;
+    if (
+      busy ||
+      !me ||
+      !online ||
+      trip.archivedAt ||
+      (row
+        ? !decision || !paymentActions(trip.myRole, me, row).includes(decision)
+        : !write)
+    )
+      return;
     if (
       row &&
       !window.confirm(
@@ -230,7 +240,7 @@ export function Payments({
             <p>
               {p.settledOn} · Pending {p.method} {p.note}
             </p>
-            {write && (
+            {!trip.archivedAt && (
               <footer>
                 {paymentActions(trip.myRole, me, p).map((d) => (
                   <button

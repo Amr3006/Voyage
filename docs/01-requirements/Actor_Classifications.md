@@ -11,7 +11,7 @@
 | **Invitee** | Transitional | A Guest/User holding an invitation token | Preview, accept or decline joining a trip |
 | **Owner** | Trip role (exactly one per trip) | Created or was handed the trip | Everything, including membership, roles, archive/delete, ownership transfer |
 | **Editor** | Trip role | Active planner | Create/edit itinerary, places, expenses, settlements, bookings, documents, notes, checklists; add placeholders; use AI tools |
-| **Viewer** | Trip role | Read-only participant | Read everything permitted; leave trip; see presence |
+| **Viewer** | Trip role | Limited participant | Read permitted content, leave the trip and confirm or reject pending receipts addressed to them |
 | **Placeholder participant** | Non-actor entity | A named person without an account who can be a payer/splitter | Be included in expense splits (never signs in) |
 | **Platform operator** | Operational | The developer running the service | Monitor, back up/restore, rotate secrets, disable AI via kill switch (no in-app admin UI in MVP) |
 
@@ -40,6 +40,7 @@ Role hierarchy: Owner ⊃ Editor ⊃ Viewer. A User is a member of many trips wi
 | Create trip | | ✓ | | | |
 | Read trip content (itinerary, places, notes, bookings, expenses, balances) | | | ✓ | ✓ | ✓ |
 | Edit itinerary, places, notes, checklists | | | | ✓ | ✓ |
+| Confirm or reject own pending receipt | | | ✓ | ✓ | ✓ |
 | Record expenses, settlements, budgets | | | | ✓ | ✓ |
 | Upload / manage documents and bookings | | | | ✓ | ✓ |
 | Use AI read tools (assistant Q&A, search) | | | ✓ | ✓ | ✓ |

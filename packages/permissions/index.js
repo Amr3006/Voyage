@@ -20,10 +20,11 @@ exports.can = (role, action) => {
   return role === "owner" && ownerActions.has(action);
 };
 exports.paymentActions = (role, id, p) => {
-  if (!id || !exports.can(role, "settlement.write") || p.status !== "pending")
+  if (!id || !exports.can(role, "trip.read") || p.status !== "pending")
     return [];
   const actions = [];
   if (p.toMemberId === id) actions.push("confirm", "reject");
-  if (p.fromMemberId === id || role === "owner") actions.push("cancel");
+  if ((p.fromMemberId === id && role !== "viewer") || role === "owner")
+    actions.push("cancel");
   return actions;
 };

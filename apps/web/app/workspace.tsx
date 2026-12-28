@@ -506,7 +506,7 @@ export function Workspace({
               <p className="readonly">
                 {trip.archivedAt
                   ? "Archived trips are read-only."
-                  : "Viewer access · You can explore this trip without making changes."}
+                  : "Viewer access · You can review payments sent to you."}
               </p>
             )}
             <nav className="trip-tabs" aria-label="Trip views">

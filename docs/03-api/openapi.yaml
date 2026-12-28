@@ -3020,7 +3020,7 @@ paths:
       operationId: confirmSettlement
       x-voyage-release: R2
       summary: Confirm receipt (payee)
-      description: 'Minimum access: editor.'
+      description: 'Minimum access: viewer. Active payee only, pending receipt on an unarchived trip.'
       parameters:
       - name: tripId
         in: path
@@ -3066,7 +3066,7 @@ paths:
       operationId: rejectSettlement
       x-voyage-release: R2
       summary: Reject (payee)
-      description: 'Minimum access: editor.'
+      description: 'Minimum access: viewer. Active payee only, pending receipt on an unarchived trip.'
       parameters:
       - name: tripId
         in: path

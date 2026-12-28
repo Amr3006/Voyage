@@ -49,7 +49,8 @@ export function Ledger({
     id: string;
   }>();
   const name = (id: string) =>
-    people.find((p) => p.id === id)?.displayName ?? "Former member";
+    people.find((p) => p.id === id)?.displayName ??
+    "Former member · " + id.slice(-8).toUpperCase();
   const money = (n: number) => decimal(n, currency) + " " + currency;
   useEffect(() => {
     if (!online) return;

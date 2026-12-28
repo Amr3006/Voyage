@@ -138,7 +138,9 @@ export async function replay(
                   ? "trip.read"
                   : "trip.update"
               : entityType === "settlement"
-                ? "settlement.write"
+                ? action === "update" && patch?.decision !== "cancel"
+                  ? "trip.read"
+                  : "settlement.write"
                 : entityType === "expense"
                   ? "expense.write"
                   : "planner.write",

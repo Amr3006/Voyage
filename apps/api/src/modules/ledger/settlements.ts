@@ -74,7 +74,13 @@ export async function writePayment(
   cmd: PaymentCommand,
 ): Promise<PaymentResult> {
   const { id, decision } = cmd;
-  const trip = await read(db, user, id, "settlement.write", true);
+  const trip = await read(
+    db,
+    user,
+    id,
+    decision && decision !== "cancel" ? "trip.read" : "settlement.write",
+    true,
+  );
   if (trip.archivedAt) throw new Problem("TRIP_ARCHIVED");
   const people = (
     await db.query(
@@ -141,6 +147,8 @@ export async function writePayment(
   } else if (decision) {
     const [old] = await payments(db, id, [eid]);
     if (!old) throw new Problem("NOT_FOUND");
+    if (trip.myRole === "viewer" && old.toMemberId !== me)
+      throw new Problem("FORBIDDEN");
     if (!cmd.etag) throw new Problem("PRECONDITION_REQUIRED");
     if (cmd.etag !== '"' + old.version + '"')
       throw new Problem("VERSION_CONFLICT", undefined, old);

@@ -10,8 +10,8 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 |---|---|---|---|---|
 | [`listSettlements`](#listsettlements) | GET | `/v1/trips/{tripId}/settlements` | viewer | R2 |
 | [`createSettlement`](#createsettlement) | POST | `/v1/trips/{tripId}/settlements` | editor | R2 |
-| [`confirmSettlement`](#confirmsettlement) | POST | `/v1/trips/{tripId}/settlements/{settlementId}/confirm` | editor | R2 |
-| [`rejectSettlement`](#rejectsettlement) | POST | `/v1/trips/{tripId}/settlements/{settlementId}/reject` | editor | R2 |
+| [`confirmSettlement`](#confirmsettlement) | POST | `/v1/trips/{tripId}/settlements/{settlementId}/confirm` | viewer | R2 |
+| [`rejectSettlement`](#rejectsettlement) | POST | `/v1/trips/{tripId}/settlements/{settlementId}/reject` | viewer | R2 |
 | [`cancelSettlement`](#cancelsettlement) | POST | `/v1/trips/{tripId}/settlements/{settlementId}/cancel` | editor | R2 |
 
 ## listSettlements
@@ -119,7 +119,9 @@ Send a quoted If-Match version for a decision on a pending record. Only the paye
 
 **POST `/v1/trips/{tripId}/settlements/{settlementId}/confirm`** — Confirm receipt (payee)
 
-Access: **editor** · Success: **200** · Release: R2
+Access: **viewer** · Success: **200** · Release: R2
+
+Only the active payee may make this decision on a pending receipt in an unarchived trip. The same rule applies to queued sync decisions.
 
 **Response 200:** [Settlement](#schema-settlement)
 
@@ -158,7 +160,9 @@ Access: **editor** · Success: **200** · Release: R2
 
 **POST `/v1/trips/{tripId}/settlements/{settlementId}/reject`** — Reject (payee)
 
-Access: **editor** · Success: **200** · Release: R2
+Access: **viewer** · Success: **200** · Release: R2
+
+Only the active payee may make this decision on a pending receipt in an unarchived trip. The same rule applies to queued sync decisions.
 
 **Response 200:** [Settlement](#schema-settlement)
 

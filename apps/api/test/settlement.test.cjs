@@ -67,9 +67,10 @@ test("TC-SET-002.2,003.1 terminal and actor matrix", () => {
     for (const id of ["a", "b", "c"])
       for (const status of ["confirmed", "pending", "rejected", "cancelled"]) {
         const expected = [];
-        if (status === "pending" && role !== "viewer") {
+        if (status === "pending") {
           if (id === "b") expected.push("confirm", "reject");
-          if (id === "a" || role === "owner") expected.push("cancel");
+          if ((id === "a" && role !== "viewer") || role === "owner")
+            expected.push("cancel");
         }
         assert.deepEqual(
           paymentActions(role, id, {

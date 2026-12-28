@@ -67,6 +67,9 @@ module.exports = async ({
   await decide(owner, pending, "confirm", 428, 0);
   await decide(editor, pending, "confirm", 409);
   await decide(viewer, pending, "confirm", 403);
+  const receipt = await add(editor, 201, { ...payment, toMemberId: c });
+  await decide(viewer, receipt, "cancel", 403);
+  assert.equal((await decide(viewer, receipt, "reject")).status, "rejected");
   const confirmed = await decide(owner, pending, "confirm");
   assert.equal(confirmed.status, "confirmed");
   assert.ok(confirmed.confirmedAt);
@@ -146,7 +149,7 @@ module.exports = async ({
     await report(),
     balances("USD", [a, b, c], [], local.store.settlements(id)),
   );
-  assert.equal((await request(owner, base, 200)).data.length, 6);
+  assert.equal((await request(owner, base, 200)).data.length, 7);
   const contested = await add(editor);
   const outcomes = await Promise.all([
     decide(owner, contested, "confirm", [200, 409]),
@@ -167,7 +170,7 @@ module.exports = async ({
     history.push(...page.data);
     cursor = page.page.nextCursor;
   } while (cursor && history.length < 8);
-  assert.equal(new Set(history.map((p) => p.id)).size, 7);
+  assert.equal(new Set(history.map((p) => p.id)).size, 8);
   assert.deepEqual(await report(), balances("USD", [a, b, c], [], history));
   assert.equal(
     (
@@ -181,7 +184,33 @@ module.exports = async ({
   await request(owner, root, 409, "PATCH", { baseCurrency: "EUR" }, match(1));
   await request(owner, root + "/archive", 200, "POST");
   await add(editor, 409);
+  await decide(viewer, receipt, "confirm", 409);
   await request(owner, root + "/unarchive", 200, "POST");
+  const direct = await add(editor, 201, { ...payment, toMemberId: c });
+  const op = {
+    opId: v7(),
+    entityType: "settlement",
+    entityId: direct.id,
+    tripId: id,
+    action: "update",
+    baseVersion: 1,
+    patch: { decision: "confirm" },
+    clientCreatedAt: new Date().toISOString(),
+  };
+  const push = async () =>
+    (
+      await request(viewer, "sync/push", 200, "POST", {
+        deviceId: v7(),
+        operations: [op],
+      })
+    ).results[0];
+  assert.equal((await push()).status, "applied");
+  assert.equal((await push()).status, "duplicate");
+  assert.equal(
+    (await request(owner, base, 200)).data.find((p) => p.id === direct.id)
+      .status,
+    "confirmed",
+  );
   await pool.query("UPDATE trip_members SET deleted_at=now() WHERE id=$1", [b]);
   await sync();
   assert.deepEqual(local.store.settlements(id), []);
