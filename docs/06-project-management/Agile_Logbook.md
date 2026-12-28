@@ -130,3 +130,7 @@ Implemented the Alpine White light theme and bundled journal covers in 772f6e2, 
 ### 2026-12-28 · S8.5 regression audit
 
 a3507f3 fixes profile overlap, filter contrast, focus after search reset and self-join feedback. See QA_Audit_Log for seven Chromium journeys, the cross-engine reflow check, and remaining native acceptance. S8.5 remains in review. S9 is untouched.
+
+### 2026-12-28 · S8.5 profile follow-up
+
+The signed-in web profile now uses the trip workspace header, a ridge panorama, traveller identity and grouped personal and regional settings. Login and registration keep their existing authentication layout. Updated the design specifications and replaced obsolete profile map checks with layout, accessibility and persistence checks. See QA_Audit_Log. S9 remains untouched.

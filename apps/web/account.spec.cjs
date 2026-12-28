@@ -102,6 +102,13 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
           }),
     );
     await button("Your profile");
+    await expect(
+      page.getByRole("heading", { name: /Your profile/i }),
+    ).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Resend verification email" }),
+    ).toBeVisible();
+    await audit();
     await fill("Avatar URL", "https://example.test/first.jpg");
     await button("Save changes");
     const photo = page.locator(".identity .avatar img");
@@ -303,6 +310,9 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a t
       owner.displayName,
     );
     for (const [width, height] of [
+      [320, 740],
+      [390, 844],
+      [768, 1024],
       [1280, 1400],
       [1920, 880],
     ]) {
@@ -311,14 +321,21 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a t
         path: "test-results/profile-" + width + ".png",
         fullPage: true,
       });
-      const panel = await page.locator("aside").boundingBox();
-      const caption = await page.locator("aside footer").boundingBox();
-      for (const label of await page.locator(".map text").all()) {
-        const rect = await label.boundingBox();
-        expect(rect.x).toBeGreaterThan(panel.x);
-        expect(rect.x + rect.width).toBeLessThan(panel.x + panel.width);
-        expect(rect.y + rect.height).toBeLessThan(caption.y);
-      }
+      await expect(page.locator(".expedition")).toHaveCount(0);
+      await expect(
+        page.getByRole("form", { name: "Profile settings" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Regional preferences" }),
+      ).toBeVisible();
+      const cover = await page.locator(".profile-cover").boundingBox();
+      const avatar = await page.locator(".identity .avatar").boundingBox();
+      expect(avatar.width).toBeGreaterThanOrEqual(88);
+      expect(avatar.y).toBeLessThan(cover.y + cover.height);
+      expect(avatar.y + avatar.height).toBeGreaterThan(cover.y + cover.height);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
     }
     await click(page, "← My trips");
     await page

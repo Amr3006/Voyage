@@ -50,6 +50,18 @@ test("TC-A11Y-001.3 long names, trip reflow and offline controls", async ({
         });
     }
   }
+  await button("Your profile").click();
+  await expect(
+    page.getByRole("heading", { name: /Your profile/i }),
+  ).toContainText("Alexandra".repeat(8));
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(page.getByLabel("Display name")).toHaveValue(
+    "Alexandra".repeat(8),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await button("← My trips").click();
   await checkScreen("trips");
   const current = button("All");
   const background = await current.evaluate(

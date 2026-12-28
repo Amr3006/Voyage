@@ -2,7 +2,7 @@
 
 S8.5 uses [design-tokens.json](design-tokens.json) directly. The Next root layout exposes the light palette as CSS properties. Expo imports the same values in the journal and map. The dark palette and the original component catalogue remain proposals. Current implementation takes precedence over Phase 1 examples.
 
-- Use the Voyage mountain mark, Postcard and its photo caption on the web. Native uses an editorial wordmark and bundled Image covers. Keep trip labels independent of illustrative cover geography.
+- Use the Voyage mountain mark, Postcard and its photo caption on the web. Native uses an editorial wordmark and bundled Image covers. Keep trip labels independent of illustrative cover geography. On the signed-in profile, place the 128px avatar across the lower edge of the ridge cover. Reduce it to 88px on screens up to 620px wide.
 - Use Manrope 800 for major headings, 500–600 for body copy and 700–800 for actions. Reserve Fraunces for editorial captions or the wordmark. Use IBM Plex Mono for metadata. Body copy starts at 16. Permit wrapping and system font scaling.
 - Desktop has a maximum 1400px workspace, 24px overview gaps, and three planner columns above 980px. Dates move into a horizontal rail at 980px and the map stacks below the list at 720px. Native content caps at 720 logical pixels. Keep sheets scrollable and interactive fields visible with the keyboard.
 - Web controls use 160ms feedback and a short 220ms entrance translation under normal motion settings. Keep text opaque. Native actions use immediate pressed feedback. Reuse Button and Field for consistent labels, focus and disabled semantics. Preserve manual coordinate entry and non-drag itinerary actions.

@@ -1,0 +1,181 @@
+.traveller .bar,
+.profile-page {
+  max-width: 1216px;
+  margin: auto;
+  padding-inline: clamp(16px, 5vw, 64px);
+}
+.profile-page {
+  display: block;
+  min-height: 0;
+  padding-block: 32px 64px;
+}
+.profile-cover {
+  height: clamp(152px, 16vw, 232px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface2);
+}
+.profile-cover .print {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+}
+.traveller .identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding-inline: 28px;
+}
+.traveller .avatar {
+  width: 128px;
+  height: 128px;
+  border: 6px solid var(--background);
+  margin-top: -48px;
+  background: var(--primary);
+  color: var(--surface);
+  font-weight: 800;
+  font-size: 46px;
+}
+.traveller .avatar:has(img:not([hidden])) {
+  color: transparent;
+}
+.profile-nameplate {
+  min-width: 0;
+  padding-top: 22px;
+}
+.profile-nameplate h1 {
+  font-size: clamp(32px, 3vw, 44px);
+  outline: none;
+}
+.profile-nameplate small {
+  display: block;
+  color: var(--clayText);
+  margin-bottom: 8px;
+}
+.profile-email {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: 15px;
+}
+.profile-email button,
+.profile-controls button[type="button"] {
+  color: var(--clayText);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.verified {
+  font-size: 13px;
+  color: var(--primary);
+  background: var(--surface2);
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-weight: 700;
+}
+.traveller .profile-page form {
+  margin-top: 32px;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.profile-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 44px);
+  align-items: start;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--line);
+}
+.traveller .profile-section h2 {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+.profile-photo {
+  min-width: 0;
+}
+#photo-help {
+  display: block;
+}
+.profile-section p,
+#photo-help {
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 8px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.profile-section p {
+  max-width: 29ch;
+}
+.traveller input {
+  min-height: 48px;
+}
+.profile-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-block: 22px;
+}
+.profile-controls button:first-child {
+  margin-right: auto;
+}
+.profile-controls p {
+  margin: 0;
+  font-size: 15px;
+}
+.profile-controls [role="alert"] {
+  flex-basis: 100%;
+}
+@media (max-width: 920px) {
+  .profile-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 24px 0;
+  }
+  .profile-section > div:first-child {
+    grid-column: 1/-1;
+  }
+  .profile-section p {
+    max-width: none;
+  }
+}
+@media (max-width: 620px) {
+  .profile-page {
+    padding-block: 16px 36px;
+  }
+  .profile-cover {
+    height: 124px;
+    border-radius: 12px;
+  }
+  .traveller .identity {
+    display: flow-root;
+    padding: 0;
+  }
+  .traveller .avatar {
+    width: 88px;
+    height: 88px;
+    border-width: 4px;
+    font-size: 32px;
+    margin: -44px 0 0 14px;
+  }
+  .profile-nameplate {
+    padding-top: 10px;
+  }
+  .profile-email {
+    gap: 6px 10px;
+  }
+  .traveller .profile-page form {
+    margin-top: 20px;
+  }
+  .profile-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-controls p {
+    order: -1;
+    flex-basis: 100%;
+  }
+}

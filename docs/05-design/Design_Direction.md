@@ -2,7 +2,7 @@
 
 ## S8.5 · Current direction for Voyage
 
-The travel journal opens with a mountain landscape, a distinct title and the next action. Account pages use one landscape beside the form on desktop and a short photo above the form on narrow screens. In the trip workspace, give the itinerary, map and balances the available space. Keep role, date, currency and sync information close to the decisions they affect.
+The travel journal opens with a mountain landscape, a distinct title and the next action. Authentication pages use one landscape beside the form on desktop and a short photo above the form on narrow screens. The signed-in profile uses a panoramic cover, overlapping avatar and the trip workspace navigation. In the trip workspace, give the itinerary, map and balances the available space. Keep role, date, currency and sync information close to the decisions they affect.
 
 Use Manrope for titles and controls, IBM Plex Mono for route metadata and Fraunces for occasional editorial moments. Use the [light tokens](design-tokens.json). Warm rust marks a detail or draws attention to a decision. Use the darker text accent for small labels. The bright accent is decorative. Place white text over a darkened portion of a photograph only after reviewing the crop. Always communicate selection and pending state through accessible controls or words.
 

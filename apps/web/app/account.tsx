@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Invitation } from "./invitation";
 import { Atlas } from "./atlas";
-import { Avatar } from "./avatar";
+import { Profile, type Traveller } from "./profile";
 import { Brand } from "./brand";
 import { Workspace } from "./workspace";
 const modes = {
@@ -34,16 +34,7 @@ const modes = {
   profile: ["Your profile", "Manage your travel identity.", "Save changes"],
 };
 type Mode = keyof typeof modes;
-type User = {
-  id: string;
-  displayName: string;
-  email: string;
-  emailVerified: boolean;
-  timezone: string | null;
-  locale: string;
-  avatarUrl: string | null;
-};
-type Session = { accessToken: string; user: User };
+type Session = { accessToken: string; user: Traveller };
 async function request(
   path: string,
   data: object,
@@ -85,7 +76,7 @@ export default function Account({
     [notice, setNotice] = useState(""),
     [visible, setVisible] = useState(false);
   const [title, subtitle, label] = modes[mode];
-  const account = session?.user;
+
   const [invite, setInvite] = useState("");
   const [profile, setProfile] = useState(false);
   function openProfile(value: boolean) {
@@ -280,71 +271,51 @@ export default function Account({
         profile={() => openProfile(true)}
       />
     );
+  if (session)
+    return (
+      <Profile
+        account={session.user}
+        busy={busy}
+        notice={notice}
+        error={error}
+        back={() => openProfile(false)}
+        submit={submit}
+        resend={() =>
+          run(async () => {
+            await request("auth/verify-email/resend", {}, session.accessToken);
+            setNotice("Check your email for a verification link.");
+          })
+        }
+        signOut={() =>
+          run(async () => {
+            await request("auth/logout", {});
+            setSession(null);
+            change("login");
+          })
+        }
+      />
+    );
   return (
     <main>
       <section>
         <Brand />
         <div className="form">
-          {session && (
-            <button className="back" onClick={() => openProfile(false)}>
-              ← My trips
-            </button>
-          )}
-          {invite && !session && (
-            <Invitation code={invite} close={() => setInvite("")} />
-          )}
+          {invite && <Invitation code={invite} close={() => setInvite("")} />}
           <h1>{title}</h1>
-          <p className={account ? "identity" : undefined}>
-            {account && (
-              <Avatar name={account.displayName} url={account.avatarUrl} />
-            )}
-            {account?.email || subtitle}
-          </p>
+          <p>{subtitle}</p>
           {error && <p role="alert">{error}</p>}
           {notice && <p role="status">{notice}</p>}
           <form key={mode} onSubmit={submit}>
-            {(mode === "register" || mode === "profile") && (
+            {mode === "register" && (
               <label>
                 Display name
                 <input
                   name="displayName"
                   autoComplete="name"
-                  defaultValue={account?.displayName}
                   required
                   maxLength={80}
                 />
               </label>
-            )}
-            {mode === "profile" && (
-              <>
-                <label>
-                  Avatar URL
-                  <input
-                    type="url"
-                    name="avatarUrl"
-                    pattern="https://.*"
-                    placeholder="https://example.com/avatar.jpg"
-                    defaultValue={account?.avatarUrl || ""}
-                  />
-                </label>
-                <label>
-                  Locale
-                  <input
-                    name="locale"
-                    required
-                    placeholder="en"
-                    defaultValue={account?.locale}
-                  />
-                </label>
-                <label>
-                  Time zone
-                  <input
-                    name="timezone"
-                    placeholder="Africa/Cairo"
-                    defaultValue={account?.timezone || ""}
-                  />
-                </label>
-              </>
             )}
             {["register", "login", "forgot"].includes(mode) && (
               <label>
@@ -416,52 +387,18 @@ export default function Account({
               <span aria-hidden="true">→</span>
             </button>
           </form>
-          {session ? (
-            <div className="actions">
-              {!account?.emailVerified && (
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    run(async () => {
-                      await request(
-                        "auth/verify-email/resend",
-                        {},
-                        session.accessToken,
-                      );
-                      setNotice("Check your email for a verification link.");
-                    })
-                  }
-                >
-                  Resend verification email
+          <div className="actions">
+            {mode === "login" ? (
+              <>
+                New to Voyage?{" "}
+                <button onClick={() => change("register")}>
+                  Create an account
                 </button>
-              )}
-              <button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    await request("auth/logout", {});
-                    setSession(null);
-                    change("login");
-                  })
-                }
-              >
-                Sign out
-              </button>
-            </div>
-          ) : (
-            <div className="actions">
-              {mode === "login" ? (
-                <>
-                  New to Voyage?{" "}
-                  <button onClick={() => change("register")}>
-                    Create an account
-                  </button>
-                </>
-              ) : (
-                <button onClick={() => change("login")}>Back to sign in</button>
-              )}
-            </div>
-          )}
+              </>
+            ) : (
+              <button onClick={() => change("login")}>Back to sign in</button>
+            )}
+          </div>
         </div>
       </section>
       <Atlas />
