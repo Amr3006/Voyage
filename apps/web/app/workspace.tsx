@@ -149,6 +149,7 @@ export function Workspace({
   const [undo, setUndo] = useState<Trip | null>(null);
   const [online, setOnline] = useState(true);
   const title = useRef<HTMLHeadingElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const trip = view?.trip;
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -336,6 +337,7 @@ export function Workspace({
   });
   const expire = useEffectEvent(onExpired);
   const id = trip?.id;
+  const membershipId = view?.members.find((m) => m.userId === userId)?.id;
   useEffect(() => {
     if (!id || !online) return;
     const socket = io(realtime + "/realtime", {
@@ -380,7 +382,9 @@ export function Workspace({
     });
     socket.on("member.changed", (event) => {
       if (event.tripId === id) {
-        if (event.change === "joined") setNotice("A member joined the trip.");
+        // A newly created trip also emits a join for its owner.
+        if (event.change === "joined" && event.memberId !== membershipId)
+          setNotice("A member joined the trip.");
         join();
       }
     });
@@ -394,7 +398,7 @@ export function Workspace({
       clearInterval(poll);
       socket.disconnect();
     };
-  }, [id, token, online, realtime]);
+  }, [id, token, online, realtime, membershipId]);
   function manage(
     path: string,
     method: string,
@@ -426,7 +430,9 @@ export function Workspace({
           <Brand />
           <button className="user" onClick={profile} aria-label="Your profile">
             <Avatar name={name} url={avatarUrl} />
-            {name}
+            <span className="profile-name" title={name}>
+              {name}
+            </span>
           </button>
         </div>
       </header>
@@ -527,7 +533,7 @@ export function Workspace({
               <Ledger
                 key={trip.id}
                 trip={trip}
-                me={view.members.find((m) => m.userId === userId)?.id}
+                me={membershipId}
                 people={view.members}
                 token={token}
                 online={online}
@@ -821,6 +827,7 @@ export function Workspace({
               </div>
               <div className="search">
                 <input
+                  ref={search}
                   type="search"
                   maxLength={200}
                   aria-label="Search trips"
@@ -865,6 +872,7 @@ export function Workspace({
                       onClick={() => {
                         setFilter("all");
                         setQ("");
+                        search.current?.focus();
                       }}
                     >
                       Clear search and filters

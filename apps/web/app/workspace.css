@@ -377,9 +377,6 @@
   margin-bottom: 15px;
 }
 @media (max-width: 780px) {
-  .bar {
-    height: 72px;
-  }
   .desk {
     padding-block: 34px;
   }
@@ -698,8 +695,14 @@
   padding: 5px 14px 5px 5px;
   border-radius: 30px;
 }
+.profile-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .workspace .user:hover,
-.workspace .filters button:hover,
+.workspace .filters button[aria-pressed="false"]:hover,
 .trip-tabs button:hover,
 .rail button:not([aria-pressed="true"]):hover {
   background: var(--surface2);

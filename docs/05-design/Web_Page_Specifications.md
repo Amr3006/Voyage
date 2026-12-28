@@ -2,7 +2,7 @@
 
 ## S8.5 · Alpine White
 
-Account, registration, recovery and profile share the split cover and single-column form. Trip home uses a featured journey, search, filters and grid/list controls. Empty searches offer reset. Trip pages expose Overview, Day planner and Expenses alongside persistent read-only guidance. Overview pairs facts with members and invitation actions. Planner pairs a day rail and selectable timeline with a regional map and place list. Ledger groups signed balances and settlement actions, with scrollable comparison and payment sheets. Narrow sheets open against the bottom edge.
+Account, registration, recovery and profile share the split cover and single-column form. Trip home uses a featured journey, search, filters and grid/list controls. Empty searches offer reset and return keyboard focus to the search field. Long names shorten in the header and remain available in profile. A traveller’s own membership event must not replace trip creation feedback. Trip pages expose Overview, Day planner and Expenses alongside persistent read-only guidance. Overview pairs facts with members and invitation actions. Planner pairs a day rail and selectable timeline with a regional map and place list. Ledger groups signed balances and settlement actions, with scrollable comparison and payment sheets. Narrow sheets open against the bottom edge.
 
 At 720px and below, links take keyboard and touch users between the day stops and regional map. The expense editor focuses the title. Expense history initially renders 25 visible entries. Show more expenses reveals up to 25 more and moves focus to the first additional entry. Balances and settlements still use the full dataset.
 
