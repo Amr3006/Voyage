@@ -1,6 +1,8 @@
 # Test Cases
 
-> **Status legend:** *Defined* = specified, not yet implemented or run. *Passed (Phase 1)* = executed on the original PostgreSQL 16.16 baseline and the revised PostgreSQL 18.7 schema (see [QA_Audit_Log.md](QA_Audit_Log.md) for exact commands and outputs). See QA_Audit_Log for later application runs and device coverage gaps.
+> [MVP closure review · S0–8.5](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+
+> **Status legend:** *Defined* = catalogued, with later execution recorded separately in the audit log. *Passed (Phase 1)* = executed on the original PostgreSQL 16.16 baseline and the revised PostgreSQL 18.7 schema (see [QA_Audit_Log.md](QA_Audit_Log.md) for exact commands and outputs). See QA_Audit_Log for later application runs and device coverage gaps.
 
 ## Levels and tooling
 

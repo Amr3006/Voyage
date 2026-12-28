@@ -1,6 +1,6 @@
 # Security Testing
 
-> Plan only — nothing has been run. Derived from [Security_Threat_Model.md](../04-engineering/Security_Threat_Model.md) and OWASP ASVS 4.0 Level 2 (NFR-SEC-001).
+> Plan with partial [local evidence](MVP_Closure.md). Full assurance remains open. Derived from [Security_Threat_Model.md](../04-engineering/Security_Threat_Model.md) and OWASP ASVS 4.0 Level 2 (NFR-SEC-001).
 
 ## 1. Layers
 

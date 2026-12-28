@@ -1,6 +1,6 @@
 # Performance Testing
 
-> **No performance measurement has been taken.** Budgets below are targets from [Non_Functional_Requirements.md](../01-requirements/Non_Functional_Requirements.md). Results will be added only from real runs, with environment details.
+> See [local measurements](QA_Audit_Log.md) for limited probes. Reference budgets remain open. Budgets below are targets from [Non_Functional_Requirements.md](../01-requirements/Non_Functional_Requirements.md). Results will be added only from real runs, with environment details.
 
 ## 1. Targets under test
 

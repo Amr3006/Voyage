@@ -1,5 +1,7 @@
 # Documentation Index
 
+> [MVP closure review · S0–8.5](07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+
 > Map of the Voyage engineering blueprint. Start with [the product vision](01-requirements/Product_Vision.md). All documents are proposals until approved; verified facts are labelled as such in each document and in [QA_Audit_Log](07-quality-assurance/QA_Audit_Log.md).
 
 48 MVP stories (32 in R1 and 16 in R2), 16 flagship additions in R3 and 48 unscheduled improvements in R4+. All 112 stories retain their IDs and acceptance criteria.

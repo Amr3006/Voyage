@@ -22,7 +22,7 @@ Output in order
        pairs and their sorted list. For example, 552 0 [] means 552 links
        checked and no unresolved targets.
     7. Release counts in R1, R2, R3 and R4+ order.
-    8. OK means every enabled assertion passed.
+    8. Local MVP status counts and linked cases, then OK after all assertions.
 
 The script asserts 365 total test cases and all 22 database scenario IDs.
 It checks the release split and story assignments. Test section counts, API
@@ -136,4 +136,19 @@ for operation, release in first_release.items():
     assert re.search(rf'^\| \[`{operation}`.*\| {re.escape(release)} \|$', contracts, re.M), operation
     assert re.search(rf'^## {operation}\n\n[^\n]+\n\nAccess: .*Release: {re.escape(release)}$', contracts, re.M), operation
 print([counts[r] for r in expected])
+
+# Verify the closure review against both sources of acceptance criteria.
+reviews = re.findall(r'^\| (S\d+) \| (US-\S+) \| (Pass|Partial|Gap) \|',
+                     read('07*/MVP_Closure.md'), re.M)
+mvp = {key for key, row in ac.items() if row[2] in ('R1', 'R2')}
+assert len(reviews) == len(mvp) == 48 and {r[1] for r in reviews} == mvp
+criteria = dict(re.findall(r'^### (US-\S+).*?^- \*\*Acceptance:\*\* ([^\n]+)',
+                           read('01*/User*'), re.M | re.S))
+for sprint, story, status in reviews:
+    requirement = fr['FR' + story[2:]]
+    assert criteria[story] == ac[story][3], story
+    assert requirement[8] == sprint, story
+    assert requirement[9] == ('Local pass' if status == 'Pass' else status), story
+print('MVP', collections.Counter(r[2] for r in reviews),
+      sum(len(ac[key][4].split(', ')) for key in mvp), 'linked cases')
 print('OK')

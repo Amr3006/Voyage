@@ -1,6 +1,8 @@
 # Product Backlog
 
-S8.5 consolidates product-wide redesign between S8 and S9 under existing stories, including A11Y-001. Story assignments and acceptance statuses stay unchanged. See Sprint_Planning and QA_Audit_Log.
+> [MVP closure review · S0–8.5](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+
+S8.5 consolidates product-wide redesign between S8 and S9 under existing stories, including A11Y-001. Story assignments stay unchanged. The requirements matrix records current local evidence. See Sprint_Planning and QA_Audit_Log.
 
 > 48 MVP stories (32 in R1 and 16 in R2), 16 flagship additions in R3 and 48 unscheduled improvements in R4+. All 112 stories retain their IDs and acceptance criteria. Sprint assignments are planning targets. Record changes in [Agile_Logbook.md](Agile_Logbook.md).
 

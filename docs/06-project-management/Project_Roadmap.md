@@ -1,6 +1,6 @@
 # Project Roadmap
 
-> Proposed sequence for a part-time developer. No sprint has started. Re-estimate after S1 using actual available hours and accepted work. Sprint numbers express ordering, not fixed dates.
+> Proposed sequence for a part-time developer. S8.5 is in review. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) before S9. Re-estimate after S1 using actual available hours and accepted work. Sprint numbers express ordering, not fixed dates.
 
 ## 1. Vision to releases
 

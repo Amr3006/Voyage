@@ -1,5 +1,7 @@
 # Voyage — local travel planner
 
+> [MVP closure review · S0–8.5](docs/07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+
 Run `npm run dev` from the repository root after [one-time setup](docs/08-delivery/Setup_Guide.md). Open [Voyage](http://localhost:3001) and [Mailpit](http://127.0.0.1:8025) to read verification, invitation and reset emails. Press Ctrl+C to stop. Data stays on your Mac under `.local/postgres`. No payment, external database or email account required.
 
 The sections below describe the wider product roadmap. The current implementation covers email accounts, trip management, email invitations, ownership transfers and live collaboration in an open trip. See the [two-browser demo](docs/08-delivery/Setup_Guide.md#local-collaboration-demo).

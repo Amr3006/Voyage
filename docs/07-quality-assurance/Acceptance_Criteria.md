@@ -1,5 +1,7 @@
 # Acceptance Criteria
 
+> [MVP closure review · S0–8.5](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+
 > Each criterion is testable and maps to the test cases in [Test_Cases.md](Test_Cases.md). A story is *Done* only when its criteria pass **and** the Definition of Done in HANDOFF.md is satisfied.
 
 ## Global criteria (apply to every story)

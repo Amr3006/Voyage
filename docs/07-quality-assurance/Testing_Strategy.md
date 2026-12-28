@@ -2,7 +2,7 @@
 
 > Run applicable checks as each story enters scope. The catalogue includes deferred features. R2 requires offline and ledger evidence, R3 adds AI safety and R4+ adds file, extraction and search checks.
 
-> **Status:** Proposed strategy. No application tests exist; the only tests executed in Phase 1 are the PostgreSQL DDL invariant tests and the money-algorithm property script (see [QA_Audit_Log.md](QA_Audit_Log.md)). Test cases: [Test_Cases.md](Test_Cases.md); criteria: [Acceptance_Criteria.md](Acceptance_Criteria.md).
+> **Status:** Proposed strategy. See [MVP closure](MVP_Closure.md) for current application runs. The only tests executed in Phase 1 are the PostgreSQL DDL invariant tests and the money-algorithm property script (see [QA_Audit_Log.md](QA_Audit_Log.md)). Test cases: [Test_Cases.md](Test_Cases.md); criteria: [Acceptance_Criteria.md](Acceptance_Criteria.md).
 
 ## 1. Objectives
 

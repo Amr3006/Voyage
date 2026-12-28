@@ -1,77 +1,77 @@
 # Requirements Traceability Matrix
 
-S8.5 consolidates product-wide redesign between S8 and S9 under existing stories, including A11Y-001. Story assignments and acceptance statuses stay unchanged. See Sprint_Planning and QA_Audit_Log.
+S8.5 adds no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) for the dated evidence and limits of every R1 and R2 result.
 
-> A dash in the sprint column marks unscheduled work, including later extensions of shared rules. Status values: **Not started** (no implementation exists in Phase 1), **Specified** (documented only). Tests are *defined*, not executed, except the database DDL tests noted in [QA_Audit_Log.md](../07-quality-assurance/QA_Audit_Log.md).
+> Local pass means the principal scenario has supporting evidence. Partial means material checks remain. Gap identifies missing behavior. No result grants release approval. Later stories retain their planning status. The dash marks unscheduled work.
 
 ## 1. Functional requirements
 
 | Requirement | Title | Pri/Rel | Use case | Story | API operations | Module | Test cases | Sprint | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| FR-AUTH-001 | Email registration | M/R1 | UC-01 | US-AUTH-001 | `register`, `resendVerification` | identity | TC-AUTH-001.1, TC-AUTH-001.2, TC-AUTH-001.3, TC-AUTH-001.4 | S1 | Implemented locally |
-| FR-AUTH-002 | Email sign-in with throttling | M/R1 | UC-02 | US-AUTH-002 | `login` | identity | TC-AUTH-002.1, TC-AUTH-002.2, TC-AUTH-002.3 | S1 | Implemented locally |
+| FR-AUTH-001 | Email registration | M/R1 | UC-01 | US-AUTH-001 | `register`, `resendVerification` | identity | TC-AUTH-001.1, TC-AUTH-001.2, TC-AUTH-001.3, TC-AUTH-001.4 | S1 | Local pass |
+| FR-AUTH-002 | Email sign-in with throttling | M/R1 | UC-02 | US-AUTH-002 | `login` | identity | TC-AUTH-002.1, TC-AUTH-002.2, TC-AUTH-002.3 | S1 | Partial |
 | FR-AUTH-003 | Google sign-in | A/R3 | UC-02 | US-AUTH-003 | `oauthExchange` | identity | TC-AUTH-003.1, TC-AUTH-003.2, TC-AUTH-003.3, TC-AUTH-003.4 | S9 | Not started |
 | FR-AUTH-004 | Apple sign-in | I/R4+ | UC-02 | US-AUTH-004 | `oauthExchange` | identity | TC-AUTH-004.1, TC-AUTH-004.2, TC-AUTH-004.3 | — | Not started |
 | FR-AUTH-005 | Account linking without takeover | A/R3 | UC-02 | US-AUTH-005 | `oauthLink`, `oauthUnlink` | identity | TC-AUTH-005.1, TC-AUTH-005.2, TC-AUTH-005.3 | S9 | Not started |
-| FR-AUTH-006 | Email verification | M/R1 | UC-01 | US-AUTH-006 | `verifyEmail`, `resendVerification` | identity | TC-AUTH-006.1, TC-AUTH-006.2, TC-AUTH-006.3 | S1 | Implemented locally |
-| FR-AUTH-007 | Password reset | M/R1 | UC-03 | US-AUTH-007 | `forgotPassword`, `resetPassword` | identity | TC-AUTH-007.1, TC-AUTH-007.2, TC-AUTH-007.3 | S1 | Implemented locally |
-| FR-AUTH-008 | Sessions and token rotation | M/R1 | UC-03 | US-AUTH-008 | `refresh`, `logout`, `logoutAll`, `listSessions`, `revokeSession` | identity | TC-AUTH-008.1, TC-AUTH-008.2, TC-AUTH-008.3, TC-AUTH-008.4 | S1 | Implemented locally |
+| FR-AUTH-006 | Email verification | M/R1 | UC-01 | US-AUTH-006 | `verifyEmail`, `resendVerification` | identity | TC-AUTH-006.1, TC-AUTH-006.2, TC-AUTH-006.3 | S1 | Local pass |
+| FR-AUTH-007 | Password reset | M/R1 | UC-03 | US-AUTH-007 | `forgotPassword`, `resetPassword` | identity | TC-AUTH-007.1, TC-AUTH-007.2, TC-AUTH-007.3 | S1 | Local pass |
+| FR-AUTH-008 | Sessions and token rotation | M/R1 | UC-03 | US-AUTH-008 | `refresh`, `logout`, `logoutAll`, `listSessions`, `revokeSession` | identity | TC-AUTH-008.1, TC-AUTH-008.2, TC-AUTH-008.3, TC-AUTH-008.4 | S1 | Gap |
 | FR-AUTH-009 | Change password | I/R4+ | UC-03 | US-AUTH-009 | `changePassword` | identity | TC-AUTH-009.1, TC-AUTH-009.2 | — | Not started |
 | FR-AUTH-010 | TOTP multi-factor authentication | I/R4+ | UC-03 | US-AUTH-010 | — | identity | TC-AUTH-010.1 | — | Not started |
-| FR-USR-001 | Profile management | M/R1 | UC-24 | US-USR-001 | `getMe`, `updateMe` | identity | TC-USR-001.1, TC-USR-001.2, TC-USR-001.3 | S1 | Local profile implemented, shared propagation pending |
+| FR-USR-001 | Profile management | M/R1 | UC-24 | US-USR-001 | `getMe`, `updateMe` | identity | TC-USR-001.1, TC-USR-001.2, TC-USR-001.3 | S1 | Local pass |
 | FR-USR-002 | Travel and app preferences | I/R4+ | UC-24 | US-USR-002 | `getMyPreferences`, `updateMyPreferences` | identity | TC-USR-002.1, TC-USR-002.2, TC-USR-002.3 | — | Not started |
 | FR-USR-003 | Notification preferences | I/R4+ | UC-18 | US-USR-003 | `updateMyPreferences` | identity | TC-USR-003.1, TC-USR-003.2 | — | Not started |
 | FR-USR-004 | Account deletion | A/R3 | UC-24 | US-USR-004 | `requestAccountDeletion`, `cancelAccountDeletion` | identity | TC-USR-004.1, TC-USR-004.2, TC-USR-004.3 | S9 | Not started |
 | FR-USR-005 | Personal data export | I/R4+ | UC-24 | US-USR-005 | `requestDataExport`, `getDataExport` | identity | TC-USR-005.1, TC-USR-005.2 | — | Not started |
 | FR-USR-006 | Device registration | I/R4+ | UC-18 | US-USR-006 | `registerDevice`, `unregisterDevice` | identity | TC-USR-006.1, TC-USR-006.2 | — | Not started |
-| FR-TRP-001 | Create a trip | M/R1 | UC-04 | US-TRP-001 | `createTrip`, `getTripSummary` | trips | TC-TRP-001.1, TC-TRP-001.2, TC-TRP-001.3 | S2 | Not started |
-| FR-TRP-002 | Trip list and search | M/R1 | UC-04 | US-TRP-002 | `listTrips` | trips | TC-TRP-002.1, TC-TRP-002.2, TC-TRP-002.3 | S2 | Not started |
-| FR-TRP-003 | Edit trip details | M/R1 | UC-04 | US-TRP-003 | `updateTrip`, `getTrip` | trips | TC-TRP-003.1, TC-TRP-003.2, TC-TRP-003.3 | S2 | Not started |
-| FR-TRP-004 | Archive and delete trips | M/R1 | UC-04 | US-TRP-004 | `archiveTrip`, `unarchiveTrip`, `deleteTrip` | trips | TC-TRP-004.1, TC-TRP-004.2, TC-TRP-004.3 | S2 | Not started |
+| FR-TRP-001 | Create a trip | M/R1 | UC-04 | US-TRP-001 | `createTrip`, `getTripSummary` | trips | TC-TRP-001.1, TC-TRP-001.2, TC-TRP-001.3 | S2 | Local pass |
+| FR-TRP-002 | Trip list and search | M/R1 | UC-04 | US-TRP-002 | `listTrips` | trips | TC-TRP-002.1, TC-TRP-002.2, TC-TRP-002.3 | S2 | Local pass |
+| FR-TRP-003 | Edit trip details | M/R1 | UC-04 | US-TRP-003 | `updateTrip`, `getTrip` | trips | TC-TRP-003.1, TC-TRP-003.2, TC-TRP-003.3 | S2 | Local pass |
+| FR-TRP-004 | Archive and delete trips | M/R1 | UC-04 | US-TRP-004 | `archiveTrip`, `unarchiveTrip`, `deleteTrip` | trips | TC-TRP-004.1, TC-TRP-004.2, TC-TRP-004.3 | S2 | Partial |
 | FR-TRP-005 | Duplicate trip as template | I/R4+ | UC-04 | US-TRP-005 | `duplicateTrip` | trips | TC-TRP-005.1, TC-TRP-005.2 | — | Not started |
 | FR-TRP-006 | Trip overview | I/R4+ | UC-04 | US-TRP-006 | `getTripSummary` | trips | TC-TRP-006.1, TC-TRP-006.2 | — | Not started |
 | FR-TRP-007 | Custom cover photo | I/R4+ | UC-04 | US-TRP-007 | `requestDocumentUpload` | trips | TC-TRP-007.1, TC-TRP-007.2 | — | Not started |
-| FR-MEM-001 | Role-based access control | M/R1 | UC-06 | US-MEM-001 | `listMembers` | trips | TC-MEM-001.1, TC-MEM-001.2, TC-MEM-001.3 | S2 | Not started |
-| FR-MEM-002 | View members | M/R1 | UC-06 | US-MEM-002 | `listMembers` | trips | TC-MEM-002.1, TC-MEM-002.2 | S2 | Not started |
-| FR-MEM-003 | Change role, remove, leave | M/R1 | UC-06 | US-MEM-003 | `updateMember`, `removeMember`, `leaveTrip` | trips | TC-MEM-003.1, TC-MEM-003.2, TC-MEM-003.3 | S3 | Not started |
-| FR-MEM-004 | Transfer ownership | M/R1 | UC-06 | US-MEM-004 | `transferOwnership` | trips | TC-MEM-004.1, TC-MEM-004.2, TC-MEM-004.3 | S3 | Not started |
+| FR-MEM-001 | Role-based access control | M/R1 | UC-06 | US-MEM-001 | `listMembers` | trips | TC-MEM-001.1, TC-MEM-001.2, TC-MEM-001.3 | S2 | Partial |
+| FR-MEM-002 | View members | M/R1 | UC-06 | US-MEM-002 | `listMembers` | trips | TC-MEM-002.1, TC-MEM-002.2 | S2 | Local pass |
+| FR-MEM-003 | Change role, remove, leave | M/R1 | UC-06 | US-MEM-003 | `updateMember`, `removeMember`, `leaveTrip` | trips | TC-MEM-003.1, TC-MEM-003.2, TC-MEM-003.3 | S3 | Partial |
+| FR-MEM-004 | Transfer ownership | M/R1 | UC-06 | US-MEM-004 | `transferOwnership` | trips | TC-MEM-004.1, TC-MEM-004.2, TC-MEM-004.3 | S3 | Local pass |
 | FR-MEM-005 | Placeholder participants | I/R4+ | UC-06 | US-MEM-005 | `addPlaceholderMember`, `createInvitation` | trips | TC-MEM-005.1, TC-MEM-005.2, TC-MEM-005.3 | — | Not started |
-| FR-MEM-006 | History retention after removal | M/R1 | UC-06 | US-MEM-006 | `removeMember` | trips | TC-MEM-006.1, TC-MEM-006.2 | S3 | Not started |
-| FR-INV-001 | Email invitations | M/R1 | UC-05 | US-INV-001 | `createInvitation`, `listInvitations` | trips | TC-INV-001.1, TC-INV-001.2, TC-INV-001.3 | S3 | Not started |
+| FR-MEM-006 | History retention after removal | M/R1 | UC-06 | US-MEM-006 | `removeMember` | trips | TC-MEM-006.1, TC-MEM-006.2 | S3 | Partial |
+| FR-INV-001 | Email invitations | M/R1 | UC-05 | US-INV-001 | `createInvitation`, `listInvitations` | trips | TC-INV-001.1, TC-INV-001.2, TC-INV-001.3 | S3 | Local pass |
 | FR-INV-002 | Shareable invite links | I/R4+ | UC-05 | US-INV-002 | `createInvitation`, `revokeInvitation` | trips | TC-INV-002.1, TC-INV-002.2 | — | Not started |
-| FR-INV-003 | Preview, accept, decline | M/R1 | UC-05 | US-INV-003 | `previewInvitation`, `acceptInvitation`, `declineInvitation` | trips | TC-INV-003.1, TC-INV-003.2, TC-INV-003.3 | S3 | Not started |
-| FR-INV-004 | Manage invitations | M/R1 | UC-05 | US-INV-004 | `listInvitations`, `revokeInvitation` | trips | TC-INV-004.1 | S3 | Not started |
-| FR-INV-005 | Email-bound invitations | M/R1 | UC-05 | US-INV-005 | `acceptInvitation`, `listMyInvitations` | trips | TC-INV-005.1, TC-INV-005.2 | S3 | Not started |
-| FR-ITN-001 | Day-by-day itinerary | M/R1 | UC-07 | US-ITN-001 | `listItineraryItems` | itinerary | TC-ITN-001.1, TC-ITN-001.2, TC-ITN-001.3 | S4 | Not started |
-| FR-ITN-002 | Itinerary item CRUD | M/R1 | UC-07 | US-ITN-002 | `createItineraryItem`, `getItineraryItem`, `updateItineraryItem`, `deleteItineraryItem` | itinerary | TC-ITN-002.1, TC-ITN-002.2, TC-ITN-002.3 | S4 | Not started |
-| FR-ITN-003 | Drag-and-drop reordering | M/R1 | UC-07 | US-ITN-003 | `moveItineraryItem` | itinerary | TC-ITN-003.1, TC-ITN-003.2, TC-ITN-003.3, TC-ITN-003.4 | S4 | Not started |
-| FR-ITN-004 | Times, durations and overlap warnings | M/R1 | UC-07 | US-ITN-004 | `updateItineraryItem` | itinerary | TC-ITN-004.1, TC-ITN-004.2 | S4 | Not started |
+| FR-INV-003 | Preview, accept, decline | M/R1 | UC-05 | US-INV-003 | `previewInvitation`, `acceptInvitation`, `declineInvitation` | trips | TC-INV-003.1, TC-INV-003.2, TC-INV-003.3 | S3 | Local pass |
+| FR-INV-004 | Manage invitations | M/R1 | UC-05 | US-INV-004 | `listInvitations`, `revokeInvitation` | trips | TC-INV-004.1 | S3 | Local pass |
+| FR-INV-005 | Email-bound invitations | M/R1 | UC-05 | US-INV-005 | `acceptInvitation`, `listMyInvitations` | trips | TC-INV-005.1, TC-INV-005.2 | S3 | Local pass |
+| FR-ITN-001 | Day-by-day itinerary | M/R1 | UC-07 | US-ITN-001 | `listItineraryItems` | itinerary | TC-ITN-001.1, TC-ITN-001.2, TC-ITN-001.3 | S4 | Local pass |
+| FR-ITN-002 | Itinerary item CRUD | M/R1 | UC-07 | US-ITN-002 | `createItineraryItem`, `getItineraryItem`, `updateItineraryItem`, `deleteItineraryItem` | itinerary | TC-ITN-002.1, TC-ITN-002.2, TC-ITN-002.3 | S4 | Partial |
+| FR-ITN-003 | Drag-and-drop reordering | M/R1 | UC-07 | US-ITN-003 | `moveItineraryItem` | itinerary | TC-ITN-003.1, TC-ITN-003.2, TC-ITN-003.3, TC-ITN-003.4 | S4 | Gap |
+| FR-ITN-004 | Times, durations and overlap warnings | M/R1 | UC-07 | US-ITN-004 | `updateItineraryItem` | itinerary | TC-ITN-004.1, TC-ITN-004.2 | S4 | Local pass |
 | FR-ITN-005 | Link items to places and bookings | I/R4+ | UC-07 | US-ITN-005 | `updateItineraryItem` | itinerary | TC-ITN-005.1, TC-ITN-005.2 | — | Not started |
-| FR-ITN-006 | Undo and restore deletes | M/R1 | UC-07 | US-ITN-006 | `deleteItineraryItem`, `restoreItineraryItem` | itinerary | TC-ITN-006.1, TC-ITN-006.2 | S4 | Not started |
+| FR-ITN-006 | Undo and restore deletes | M/R1 | UC-07 | US-ITN-006 | `deleteItineraryItem`, `restoreItineraryItem` | itinerary | TC-ITN-006.1, TC-ITN-006.2 | S4 | Local pass |
 | FR-ITN-007 | Deterministic day-route optimisation | I/R4+ | UC-25 | US-ITN-007 | `optimizeDay`, `applyDayOrder` | itinerary | TC-ITN-007.1, TC-ITN-007.2, TC-ITN-007.3 | — | Not started |
 | FR-ITN-008 | Calendar export | I/R4+ | UC-07 | US-ITN-008 | `exportCalendar` | itinerary | TC-ITN-008.1, TC-ITN-008.2 | — | Not started |
 | FR-ITN-009 | Travel time between items | I/R4+ | UC-09 | US-ITN-009 | `getDayRoute`, `computeRoute` | itinerary | TC-ITN-009.1, TC-ITN-009.2, TC-ITN-009.3 | — | Not started |
-| FR-MAP-001 | Interactive map | M/R1 | UC-08 | US-MAP-001 | `listItineraryItems` | geo | TC-MAP-001.1, TC-MAP-001.2, TC-MAP-001.3 | S4 | Not started |
-| FR-MAP-002 | Place search | M/R1 | UC-08 | US-MAP-002 | `searchPlaces`, `reverseGeocode` | geo | TC-MAP-002.1, TC-MAP-002.2, TC-MAP-002.3 | S4 | Not started |
+| FR-MAP-001 | Interactive map | M/R1 | UC-08 | US-MAP-001 | `listItineraryItems` | geo | TC-MAP-001.1, TC-MAP-001.2, TC-MAP-001.3 | S4 | Partial |
+| FR-MAP-002 | Place search | M/R1 | UC-08 | US-MAP-002 | `searchPlaces`, `reverseGeocode` | geo | TC-MAP-002.1, TC-MAP-002.2, TC-MAP-002.3 | S4 | Partial |
 | FR-MAP-003 | Day route polyline | A/R3 | UC-09 | US-MAP-003 | `getDayRoute` | geo | TC-MAP-003.1, TC-MAP-003.2 | S10 | Not started |
 | FR-MAP-004 | Offline map regions | I/R4+ | UC-15 | US-MAP-004 | `getClientConfig` | geo | TC-MAP-004.1, TC-MAP-004.2 | — | Not started |
-| FR-MAP-005 | Linked map and list selection | M/R1 | UC-08 | US-MAP-005 | — | geo | TC-MAP-005.1, TC-MAP-005.2 | S4 | Not started |
-| FR-PLC-001 | Save places | M/R1 | UC-08 | US-PLC-001 | `createSavedPlace`, `listSavedPlaces` | itinerary | TC-PLC-001.1, TC-PLC-001.2, TC-PLC-001.3 | S4 | Not started |
+| FR-MAP-005 | Linked map and list selection | M/R1 | UC-08 | US-MAP-005 | — | geo | TC-MAP-005.1, TC-MAP-005.2 | S4 | Partial |
+| FR-PLC-001 | Save places | M/R1 | UC-08 | US-PLC-001 | `createSavedPlace`, `listSavedPlaces` | itinerary | TC-PLC-001.1, TC-PLC-001.2, TC-PLC-001.3 | S4 | Local pass |
 | FR-PLC-002 | Organise places | I/R4+ | UC-08 | US-PLC-002 | `updateSavedPlace`, `listSavedPlaces`, `deleteSavedPlace` | itinerary | TC-PLC-002.1, TC-PLC-002.2 | — | Not started |
 | FR-PLC-003 | De-duplicate places | I/R4+ | UC-08 | US-PLC-003 | `createSavedPlace`, `listSavedPlaces` | itinerary | TC-PLC-003.1, TC-PLC-003.2 | — | Not started |
 | FR-BUD-001 | Trip budget | I/R4+ | UC-12 | US-BUD-001 | `getBudget`, `putBudget` | ledger | TC-BUD-001.1, TC-BUD-001.2 | — | Not started |
 | FR-BUD-002 | Spend versus budget | I/R4+ | UC-12 | US-BUD-002 | `getBudget` | ledger | TC-BUD-002.1, TC-BUD-002.2 | — | Not started |
-| FR-EXP-001 | Record an expense | M/R2 | UC-10 | US-EXP-001 | `createExpense`, `listExpenses` | ledger | TC-EXP-001.1, TC-EXP-001.2, TC-EXP-001.3 | S7 | In progress |
-| FR-EXP-002 | Split methods | M/R2 | UC-10 | US-EXP-002 | `createExpense` | ledger | TC-EXP-002.1, TC-EXP-002.2, TC-EXP-002.3 | S7 | In progress |
+| FR-EXP-001 | Record an expense | M/R2 | UC-10 | US-EXP-001 | `createExpense`, `listExpenses` | ledger | TC-EXP-001.1, TC-EXP-001.2, TC-EXP-001.3 | S7 | Local pass |
+| FR-EXP-002 | Split methods | M/R2 | UC-10 | US-EXP-002 | `createExpense` | ledger | TC-EXP-002.1, TC-EXP-002.2, TC-EXP-002.3 | S7 | Local pass |
 | FR-EXP-003 | Multi-currency expenses | A/R3 | UC-10 | US-EXP-003 | `createExpense`, `getFxRate` | ledger | TC-EXP-003.1, TC-EXP-003.2, TC-EXP-003.3 | S10 | Not started |
-| FR-EXP-004 | Edit, delete, restore expenses | M/R2 | UC-10 | US-EXP-004 | `updateExpense`, `deleteExpense`, `restoreExpense`, `getExpense` | ledger | TC-EXP-004.1, TC-EXP-004.2, TC-EXP-004.3 | S7 | In progress |
-| FR-EXP-005 | Balances | M/R2 | UC-11 | US-EXP-005 | `getBalances` | ledger | TC-EXP-005.1, TC-EXP-005.2, TC-EXP-005.3, TC-EXP-005.4 | S7 | In progress |
+| FR-EXP-004 | Edit, delete, restore expenses | M/R2 | UC-10 | US-EXP-004 | `updateExpense`, `deleteExpense`, `restoreExpense`, `getExpense` | ledger | TC-EXP-004.1, TC-EXP-004.2, TC-EXP-004.3 | S7 | Local pass |
+| FR-EXP-005 | Balances | M/R2 | UC-11 | US-EXP-005 | `getBalances` | ledger | TC-EXP-005.1, TC-EXP-005.2, TC-EXP-005.3, TC-EXP-005.4 | S7 | Local pass |
 | FR-EXP-006 | Expense list and analytics | I/R4+ | UC-10 | US-EXP-006 | `listExpenses` | ledger | TC-EXP-006.1, TC-EXP-006.2 | — | Not started |
 | FR-EXP-007 | CSV export | I/R4+ | UC-10 | US-EXP-007 | `exportExpensesCsv` | ledger | TC-EXP-007.1, TC-EXP-007.2 | — | Not started |
 | FR-EXP-008 | Receipt attachment | I/R4+ | UC-10 | US-EXP-008 | `updateExpense`, `requestDocumentUpload` | ledger | TC-EXP-008.1, TC-EXP-008.2 | — | Not started |
-| FR-SET-001 | Settlement suggestions | M/R2 | UC-11 | US-SET-001 | `getSettlementSuggestions` | ledger | TC-SET-001.1, TC-SET-001.2 | S8 | In progress |
-| FR-SET-002 | Record a settlement | M/R2 | UC-11 | US-SET-002 | `createSettlement`, `listSettlements` | ledger | TC-SET-002.1, TC-SET-002.2 | S8 | In progress |
-| FR-SET-003 | Confirm, reject, cancel | M/R2 | UC-11 | US-SET-003 | `confirmSettlement`, `rejectSettlement`, `cancelSettlement` | ledger | TC-SET-003.1, TC-SET-003.2, TC-SET-003.3 | S8 | In progress |
+| FR-SET-001 | Settlement suggestions | M/R2 | UC-11 | US-SET-001 | `getSettlementSuggestions` | ledger | TC-SET-001.1, TC-SET-001.2 | S8 | Local pass |
+| FR-SET-002 | Record a settlement | M/R2 | UC-11 | US-SET-002 | `createSettlement`, `listSettlements` | ledger | TC-SET-002.1, TC-SET-002.2 | S8 | Local pass |
+| FR-SET-003 | Confirm, reject, cancel | M/R2 | UC-11 | US-SET-003 | `confirmSettlement`, `rejectSettlement`, `cancelSettlement` | ledger | TC-SET-003.1, TC-SET-003.2, TC-SET-003.3 | S8 | Partial |
 | FR-SET-004 | Settlement reminders | I/R4+ | UC-18 | US-SET-004 | — | ledger | TC-SET-004.1, TC-SET-004.2 | — | Not started |
 | FR-BKG-001 | Bookings | I/R4+ | UC-13 | US-BKG-001 | `createBooking`, `getBooking`, `updateBooking`, `deleteBooking`, `listBookings` | travel-docs | TC-BKG-001.1, TC-BKG-001.2, TC-BKG-001.3 | — | Not started |
 | FR-BKG-002 | Bookings on timeline and map | I/R4+ | UC-13 | US-BKG-002 | `listBookings` | travel-docs | TC-BKG-002.1, TC-BKG-002.2 | — | Not started |
@@ -83,23 +83,23 @@ S8.5 consolidates product-wide redesign between S8 and S9 under existing stories
 | FR-CHK-001 | Checklists | A/R3 | UC-14 | US-CHK-001 | `createChecklist`, `createChecklistItem`, `updateChecklistItem`, `listChecklists`, `deleteChecklist`, `deleteChecklistItem` | planner | TC-CHK-001.1, TC-CHK-001.2, TC-CHK-001.3 | S10 | Not started |
 | FR-CHK-002 | Reorder and progress | I/R4+ | UC-14 | US-CHK-002 | `updateChecklistItem`, `updateChecklist` | planner | TC-CHK-002.1, TC-CHK-002.2 | — | Not started |
 | FR-SRC-001 | Keyword search | I/R4+ | UC-26 | US-SRC-001 | `searchTrip` | search | TC-SRC-001.1, TC-SRC-001.2, TC-SRC-001.3 | — | Not started |
-| FR-RT-001 | Realtime change propagation | M/R1 | UC-17 | US-RT-001 | — | realtime | TC-RT-001.1, TC-RT-001.2, TC-RT-001.3 | S3 | Not started |
+| FR-RT-001 | Realtime change propagation | M/R1 | UC-17 | US-RT-001 | — | realtime | TC-RT-001.1, TC-RT-001.2, TC-RT-001.3 | S3 | Local pass |
 | FR-RT-002 | Presence | I/R4+ | UC-17 | US-RT-002 | — | realtime | TC-RT-002.1, TC-RT-002.2 | — | Not started |
-| FR-RT-003 | Realtime authorisation | M/R1 | UC-17 | US-RT-003 | — | realtime | TC-RT-003.1, TC-RT-003.2 | S3 | Not started |
+| FR-RT-003 | Realtime authorisation | M/R1 | UC-17 | US-RT-003 | — | realtime | TC-RT-003.1, TC-RT-003.2 | S3 | Local pass |
 | FR-RT-004 | Editing indicators | I/R4+ | UC-17 | US-RT-004 | — | realtime | TC-RT-004.1 | — | Not started |
 | FR-NTF-001 | Notification centre | A/R3 | UC-18 | US-NTF-001 | `listNotifications`, `markNotificationRead`, `markAllNotificationsRead` | notifications | TC-NTF-001.1, TC-NTF-001.2 | S10 | Not started |
 | FR-NTF-002 | Push notifications | I/R4+ | UC-18 | US-NTF-002 | `registerDevice` | notifications | TC-NTF-002.1, TC-NTF-002.2, TC-NTF-002.3 | — | Not started |
 | FR-NTF-003 | Email notifications | I/R4+ | UC-18 | US-NTF-003 | `createInvitation` | notifications | TC-NTF-003.1, TC-NTF-003.2 | — | Not started |
 | FR-NTF-004 | Trip reminders | I/R4+ | UC-18 | US-NTF-004 | — | notifications | TC-NTF-004.1, TC-NTF-004.2 | — | Not started |
-| FR-OFF-001 | Offline reading | M/R2 | UC-15 | US-OFF-001 | — | sync | TC-OFF-001.1, TC-OFF-001.2 | S5 | In progress |
-| FR-OFF-002 | Offline writing and outbox | M/R2 | UC-15 | US-OFF-002 | `syncPush` | sync | TC-OFF-002.1, TC-OFF-002.2, TC-OFF-002.3 | S5 | In progress |
-| FR-OFF-003 | Automatic synchronisation | M/R2 | UC-15 | US-OFF-003 | `syncPush`, `syncPull` | sync | TC-OFF-003.1, TC-OFF-003.2, TC-OFF-003.3 | S6 | In progress |
-| FR-OFF-004 | Idempotent operations | M/R2 | UC-15 | US-OFF-004 | `syncPush` | sync | TC-OFF-004.1, TC-OFF-004.2 | S6 | In progress |
-| FR-OFF-005 | Conflict policies | M/R2 | UC-16 | US-OFF-005 | `syncPush`, `listConflicts`, `resolveConflict` | sync | TC-OFF-005.1, TC-OFF-005.2, TC-OFF-005.3 | S6 | In progress |
-| FR-OFF-006 | Tombstones and delete-vs-edit | M/R2 | UC-16 | US-OFF-006 | `syncPush` | sync | TC-OFF-006.1, TC-OFF-006.2 | S6 | In progress |
-| FR-OFF-007 | Sync status visibility | M/R2 | UC-15 | US-OFF-007 | — | sync | TC-OFF-007.1, TC-OFF-007.2 | S5 | In progress |
-| FR-OFF-008 | Resync recovery | M/R2 | UC-15 | US-OFF-008 | `getTripSnapshot`, `syncPull` | sync | TC-OFF-008.1, TC-OFF-008.2 | S6 | In progress |
-| FR-OFF-009 | Access revocation propagates | M/R2 | UC-15 | US-OFF-009 | `syncPull` | sync | TC-OFF-009.1, TC-OFF-009.2, TC-OFF-009.3 | S6 | In progress |
+| FR-OFF-001 | Offline reading | M/R2 | UC-15 | US-OFF-001 | — | sync | TC-OFF-001.1, TC-OFF-001.2 | S5 | Partial |
+| FR-OFF-002 | Offline writing and outbox | M/R2 | UC-15 | US-OFF-002 | `syncPush` | sync | TC-OFF-002.1, TC-OFF-002.2, TC-OFF-002.3 | S5 | Local pass |
+| FR-OFF-003 | Automatic synchronisation | M/R2 | UC-15 | US-OFF-003 | `syncPush`, `syncPull` | sync | TC-OFF-003.1, TC-OFF-003.2, TC-OFF-003.3 | S6 | Local pass |
+| FR-OFF-004 | Idempotent operations | M/R2 | UC-15 | US-OFF-004 | `syncPush` | sync | TC-OFF-004.1, TC-OFF-004.2 | S6 | Local pass |
+| FR-OFF-005 | Conflict policies | M/R2 | UC-16 | US-OFF-005 | `syncPush`, `listConflicts`, `resolveConflict` | sync | TC-OFF-005.1, TC-OFF-005.2, TC-OFF-005.3 | S6 | Partial |
+| FR-OFF-006 | Tombstones and delete-vs-edit | M/R2 | UC-16 | US-OFF-006 | `syncPush` | sync | TC-OFF-006.1, TC-OFF-006.2 | S6 | Partial |
+| FR-OFF-007 | Sync status visibility | M/R2 | UC-15 | US-OFF-007 | — | sync | TC-OFF-007.1, TC-OFF-007.2 | S5 | Local pass |
+| FR-OFF-008 | Resync recovery | M/R2 | UC-15 | US-OFF-008 | `getTripSnapshot`, `syncPull` | sync | TC-OFF-008.1, TC-OFF-008.2 | S6 | Partial |
+| FR-OFF-009 | Access revocation propagates | M/R2 | UC-15 | US-OFF-009 | `syncPull` | sync | TC-OFF-009.1, TC-OFF-009.2, TC-OFF-009.3 | S6 | Partial |
 | FR-OFF-010 | Web read cache | I/R4+ | UC-15 | US-OFF-010 | — | sync | TC-OFF-010.1 | — | Not started |
 | FR-AI-001 | AI opt-in and graceful absence | A/R3 | UC-19 | US-AI-001 | `getAiStatus`, `updateMyPreferences`, `getMyPreferences` | ai | TC-AI-001.1, TC-AI-001.2, TC-AI-001.3 | S11 | Not started |
 | FR-AI-002 | AI itinerary generation | A/R3 | UC-19 | US-AI-002 | `generateItinerary`, `getProposal` | ai | TC-AI-002.1, TC-AI-002.2, TC-AI-002.3 | S13 | Not started |
@@ -115,11 +115,11 @@ S8.5 consolidates product-wide redesign between S8 and S9 under existing stories
 | FR-AI-012 | Prompt-injection and data protection | A/R3 | UC-20 | US-AI-012 | `sendAiMessage` | ai | TC-AI-012.1, TC-AI-012.2, TC-AI-012.3 | S11 | Not started |
 | FR-AI-013 | AI packing suggestions | I/R4+ | UC-14 | US-AI-013 | — | ai | TC-AI-013.1 | — | Not started |
 | FR-AUD-001 | Audit trail | A/R3 | UC-06 | US-AUD-001 | — | trips | TC-AUD-001.1, TC-AUD-001.2 | S9 | Not started |
-| FR-OPS-001 | Health and readiness probes | M/R1 | UC-18 | US-OPS-001 | `getHealth`, `getReadiness`, `getClientConfig` | platform | TC-OPS-001.1, TC-OPS-001.2 | S0 | In progress |
+| FR-OPS-001 | Health and readiness probes | M/R1 | UC-18 | US-OPS-001 | `getHealth`, `getReadiness`, `getClientConfig` | platform | TC-OPS-001.1, TC-OPS-001.2 | S0 | Local pass |
 | FR-LND-001 | Public landing page | I/R4+ | UC-01 | US-LND-001 | — | web (landing) | TC-LND-001.1, TC-LND-001.2, TC-LND-001.3 | — | Not started |
 | FR-I18N-001 | Internationalisation foundations | I/R4+ | UC-24 | US-I18N-001 | `getClientConfig` | platform | TC-I18N-001.1, TC-I18N-001.2, TC-I18N-001.3 | — | Not started |
 | FR-I18N-002 | Arabic and additional languages | I/R4+ | UC-24 | US-I18N-002 | — | platform | TC-I18N-002.1 | — | Not started |
-| FR-A11Y-001 | Accessibility conformance | M/R1 | UC-24 | US-A11Y-001 | — | platform | TC-A11Y-001.1, TC-A11Y-001.2, TC-A11Y-001.3 | S2 | Not started |
+| FR-A11Y-001 | Accessibility conformance | M/R1 | UC-24 | US-A11Y-001 | — | platform | TC-A11Y-001.1, TC-A11Y-001.2, TC-A11Y-001.3 | S2 | Partial |
 
 ## 2. Non-functional requirements
 
