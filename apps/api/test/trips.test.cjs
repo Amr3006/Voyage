@@ -17,16 +17,22 @@ const addFormats = require("ajv-formats");
 
 test("TC-MEM-001.1: shared policy defaults to deny", () => {
   for (const [role, count] of Object.entries({
-    owner: 7,
-    editor: 4,
-    viewer: 3,
+    owner: 13,
+    editor: 8,
+    viewer: 4,
     unknown: 0,
   })) {
     [
       "trip.read",
       "members.list",
       "summary",
+      "expense.read",
+      "planner.write",
+      "expense.write",
+      "settlement.write",
       "trip.update",
+      "members.manage",
+      "invitations.manage",
       "trip.delete",
       "trip.archive",
       "trip.unarchive",
@@ -1166,6 +1172,17 @@ test(
             store.discard(store.failures()[0].op_id, true);
             await sync();
             assert.equal(store.detail(id).items[0].title, "Rescued");
+            const second = store.addStop(id, "Second", null);
+            store.moveStop(id, second, null, stop);
+            await sync();
+            assert.deepEqual(
+              store.detail(id).items.map((i) => i.id),
+              [second, stop],
+            );
+            store.moveStop(id, second, draft.endDate);
+            await sync();
+            assert.equal(store.detail(id).items[0].dayDate, draft.endDate);
+            assert.equal(store.status().count, 0);
             const member = v7();
             await pool.query(
               "INSERT INTO trip_members(id,trip_id,user_id,display_name,role) VALUES($1,$2,$3,'Guest','editor')",
@@ -1214,7 +1231,10 @@ test(
               );
             guest.db.close();
             await sync();
-            assert.equal(store.detail(id).items[0].title, "Rescued");
+            assert.equal(
+              store.detail(id).items.find((i) => i.id === stop).title,
+              "Rescued",
+            );
           } finally {
             db.close();
           }

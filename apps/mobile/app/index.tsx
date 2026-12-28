@@ -446,7 +446,8 @@ function SettleUp({
   const [error, fail] = useState(""),
     [limit, more] = useState(10);
   const name = (id: string) =>
-    people.find((p) => p.id === id)?.displayName ?? "Former member";
+    people.find((p) => p.id === id)?.displayName ??
+    "Former member · " + id.slice(-8).toUpperCase();
   const summary = (p: Transfer) =>
     name(p.fromMemberId) +
     " → " +
@@ -545,7 +546,7 @@ function SettleUp({
             {p.settledOn} · {p.status}
             {p.pending ? " · Awaiting sync" : ""} {p.method} {p.note}
           </Text>
-          {write &&
+          {!trip.archivedAt &&
             !p.pending &&
             paymentActions(trip.myRole, me, p).map((d) => {
               const label =
@@ -699,7 +700,8 @@ function ExpenseBook({
     [error, fail] = useState(""),
     [limit, show] = useState(25);
   const name = (id: string) =>
-    people.find((p) => p.id === id)?.displayName ?? "Former member";
+    people.find((p) => p.id === id)?.displayName ??
+    "Former member · " + id.slice(-8).toUpperCase();
   const money = (n: number) => decimal(n, currency) + " " + currency;
   function open(old?: Expense) {
     fail("");
@@ -1039,6 +1041,65 @@ function Plan({
   const originalTitle = useRef(""),
     original = useRef(""),
     editingVersion = useRef(0);
+  const [ordering, order] = useState(false);
+  const [picked, pick] = useState("");
+  const [destination, setDestination] = useState("");
+  const [message, announce] = useState("");
+  const [holding, hold] = useState(false);
+  const [drag, highlight] = useState("");
+  const [target, mark] = useState("");
+  const active = useRef("");
+  const delay = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cards = useRef(new Map<string, React.ComponentRef<typeof View>>());
+  const bounds = useRef(new Map<string, [number, number]>());
+  const originY = useRef(0);
+  useEffect(() => () => clearTimeout(delay.current), []);
+  function cancelDrag() {
+    hold(false);
+    clearTimeout(delay.current);
+    active.current = "";
+    highlight("");
+    mark("");
+  }
+  function relocate(
+    source: string,
+    day: string | null,
+    anchor?: string,
+    after = false,
+  ) {
+    try {
+      store.moveStop(id, source, day, anchor, after);
+      const feedback =
+        "Moved " +
+        items.find((i) => i.id === source)?.title +
+        " · " +
+        (day ?? "Ideas");
+      announce(feedback);
+      AccessibilityInfo.announceForAccessibility(feedback);
+      pick("");
+      update();
+    } catch {
+      Alert.alert(
+        "Move unavailable",
+        "Check the trip dates and current order, then try again.",
+      );
+    }
+  }
+  function at(y: number) {
+    for (const [key, [top, bottom]] of bounds.current)
+      if (y >= top && y <= bottom) return key;
+    return "";
+  }
+  function neighbour(source: string, key: string) {
+    const item = items.find((i) => i.id === key);
+    if (item && source !== key)
+      relocate(
+        source,
+        item.dayDate,
+        key,
+        items.findIndex((i) => i.id === source) < items.indexOf(item),
+      );
+  }
   const placesTab = tab === "Places";
   const list = useRef<FlatList>(null);
   function reset() {
@@ -1081,6 +1142,7 @@ function Plan({
   return (
     <FlatList
       ref={list}
+      scrollEnabled={!holding}
       contentContainerStyle={s.body}
       automaticallyAdjustKeyboardInsets
       data={placesTab || tab === "Expenses" ? [] : items}
@@ -1127,7 +1189,9 @@ function Plan({
           )}
           {!write && (
             <Text style={[s.meta, s.inset]}>
-              {t.archivedAt ? "Archived · Read only" : "Read only"}
+              {t.archivedAt
+                ? "Archived · Read only"
+                : "Viewer · You can review payments sent to you."}
             </Text>
           )}
           <View style={[s.row, { gap: 4 }]}>
@@ -1139,6 +1203,10 @@ function Plan({
                 quiet={tab !== v}
                 act={() => {
                   reset();
+                  order(false);
+                  pick("");
+                  announce("");
+                  cancelDrag();
                   setTab(v);
                 }}
               />
@@ -1163,7 +1231,28 @@ function Plan({
               </Text>
             </>
           )}
-          {tab === "Expenses" ? (
+          {write && tab === "Itinerary" && items.length > 0 && (
+            <Button
+              quiet
+              label={ordering ? "Done reordering" : "Reorder stops"}
+              act={() => {
+                order(!ordering);
+                pick("");
+                announce("");
+                reset();
+              }}
+            />
+          )}
+          {ordering && write && (
+            <>
+              <Text style={s.meta}>
+                Hold Move and drag onto another stop, or tap Move for order and
+                date options.
+              </Text>
+              {!!message && <Text style={s.text}>{message}</Text>}
+            </>
+          )}
+          {ordering ? null : tab === "Expenses" ? (
             <ExpenseBook key={id} store={store} trip={t} update={update} />
           ) : write ? (
             <>
@@ -1235,42 +1324,149 @@ function Plan({
           )}
         </View>
       }
-      renderItem={({ item: i }) => (
-        <View style={s.card}>
-          <Text style={s.meta}>
-            {i.dayDate ?? "Ideas"} {i.outsideDates ? "· Outside dates" : ""}{" "}
-            {i.startTime}
-            {i.endTime ? " – " + i.endTime : ""} {i.itemType}
-          </Text>
-          <Text style={s.heading}>{i.title}</Text>
-          {!!i.locationName && <Text style={s.text}>{i.locationName}</Text>}
-          {i.lat != null && i.lng != null && (
+      renderItem={({ item: i, index }) =>
+        ordering && write ? (
+          <View
+            collapsable={false}
+            ref={(node) => {
+              if (node) cards.current.set(i.id, node);
+              else cards.current.delete(i.id);
+            }}
+            style={[
+              s.card,
+              drag === i.id && { backgroundColor: c.surface2 },
+              target === i.id &&
+                drag !== target && { borderColor: c.focusRing, borderWidth: 2 },
+            ]}
+          >
+            <View style={s.row}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.meta}>{i.dayDate ?? "Ideas"}</Text>
+                <Text style={s.text}>
+                  {index + 1}. {i.title}
+                </Text>
+              </View>
+              <View
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel={"Move " + i.title}
+                accessibilityHint="Tap for move options or hold and drag onto another stop."
+                onAccessibilityTap={() => {
+                  pick(i.id);
+                  setDestination(i.dayDate ?? "");
+                }}
+                style={{
+                  padding: 14,
+                  backgroundColor: c.surface2,
+                  borderRadius: 10,
+                }}
+                onStartShouldSetResponder={() => true}
+                onResponderGrant={(e) => {
+                  hold(true);
+                  originY.current = e.nativeEvent.pageY;
+                  clearTimeout(delay.current);
+                  bounds.current.clear();
+                  cards.current.forEach((node, key) =>
+                    node.measureInWindow((_x, y, _w, h) => {
+                      if (h) bounds.current.set(key, [y, y + h]);
+                    }),
+                  );
+                  delay.current = setTimeout(() => {
+                    active.current = i.id;
+                    highlight(i.id);
+                    AccessibilityInfo.announceForAccessibility(
+                      "Release over another stop to move " + i.title,
+                    );
+                  }, 320);
+                }}
+                onResponderTerminationRequest={() => !active.current}
+                onResponderTerminate={cancelDrag}
+                onResponderMove={(e) => {
+                  const y = e.nativeEvent.pageY;
+                  if (active.current) mark(at(y));
+                  else if (Math.abs(y - originY.current) > 10)
+                    clearTimeout(delay.current);
+                }}
+                onResponderRelease={(e) => {
+                  const y = e.nativeEvent.pageY;
+                  if (active.current) neighbour(i.id, at(y));
+                  else if (Math.abs(y - originY.current) < 12) {
+                    pick(picked === i.id ? "" : i.id);
+                    setDestination(i.dayDate ?? "");
+                  }
+                  cancelDrag();
+                }}
+              >
+                <Text style={[s.text, drag === i.id && { color: c.clayText }]}>
+                  Move
+                </Text>
+              </View>
+            </View>
+            {picked === i.id && (
+              <>
+                <View style={s.row}>
+                  <Button
+                    quiet
+                    label="Move up"
+                    disabled={!index}
+                    act={() => neighbour(i.id, items[index - 1].id)}
+                  />
+                  <Button
+                    quiet
+                    label="Move down"
+                    disabled={index === items.length - 1}
+                    act={() => neighbour(i.id, items[index + 1].id)}
+                  />
+                </View>
+                <Field
+                  label="Move to · YYYY-MM-DD or blank for Ideas"
+                  value={destination}
+                  change={setDestination}
+                />
+                <Button
+                  label={destination.trim() ? "Move to day" : "Move to Ideas"}
+                  act={() => relocate(i.id, destination.trim() || null)}
+                />
+              </>
+            )}
+          </View>
+        ) : (
+          <View style={s.card}>
             <Text style={s.meta}>
-              {i.lat}, {i.lng}
+              {i.dayDate ?? "Ideas"} {i.outsideDates ? "· Outside dates" : ""}{" "}
+              {i.startTime}
+              {i.endTime ? " – " + i.endTime : ""} {i.itemType}
             </Text>
-          )}
-          {!!i.durationMinutes && (
-            <Text style={s.meta}>{i.durationMinutes} min</Text>
-          )}
-          {!!i.notes && <Text style={s.text}>{i.notes}</Text>}
-          {i.pending && <Text style={s.pending}>Pending</Text>}
-          {write && (
-            <Button
-              quiet
-              label={"Edit " + i.title}
-              act={() => {
-                setEdit(i.id);
-                setTitle(i.title);
-                originalTitle.current = i.title;
-                editingVersion.current = i.version;
-                original.current = i.notes ?? "";
-                setNotes(original.current);
-                list.current?.scrollToOffset({ offset: 0 });
-              }}
-            />
-          )}
-        </View>
-      )}
+            <Text style={s.heading}>{i.title}</Text>
+            {!!i.locationName && <Text style={s.text}>{i.locationName}</Text>}
+            {i.lat != null && i.lng != null && (
+              <Text style={s.meta}>
+                {i.lat}, {i.lng}
+              </Text>
+            )}
+            {!!i.durationMinutes && (
+              <Text style={s.meta}>{i.durationMinutes} min</Text>
+            )}
+            {!!i.notes && <Text style={s.text}>{i.notes}</Text>}
+            {i.pending && <Text style={s.pending}>Pending</Text>}
+            {write && (
+              <Button
+                quiet
+                label={"Edit " + i.title}
+                act={() => {
+                  setEdit(i.id);
+                  setTitle(i.title);
+                  originalTitle.current = i.title;
+                  editingVersion.current = i.version;
+                  original.current = i.notes ?? "";
+                  setNotes(original.current);
+                  list.current?.scrollToOffset({ offset: 0 });
+                }}
+              />
+            )}
+          </View>
+        )
+      }
     />
   );
 }
@@ -1293,7 +1489,8 @@ function Decision({
     ["title", "description", "notes", "note", "name"].includes(field) &&
     typeof clientPatch[field] === "string";
   const member = (id: string) =>
-    people.find((p) => p.id === id)?.displayName ?? "Former member";
+    people.find((p) => p.id === id)?.displayName ??
+    "Former member · " + id.slice(-8).toUpperCase();
   const display = (key: string, state: Record<string, unknown>) => {
     const value = state[key];
     if (key === "paidByMemberId" && typeof value === "string")

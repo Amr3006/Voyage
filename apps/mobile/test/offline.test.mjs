@@ -158,3 +158,58 @@ test("TC-OFF-007.1 operations grouped by trip and visible failure state", () => 
   assert.equal(store.detail(a).trip.pending, true);
   db.close();
 });
+
+test("TC-ITN-003.3 offline moves survive restart, snapshot and rollback", (t) => {
+  const file = temp(t);
+  const { db, store } = connect(file);
+  const trip = { ...draft, id: "trip", myRole: "editor", version: 1 };
+  const items = ["A", "B", "C"].map((id, i) => ({
+    id,
+    title: id,
+    dayDate: null,
+    version: 2,
+    position: "a" + i,
+  }));
+  const snap = {
+    trip,
+    members: [{ id: "actor", role: "editor", userId: "me", version: 1 }],
+    entities: {
+      itinerary_item: items,
+      saved_place: [],
+      expense: [],
+      settlement: [],
+    },
+    seq: 1,
+  };
+  const page = { tripId: "trip", newCursor: 1, changes: [] };
+  store.apply(page, snap);
+  store.moveStop("trip", "C", null, "A");
+  store.moveStop("trip", "B", draft.startDate);
+  assert.throws(() => store.moveStop("trip", "A", "1999-01-01"));
+  assert.throws(() => store.moveStop("trip", "A", null, "B"));
+  db.close();
+  const reopened = connect(file);
+  for (const rebase of [false, true]) {
+    if (rebase) reopened.store.apply(page, snap);
+    assert.deepEqual(
+      reopened.store.detail("trip").items.map((i) => i.id),
+      ["B", "C", "A"],
+    );
+  }
+  assert.equal(reopened.store.queued().length, 2);
+  assert.equal(reopened.store.queued()[0].baseVersion, 2);
+  reopened.db.exec(
+    "CREATE TRIGGER nope BEFORE INSERT ON outbox BEGIN SELECT RAISE(ABORT,'full'); END",
+  );
+  assert.throws(() => reopened.store.moveStop("trip", "A", null, "C"), /full/);
+  assert.equal(reopened.store.detail("trip").items[1].id, "C");
+  reopened.store.apply(page, {
+    ...snap,
+    members: [{ ...snap.members[0], role: "viewer" }],
+  });
+  assert.throws(
+    () => reopened.store.moveStop("trip", "A", null, "C"),
+    /Read only/,
+  );
+  reopened.db.close();
+});

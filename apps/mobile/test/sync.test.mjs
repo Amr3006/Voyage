@@ -271,3 +271,36 @@ test("TC-OFF-004.1 duplicate after a lost reply reveals newer remote changes", a
   assert.equal(store.detail("t").items[0].title, "Later");
   db.close();
 });
+
+test("TC-OFF-008.2 corrupt copy fails closed and a failed queue import rolls back", async (t) => {
+  const { writeFileSync, readFileSync } = await import("node:fs");
+  const dir = mkdtempSync(tmpdir() + "/voyage-recovery-");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = connect(dir + "/valid");
+  const trip = source.store.createTrip(draft);
+  const first = source.store.addStop(trip, "First", null);
+  const second = source.store.addStop(trip, "Second", null);
+  source.store.moveStop(trip, second, null, first);
+  const original = source.store.queued();
+  const bundle = exportQueue(source.adapter, "me");
+  source.db.close();
+  const bad = readFileSync(dir + "/valid");
+  bad.fill(0, 0, 16);
+  writeFileSync(dir + "/damaged", bad);
+  assert.throws(() => connect(dir + "/damaged"), /not a database/i);
+  assert.deepEqual(readFileSync(dir + "/damaged"), bad);
+  const target = connect();
+  target.db.exec(
+    "CREATE TRIGGER full BEFORE INSERT ON outbox WHEN NEW.action='move' BEGIN SELECT RAISE(ABORT,'storage full'); END",
+  );
+  assert.throws(
+    () => importQueue(target.adapter, "me", bundle),
+    /storage full/,
+  );
+  assert.deepEqual(target.store.queued(), []);
+  assert.deepEqual(target.store.trips(), []);
+  target.db.exec("DROP TRIGGER full");
+  importQueue(target.adapter, "me", bundle);
+  assert.deepEqual(target.store.queued(), original);
+  target.db.close();
+});

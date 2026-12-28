@@ -104,6 +104,8 @@ test("TC-SET-003.2 queued decision stays pending until sync and role checks fail
     members: [{ ...state.members[0], role: "viewer" }, state.members[1]],
   });
   assert.throws(() => store.pay("t", input, "EGP"));
-  assert.throws(() => store.decide("t", payment, "confirm"));
+  assert.throws(() => store.decide("t", payment, "cancel"));
+  store.decide("t", payment, "confirm");
+  assert.equal(store.batch()[0].patch.decision, "confirm");
   db.close();
 });

@@ -1,3 +1,4 @@
+import { byPosition, projectedMove } from "./order.ts";
 import { paymentActions } from "@voyage/permissions";
 import type { Settlement, Decision } from "@voyage/money";
 import { expenseActions } from "./expenses.ts";
@@ -264,8 +265,9 @@ export function openStore(
   }
   function decide(trip: string, payment: Settlement, decision: Decision) {
     atomic(() => {
-      const t = writable(trip),
-        current = settlements(trip).find((p) => p.id === payment.id);
+      const [t] = rows<Trip>("trip", trip);
+      if (!t || t.archivedAt) throw Error("Read only");
+      const current = settlements(trip).find((p) => p.id === payment.id);
       const me = rows<Member>("member", trip).find((p) => p.userId === user);
       if (
         !current ||
@@ -329,11 +331,7 @@ export function openStore(
     detail: (id: string): Snapshot => ({
       trip: rows<Trip>("trip", id)[0],
       members: rows<Member>("member", id),
-      items: rows<Stop>("itinerary_item", id).sort((a, b) => {
-        const x = [a.dayDate ?? "~", a.position, a.id].join("!"),
-          y = [b.dayDate ?? "~", b.position, b.id].join("!");
-        return x < y ? -1 : x > y ? 1 : 0;
-      }),
+      items: rows<Stop>("itinerary_item", id).sort(byPosition),
       places: rows<Place>("saved_place", id),
     }),
     // S4 REST has no cursor watermark. Seed only missing trips, never overwrite local edits.
@@ -394,6 +392,34 @@ export function openStore(
         };
         enqueue(trip, "itinerary_item", item, patch);
         return item.id;
+      }),
+    moveStop: (
+      trip: string,
+      id: string,
+      dayDate: string | null,
+      target?: string,
+      after = false,
+    ) =>
+      atomic(() => {
+        const t = writable(trip);
+        if (
+          dayDate !== null &&
+          (date.parse(dayDate) < t.startDate || dayDate > t.endDate)
+        )
+          throw Error("Outside dates");
+        const items = rows<Stop>("itinerary_item", trip);
+        const patch = {
+          dayDate,
+          ...(target
+            ? after
+              ? { afterItemId: target }
+              : { beforeItemId: target }
+            : {}),
+        };
+        const next = projectedMove(items, id, patch);
+        if (!next) throw Error("Order changed");
+        // A local create is dispatched first. Its initial server version is 1.
+        enqueue(trip, "itinerary_item", next, patch, "move", next.version || 1);
       }),
     rename: (
       trip: string,

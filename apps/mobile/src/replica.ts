@@ -1,3 +1,4 @@
+import { projectedMove } from "./order.ts";
 import { inputsOf } from "@voyage/money";
 import { bindOwner, localOwner, projectExpense } from "./expenses.ts";
 import { sql } from "drizzle-orm";
@@ -215,6 +216,22 @@ export function replica(
       for (const e of entries()) {
         if (e.entity_type === "settlement") continue;
         if (
+          e.trip_id === id &&
+          e.entity_type === "itinerary_item" &&
+          e.action === "move" &&
+          e.status === "queued" &&
+          e.patch
+        ) {
+          const all = db
+            .all<{ body: string }>(
+              sql`SELECT body FROM itinerary_item WHERE trip_id=${id} AND deleted_at IS NULL`,
+            )
+            .map((r) => JSON.parse(r.body));
+          const next = projectedMove(all, e.entity_id, JSON.parse(e.patch));
+          if (next) put("itinerary_item", id, next);
+          continue;
+        }
+        if (
           e.entity_type === "expense" &&
           e.trip_id === id &&
           e.status === "queued"
@@ -316,6 +333,15 @@ export function replica(
         blocked = roots();
       const selected: Entry[] = [];
       const seen = new Set<string>();
+      // Do not send a later move ahead of a queued anchor creation or move.
+      const moving = new Set<string>();
+      const creating = new Set(
+        entries()
+          .filter(
+            (e) => e.entity_type === "itinerary_item" && e.action === "create",
+          )
+          .map((e) => e.entity_id),
+      );
       let size = 0;
       for (const e of entries()) {
         const id = e.trip_id,
@@ -326,6 +352,18 @@ export function replica(
           );
         if (!root && (blocked.has(id) || known[id] === undefined)) continue;
         const key = id + e.entity_type + e.entity_id;
+        if (e.action === "move" && e.status === "queued") {
+          const anchor = JSON.parse(e.patch ?? "{}");
+          const blockedMove =
+            moving.has(id) ||
+            creating.has(e.entity_id) ||
+            creating.has(anchor.beforeItemId ?? anchor.afterItemId);
+          moving.add(id);
+          if (blockedMove) {
+            seen.add(key);
+            continue;
+          }
+        }
         if (seen.has(key)) continue;
         seen.add(key);
         if (
@@ -450,7 +488,10 @@ export function replica(
         e.remote_version &&
         e.patch
       ) {
-        for (const action of ["restore", "update"])
+        for (const action of [
+          "restore",
+          e.action === "move" ? "move" : "update",
+        ])
           db.run(
             sql`INSERT INTO outbox(op_id,trip_id,entity_type,entity_id,action,base_version,patch,client_created_at) VALUES(${uuid()},${e.trip_id},${e.entity_type},${e.entity_id},${action},${e.remote_version},${action === "restore" ? null : e.patch},${new Date().toISOString()})`,
           );
