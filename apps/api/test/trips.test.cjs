@@ -448,6 +448,28 @@ test(
                 .emitWithAck("auth:refresh", { token: other.accessToken })
             ).ok,
           );
+          // Redeliver an old role event after the latest authorized join.
+          // The subsequent removal must still reach this socket.
+          const rejoined = await socket
+            .timeout(1500)
+            .emitWithAck("trip:join", { tripId: a.id.toUpperCase() });
+          assert.ok(rejoined.ok);
+          const hint = once(socket, "trip.changed", {
+            signal: AbortSignal.timeout(2000),
+          });
+          await pool.query(
+            "INSERT INTO outbox_events(aggregate_type,aggregate_id,event_type,payload) VALUES('trip',$1,'trip.changed',$2)",
+            [
+              a.id,
+              {
+                type: "member",
+                entity: member.id,
+                seq: rejoined.seq,
+                op: "upsert",
+              },
+            ],
+          );
+          assert.equal((await hint)[0].tripId, a.id);
           const revoked = once(socket, "access.revoked", {
             signal: AbortSignal.timeout(1000),
           });

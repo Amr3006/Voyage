@@ -11,7 +11,7 @@ const auth = z.strictObject({
   token: z.string().max(4096),
   deviceId: z.uuid(),
 });
-const room = z.strictObject({ tripId: z.uuid() });
+const room = z.strictObject({ tripId: z.uuid().toLowerCase() });
 const unavailable = { ok: false, code: "NOT_FOUND" };
 const membership = `SELECT t.change_seq,m.id,m.role FROM trips t JOIN trip_members m ON t.id=m.trip_id WHERE t.id=$1 AND m.user_id=$2 AND t.deleted_at IS NULL AND m.deleted_at IS NULL`;
 
@@ -89,6 +89,8 @@ export class Gateway {
     const { user, device } = s.data;
     this.devices.get(device)?.disconnect(true);
     this.devices.set(device, s);
+    const joinedAt = new Map<string, number>();
+    s.data.joinedAt = joinedAt;
     s.join("user:" + user);
     s.on("disconnect", () => {
       clearTimeout(s.data.expiry);
@@ -125,6 +127,7 @@ export class Gateway {
               (!s.rooms.has("trip:" + tripId) && s.rooms.size >= 22)
             )
               return unavailable;
+            joinedAt.set(tripId, Number(member.change_seq));
             await s.join("trip:" + tripId);
             return { ok: true, presence: [], seq: Number(member.change_seq) };
           },
@@ -136,7 +139,10 @@ export class Gateway {
     });
     s.on("trip:leave", (raw, ack) => {
       const input = room.safeParse(raw);
-      if (input.success) s.leave("trip:" + input.data.tripId);
+      if (input.success) {
+        joinedAt.delete(input.data.tripId);
+        s.leave("trip:" + input.data.tripId);
+      }
       if (typeof ack === "function") ack({ ok: input.success });
     });
     s.on("auth:refresh", async (raw, ack) => {
@@ -159,6 +165,7 @@ export class Gateway {
     });
   }
   private revoke(s: Socket, tripId: string) {
+    s.data.joinedAt.delete(tripId);
     s.leave("trip:" + tripId);
     s.emit("access.revoked", { tripId });
   }
@@ -212,8 +219,15 @@ export class Gateway {
                       ? "joined"
                       : "role_changed",
               });
-              if (member.id === event.entity && member.version > 1)
+              // A delayed role hint must not evict a newer authorized join.
+              if (
+                member.id === event.entity &&
+                member.version > 1 &&
+                Number(event.seq) > s.data.joinedAt.get(tripId)
+              ) {
+                s.data.joinedAt.delete(tripId);
                 s.leave(name);
+              }
             }
           s.emit("trip.changed", {
             tripId,
