@@ -126,3 +126,7 @@ Owner consolidated remaining S8 and post-S13 design work into one Alpine White s
 ## 2026-12-28 · S8.5 local review
 
 Implemented the Alpine White light theme and bundled journal covers in 772f6e2, native workflows in 2e9dfcf, keyboard map links and progressive expense history in 565b172 and safe-area conflict handling in ca5b33f. No schema, permission, financial or sync contract changes. Reuse the current S8.5 sections in docs/05-design for subsequent features. QA_Audit_Log records regression counts, screenshot locations, failed attempts, corrections and remaining device review. Leave S8.5 in review. S9 has not begun.
+
+### 2026-12-28 · S8.5 regression audit
+
+a3507f3 fixes profile overlap, filter contrast, focus after search reset and self-join feedback. See QA_Audit_Log for seven Chromium journeys, the cross-engine reflow check, and remaining native acceptance. S8.5 remains in review. S9 is untouched.
