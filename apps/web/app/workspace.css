@@ -866,3 +866,39 @@
     }
   }
 }
+.workspace .ledger .charge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+}
+.charge header,
+.charge p,
+.charge details {
+  grid-column: 1;
+}
+.charge footer {
+  grid-row: 1/4;
+  grid-column: 2;
+  align-self: start;
+  margin: 0;
+}
+.workspace .charge header b {
+  font:
+    600 16px "IBM Plex Mono",
+    monospace;
+  text-transform: none;
+}
+.workspace .charge footer button:last-child {
+  color: var(--clayText);
+}
+.filters button {
+  transition: none;
+}
+@media (max-width: 780px) {
+  .workspace .ledger .charge {
+    display: block;
+  }
+  .charge footer {
+    margin-top: 10px;
+  }
+}

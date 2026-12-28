@@ -6,6 +6,7 @@ const { randomUUID } = require("node:crypto");
 
 test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-001.3", async ({
   page,
+  browserName,
 }) => {
   test.setTimeout(60000);
   const messages = [];
@@ -64,7 +65,12 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
     await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Email address")).toBeFocused();
-    await page.keyboard.press("Tab");
+    // macOS WebKit uses Option-Tab to include buttons in keyboard traversal.
+    await page.keyboard.press(
+      browserName === "webkit" && process.platform === "darwin"
+        ? "Alt+Tab"
+        : "Tab",
+    );
     await expect(
       page.getByRole("button", { name: "Forgot password?" }),
     ).toBeFocused();
@@ -144,7 +150,10 @@ test("Trip lifecycle and TC-AUTH-001.4, 002.3, 006.3, 007.1, 008.4 and TC-USR-00
     await page.getByLabel("Search trips").clear();
     await button("List view");
     await expect(heading("Cherry blossom trail")).toBeVisible();
-    await page.screenshot({ path: "test-results/dashboard.png" });
+    await page.screenshot({
+      path: "test-results/dashboard.png",
+      animations: "disabled",
+    });
     await button("View trip →");
     page.once("dialog", (dialog) => dialog.accept());
     await button("Delete trip");
@@ -564,6 +573,25 @@ test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-00
     await btn("Delete expense").click();
     await btn("Restore expense").click();
     await expect(btn("Edit expense")).toBeVisible();
+    await btn("Overview").click();
+    // Exercise progressive disclosure without writing additional expenses.
+    const expenseRoute = "**/expenses?limit=100*";
+    await page.route(expenseRoute, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.data = Array.from({ length: 26 }, (_, index) => ({
+        ...body.data[0],
+        id: randomUUID(),
+        title: "Journey " + (index + 1),
+      }));
+      await route.fulfill({ response, json: body });
+    });
+    await btn("Expenses").click();
+    await expect(page.locator(".charge")).toHaveCount(25);
+    await btn("Show more expenses").click();
+    await expect(page.locator(".charge")).toHaveCount(26);
+    await expect(page.locator(".charge").last()).toBeFocused();
+    await page.unroute(expenseRoute);
     await btn("Day planner").click();
     await expect(page.locator(".rail button")).toHaveCount(8);
     await btn("Add stop").click();
@@ -632,6 +660,11 @@ test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-00
     await btn("Save place").click();
     await expect(page.getByText("Saved places (2)")).toBeVisible();
     await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole("link", { name: "Map and places ↓" }).click();
+    await expect(page.locator("#trip-map")).toBeFocused();
+    await page.getByRole("link", { name: "Back to stops ↑" }).click();
+    await expect(page.locator("#day-stops")).toBeFocused();
+    await page.locator("#day-stops").evaluate((el) => el.blur());
     await page.screenshot({
       path: "test-results/planner-mobile.png",
       fullPage: true,

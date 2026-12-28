@@ -329,3 +329,21 @@
     scroll-snap-align: start;
   }
 }
+.plan-jump {
+  display: none;
+}
+@media (max-width: 720px) {
+  .plan-jump {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 750;
+    text-underline-offset: 4px;
+  }
+  .timeline,
+  .shortlist {
+    scroll-margin-top: 12px;
+  }
+}

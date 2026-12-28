@@ -346,7 +346,6 @@ export function Planner({
     );
   return (
     <div className="planner" aria-busy={pending}>
-      {trip.archivedAt && <p>Archived trip · Read only</p>}
       {error && (
         <p role="alert">
           {error}{" "}
@@ -400,7 +399,10 @@ export function Planner({
               ))}
             </ul>
           </nav>
-          <article className="timeline">
+          <article className="timeline" id="day-stops" tabIndex={-1}>
+            <a className="plan-jump" href="#trip-map">
+              Map and places ↓
+            </a>
             <small>
               {day ? "DAY " + (dates.indexOf(day) + 1) : "UNSCHEDULED"} ·{" "}
               {trip.timezone}
@@ -539,7 +541,10 @@ export function Planner({
               </details>
             )}
           </article>
-          <article className="shortlist">
+          <article className="shortlist" id="trip-map" tabIndex={-1}>
+            <a className="plan-jump" href="#day-stops">
+              Back to stops ↑
+            </a>
             <PlanMap
               center={center}
               pins={pins}

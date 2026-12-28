@@ -160,7 +160,7 @@ export function Payments({
                   style={{
                     width: (Math.abs(n) / max) * 50 + "%",
                     [n < 0 ? "right" : "left"]: "50%",
-                    background: n < 0 ? "#99502d" : "#27624f",
+                    background: n < 0 ? "var(--clayText)" : "var(--primary)",
                   }}
                 />
               </div>

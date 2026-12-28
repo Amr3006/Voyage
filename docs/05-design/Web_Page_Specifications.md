@@ -4,6 +4,8 @@
 
 Account, registration, recovery and profile share the split cover and single-column form. Trip home uses a featured journey, search, filters and grid/list controls. Empty searches offer reset. Trip pages expose Overview, Day planner and Expenses alongside persistent read-only guidance. Overview pairs facts with members and invitation actions. Planner pairs a day rail and selectable timeline with a regional map and place list. Ledger groups signed balances and settlement actions, with scrollable comparison and payment sheets. Narrow sheets open against the bottom edge.
 
+At 720px and below, links take keyboard and touch users between the day stops and regional map. The expense editor focuses the title. Expense history initially renders 25 visible entries. Show more expenses reveals up to 25 more and moves focus to the first additional entry. Balances and settlements still use the full dataset.
+
 The following Phase 1 specifications retain feature requirements. Current visual guidance is in [Design System](Design_System.md).
 
 > **Status:** Proposed. The web app is a *powerful collaborative planning workspace*: simultaneous map and itinerary, persistent navigation, detailed expense management and AI assistance; the public landing page is more immersive and editorial. Built with Next.js App Router (landing and marketing server-rendered; the workspace is client-heavy), Tailwind v4 and shadcn/ui restyled with Voyage tokens. Layout behaviour per breakpoint: [Responsive_Design.md](Responsive_Design.md). Every page implements the state matrix in Design_System §8.

@@ -117,6 +117,8 @@ export function Ledger({
       ),
     });
   }
+  const [historyLimit, setHistoryLimit] = useState(25);
+  const history = data?.items.filter((e) => !e.deletedAt || write) ?? [];
   const form = editor?.form,
     result =
       form &&
@@ -211,6 +213,7 @@ export function Ledger({
             <label>
               Expense title
               <input
+                autoFocus
                 required
                 maxLength={160}
                 value={form.title}
@@ -358,7 +361,7 @@ export function Ledger({
           </footer>
         </form>
       )}
-      {!data && !error && online && <p>Loading expenses…</p>}
+      {!data && !error && online && <p role="status">Loading expenses…</p>}
       {data && (
         <div className="ledger-book">
           {!form && (
@@ -384,53 +387,67 @@ export function Ledger({
             />
           )}
           <h3>Expense history</h3>
+          {history.length > 25 && (
+            <p role="status">
+              Showing {Math.min(historyLimit, history.length)} of{" "}
+              {history.length} entries
+            </p>
+          )}
           <div>
             {!data.items.some((e) => !e.deletedAt) && <p>No expenses yet.</p>}
-            {data.items
-              .filter((e) => !e.deletedAt || write)
-              .map((e) => (
-                <article key={e.id}>
-                  <header>
-                    <strong>{e.title}</strong>
-                    <b>
-                      {e.deletedAt ? "Deleted" : money(e.amount.amountMinor)}
-                    </b>
-                  </header>
-                  <p>
-                    {e.expenseDate} · {e.category} · Paid by{" "}
-                    {name(e.paidByMemberId)}
-                  </p>
-                  {!e.deletedAt && (
-                    <details>
-                      <summary>Split · {e.splitMethod}</summary>
-                      {e.splits.map((p) => (
-                        <p key={p.memberId}>
-                          {name(p.memberId)} · {money(p.shareMinor)}
-                        </p>
-                      ))}
-                      <p>{e.notes}</p>
-                    </details>
-                  )}
-                  {write && !form && (
-                    <footer>
-                      {!e.deletedAt && (
-                        <button
-                          disabled={!online || busy}
-                          onClick={() => open(e)}
-                        >
-                          Edit expense
-                        </button>
-                      )}
+            {history.slice(0, historyLimit).map((e) => (
+              <article key={e.id} className="charge" tabIndex={-1}>
+                <header>
+                  <strong>{e.title}</strong>
+                  <b>{e.deletedAt ? "Deleted" : money(e.amount.amountMinor)}</b>
+                </header>
+                <p>
+                  {e.expenseDate} · {e.category} · Paid by{" "}
+                  {name(e.paidByMemberId)}
+                </p>
+                {!e.deletedAt && (
+                  <details>
+                    <summary>Split · {e.splitMethod}</summary>
+                    {e.splits.map((p) => (
+                      <p key={p.memberId}>
+                        {name(p.memberId)} · {money(p.shareMinor)}
+                      </p>
+                    ))}
+                    <p>{e.notes}</p>
+                  </details>
+                )}
+                {write && !form && (
+                  <footer>
+                    {!e.deletedAt && (
                       <button
                         disabled={!online || busy}
-                        onClick={() => save(e)}
+                        onClick={() => open(e)}
                       >
-                        {e.deletedAt ? "Restore expense" : "Delete expense"}
+                        Edit expense
                       </button>
-                    </footer>
-                  )}
-                </article>
-              ))}
+                    )}
+                    <button disabled={!online || busy} onClick={() => save(e)}>
+                      {e.deletedAt ? "Restore expense" : "Delete expense"}
+                    </button>
+                  </footer>
+                )}
+              </article>
+            ))}
+            {history.length > historyLimit && (
+              <button
+                onClick={(event) => {
+                  const list = event.currentTarget.parentElement;
+                  setHistoryLimit(historyLimit + 25);
+                  requestAnimationFrame(() =>
+                    list
+                      ?.querySelectorAll<HTMLElement>(".charge")
+                      [historyLimit]?.focus(),
+                  );
+                }}
+              >
+                Show more expenses
+              </button>
+            )}
           </div>
         </div>
       )}
