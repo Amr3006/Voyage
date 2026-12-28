@@ -1525,11 +1525,13 @@ function Journal({
         </Pressable>
         <Modal
           visible={details}
+          accessibilityViewIsModal
           transparent
           animationType="none"
           onRequestClose={() => setDetails(false)}
         >
-          <View
+          <SafeAreaView
+            edges={["top", "left", "right"]}
             style={{
               flex: 1,
               justifyContent: "flex-end",
@@ -1538,9 +1540,19 @@ function Journal({
           >
             <SafeAreaView
               edges={["bottom"]}
-              style={{ backgroundColor: c.surface }}
+              style={{
+                backgroundColor: c.surface,
+                maxHeight: "100%",
+                borderTopLeftRadius: tokens.radius.lg,
+                borderTopRightRadius: tokens.radius.lg,
+                overflow: "hidden",
+              }}
             >
-              <ScrollView contentContainerStyle={s.body}>
+              <ScrollView
+                contentContainerStyle={s.body}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+              >
                 <Text accessibilityRole="header" style={s.title}>
                   Sync details
                 </Text>
@@ -1664,7 +1676,7 @@ function Journal({
                 <Button label="Close" act={() => setDetails(false)} />
               </ScrollView>
             </SafeAreaView>
-          </View>
+          </SafeAreaView>
         </Modal>
         {!!status.count && (
           <Text style={[s.meta, { color: c.onPrimary }]}>
