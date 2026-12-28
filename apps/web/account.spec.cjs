@@ -478,7 +478,7 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a t
   }
 });
 
-test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-006.2 TC-MAP-001.1 TC-MAP-002.3 TC-MAP-005.1 TC-PLC-001.3 plan a day", async ({
+test("TC-TRP-003.3 TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-006.2 TC-MAP-001.1 TC-MAP-002.3 TC-MAP-005.1 TC-PLC-001.3 plan a day", async ({
   page,
   baseURL,
 }) => {
@@ -630,6 +630,21 @@ test("TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-004.2 TC-ITN-00
       "true",
     );
     await audit();
+    await btn("Edit trip").click();
+    await page.getByLabel("Start date").fill("2090-05-03");
+    await btn("Save changes").click();
+    await expect(btn("Undo date change")).toBeVisible();
+    await btn("Day planner").click();
+    await page.locator(".rail button").filter({ hasText: "Ideas" }).click();
+    await expect(page.getByText("Outside dates")).toHaveCount(6);
+    await btn("Undo date change").click();
+    await expect(page.getByText("Dates restored.")).toBeVisible();
+    await btn("Day planner").click();
+    await expect(page.locator(".rail button")).toHaveCount(8);
+    await page.locator(".rail button").first().click();
+    await expect(btn("1. Harbour")).toBeVisible();
+    await expect(btn("2. Terraces")).toBeVisible();
+    await expect(page.getByText("Outside dates")).toHaveCount(0);
     await btn("Move Terraces up").press("Enter");
     await expect(btn("1. Terraces")).toBeVisible();
     await page
