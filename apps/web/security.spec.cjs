@@ -1,0 +1,63 @@
+const { test, expect } = require("@playwright/test");
+const { AxeBuilder } = require("@axe-core/playwright");
+const { randomUUID } = require("node:crypto");
+test("TC-AUTH-008.4 isolate remote revocation and sign out everywhere", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(60000);
+  const other = await browser.newPage({ baseURL });
+  const email = randomUUID() + "@example.test";
+  const click = (p, name) =>
+    p.getByRole("button", { name, exact: true }).click();
+  async function sign(p, register = false) {
+    await p.goto(register ? "/register" : "/login");
+    if (register) await p.getByLabel("Display name").fill("Traveller");
+    await p.getByLabel("Email address").fill(email);
+    await p.getByLabel("Password", { exact: true }).fill("Alpine lakes in May");
+    await click(p, register ? "Create account" : "Sign in");
+    await expect(p.getByRole("button", { name: "Your profile" })).toBeVisible();
+  }
+  try {
+    await sign(page, true);
+    await sign(other);
+    await click(page, "Your profile");
+    await page.setViewportSize({ width: 320, height: 800 });
+    await click(page, "View active sessions");
+    await expect(page.locator(".session-row")).toHaveCount(2);
+    await expect(page.getByText(/This session/)).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await page.screenshot({
+      path: "test-results/security-320.png",
+      fullPage: true,
+    });
+    page.on("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: /Revoke session/ }).click();
+    await expect(page.locator(".session-row")).toHaveCount(1);
+    await other.reload();
+    await expect(
+      other.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await click(page, "View active sessions");
+    await expect(page.getByText(/This session/)).toBeVisible();
+    await sign(other);
+    await click(page, "Sign out everywhere");
+    await expect(
+      page.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeVisible();
+    await other.reload();
+    await expect(
+      other.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await other.close();
+  }
+});

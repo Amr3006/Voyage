@@ -16,6 +16,7 @@ export type Traveller = {
 
 type ProfileProps = {
   account: Traveller;
+  security: React.ReactNode;
   busy: boolean;
   notice: string;
   error: string;
@@ -27,6 +28,7 @@ type ProfileProps = {
 
 export function Profile({
   account,
+  security,
   busy,
   notice,
   error,
@@ -147,6 +149,7 @@ export function Profile({
             </button>
           </div>
         </form>
+        {security}
       </main>
     </div>
   );

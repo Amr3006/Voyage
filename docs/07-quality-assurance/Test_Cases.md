@@ -51,7 +51,7 @@
 | TC-AUTH-008.1 | FR-AUTH-008 | Unit | rotation state machine | Defined |
 | TC-AUTH-008.2 | FR-AUTH-008 | Integration | reuse detection | Defined |
 | TC-AUTH-008.3 | FR-AUTH-008 | Security | cookie flags and CSRF on web | Defined |
-| TC-AUTH-008.4 | FR-AUTH-008 | End-to-end | silent refresh during a long session | Defined |
+| TC-AUTH-008.4 | FR-AUTH-008 | End-to-end | silent refresh during a long session, remote revocation and global sign-out | Defined |
 | TC-AUTH-009.1 | FR-AUTH-009 | Integration | change password | Defined |
 | TC-AUTH-009.2 | FR-AUTH-009 | Security | requires current password | Defined |
 | TC-AUTH-010.1 | FR-AUTH-010 | Integration | enrolment and challenge (future) | Defined |

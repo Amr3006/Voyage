@@ -179,3 +179,27 @@
     flex-basis: 100%;
   }
 }
+.sessions {
+  grid-column: auto / -1;
+  min-width: 0;
+}
+.session-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-block: 16px;
+}
+.sessions button {
+  min-height: 44px;
+  color: var(--clayText);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 781px) {
+  .sessions {
+    grid-column: 2/-1;
+  }
+}

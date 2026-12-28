@@ -48,7 +48,10 @@ async function request(
       "X-Voyage-CSRF": "1",
       ...(access ? { Authorization: "Bearer " + access } : {}),
     },
-    body: JSON.stringify(data),
+    body:
+      method === "GET" || method === "DELETE"
+        ? undefined
+        : JSON.stringify(data),
   });
   const value = await res.json().catch(() => null);
   if (!res.ok)
@@ -275,6 +278,20 @@ export default function Account({
     return (
       <Profile
         account={session.user}
+        security={
+          <Security
+            key={session.user.id}
+            token={session.accessToken}
+            busy={busy}
+            logout={() =>
+              run(async () => {
+                await request("auth/logout-all", {}, session.accessToken);
+                setSession(null);
+                change("login");
+              })
+            }
+          />
+        }
         busy={busy}
         notice={notice}
         error={error}
@@ -403,5 +420,112 @@ export default function Account({
       </section>
       <Atlas />
     </main>
+  );
+}
+
+type DeviceSession = {
+  id: string;
+  current: boolean;
+  platform: string;
+  createdAt: string;
+  lastUsedAt: string;
+};
+function Security({
+  token,
+  busy,
+  logout,
+}: {
+  token: string;
+  busy: boolean;
+  logout: () => void;
+}) {
+  const [rows, setRows] = useState<DeviceSession[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  async function manage(id?: string) {
+    if (loading || busy) return;
+    if (id && !window.confirm("Sign out this other session?")) return;
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      if (id) {
+        await request("auth/sessions/" + id, {}, token, "DELETE");
+        setRows((list) => list.filter((r) => r.id !== id));
+        setNotice("Session signed out.");
+      } else {
+        const result = await request("auth/sessions", {}, token, "GET");
+        setRows(result.data);
+      }
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Could not update sessions. Try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <div
+      className="profile-section security"
+      role="region"
+      aria-labelledby="security"
+    >
+      <div>
+        <h2 id="security">Security</h2>
+        <p>
+          Review where you’re signed in and end sessions you don’t recognize.
+        </p>
+      </div>
+      <div className="sessions">
+        <button disabled={busy || loading} onClick={() => manage()}>
+          {loading
+            ? "Updating sessions…"
+            : rows.length
+              ? "Refresh sessions"
+              : "View active sessions"}
+        </button>
+        {error && <p role="alert">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        {rows.map((row, index) => (
+          <div key={row.id} className="session-row">
+            <div>
+              <strong>
+                {row.platform.toUpperCase()}{" "}
+                {row.current ? "· This session" : ""}
+              </strong>
+              <p>
+                Started {new Date(row.createdAt).toLocaleString()}
+                <br />
+                Last active {new Date(row.lastUsedAt).toLocaleString()}
+              </p>
+            </div>
+            {!row.current && (
+              <button
+                disabled={busy || loading}
+                aria-label={
+                  "Revoke session " + (index + 1) + " on " + row.platform
+                }
+                onClick={() => manage(row.id)}
+              >
+                Revoke
+              </button>
+            )}
+          </div>
+        ))}
+        <button
+          disabled={busy || loading}
+          onClick={() => {
+            if (window.confirm("Sign out of all sessions, including this one?"))
+              logout();
+          }}
+        >
+          Sign out everywhere
+        </button>
+      </div>
+    </div>
   );
 }
