@@ -1,5 +1,14 @@
 # Project Roadmap
 
+## Sprint 8.6 — MVP completion and hardening · 2026-12-29
+
+In progress between S8.5 and S9, under the existing 48 R1/R2 stories. Preserve original sprint assignments and the dated [closure baseline](../07-quality-assurance/MVP_Closure.md). No S9 work or rollout.
+
+- AUTH-008 — list sessions, identify this device, revoke another session independently and sign out everywhere. Check separate browser contexts and expired access.
+- ITN-003 — long-press to reorder on mobile, with button alternatives, date and Ideas moves, transactional offline queue, replay, restart and role checks.
+- SET-003 and MEM-001/006 — allow only the active viewer payee to confirm or reject their own pending receipt. Keep creation, cancellation, other writes and archived trips restricted. Distinguish former participants without personal details.
+- Retest security, recovery, accessibility, financial accuracy and performance locally. Record measured results and retain external, device and unverified release gates.
+
 > Proposed sequence for a part-time developer. S8.5 is in review. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) before S9. Re-estimate after S1 using actual available hours and accepted work. Sprint numbers express ordering, not fixed dates.
 
 ## 1. Vision to releases

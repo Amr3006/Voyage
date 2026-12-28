@@ -90,7 +90,7 @@ Rules of the road: deny by default; membership is looked up from the database pe
 | expense.read, balances, budget.read | ✓ | ✓ | ✓ |
 | expense.create / update / delete / restore, budget.put | — | ✓ | ✓ |
 | settlement.create | — | ✓ | ✓ |
-| settlement.confirm / reject | — | payee | payee (owner may not confirm for others) |
+| settlement.confirm / reject | payee only | payee | payee (owner may not confirm for others) |
 | settlement.cancel | — | payer | payer or owner |
 | booking.read | ✓ | ✓ | ✓ |
 | booking.create / update / delete | — | ✓ | ✓ |

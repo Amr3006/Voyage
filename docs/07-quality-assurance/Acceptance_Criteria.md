@@ -41,7 +41,7 @@
 | US-TRP-005 | Duplicate trip as template | R4+ | Given a trip, When duplicated with a new start date, Then item days shift by the same offset. | TC-TRP-005.1, TC-TRP-005.2 |
 | US-TRP-006 | Trip overview | R4+ | Given a trip with data, When opened, Then the summary loads from one request (or local queries offline). | TC-TRP-006.1, TC-TRP-006.2 |
 | US-TRP-007 | Custom cover photo | R4+ | Given a cover is set, When the trip card renders, Then the image is lazily loaded with a blurhash placeholder. | TC-TRP-007.1, TC-TRP-007.2 |
-| US-MEM-001 | Role-based access control | R1 | Given a Viewer, When any write is attempted by any channel, Then 403 (or 404 for non-members) is returned and nothing changes. | TC-MEM-001.1, TC-MEM-001.2, TC-MEM-001.3 |
+| US-MEM-001 | Role-based access control | R1 | Given a Viewer, When any write other than confirming or rejecting their own pending receipt is attempted by any channel, Then 403 (or 404 for non-members) is returned and nothing changes. | TC-MEM-001.1, TC-MEM-001.2, TC-MEM-001.3 |
 | US-MEM-002 | View members | R1 | Given a trip, When members are listed, Then placeholders are marked and roles shown. | TC-MEM-002.1, TC-MEM-002.2 |
 | US-MEM-003 | Change role, remove, leave | R1 | Given a removed member, When they next call any trip endpoint, Then 404 is returned and their open sockets are closed. | TC-MEM-003.1, TC-MEM-003.2, TC-MEM-003.3 |
 | US-MEM-004 | Transfer ownership | R1 | Given a target member, When transferred, Then exactly one active owner exists at every committed instant. | TC-MEM-004.1, TC-MEM-004.2, TC-MEM-004.3 |

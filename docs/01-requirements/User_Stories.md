@@ -172,7 +172,7 @@
 **As a** member, **I want to** clear roles, **so that** collaborators can only do what I allow.
 
 - Requirement: FR-MEM-001 · Priority: MVP · Release: R1 · Sprint: S2 · Size: L · Use case: UC-06
-- **Acceptance:** Given a Viewer, When any write is attempted by any channel, Then 403 (or 404 for non-members) is returned and nothing changes.
+- **Acceptance:** Given a Viewer, When any write other than confirming or rejecting their own pending receipt is attempted by any channel, Then 403 (or 404 for non-members) is returned and nothing changes.
 
 ### US-MEM-002 — View members
 
