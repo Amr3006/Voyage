@@ -2,16 +2,18 @@
 
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
-In progress between S8.5 and S9, under the existing 48 R1/R2 stories. Preserve original sprint assignments and the dated [closure baseline](../07-quality-assurance/MVP_Closure.md). No S9 work or rollout.
+Local implementation in review. No increase to the 48 stories. Original story assignments stay in the matrix. Acceptance checks for the sprint follow.
 
 - AUTH-008 — list sessions, identify this device, revoke another session independently and sign out everywhere. Check separate browser contexts and expired access.
 - ITN-003 — long-press to reorder on mobile, with button alternatives, date and Ideas moves, transactional offline queue, replay, restart and role checks.
 - SET-003 and MEM-001/006 — allow only the active viewer payee to confirm or reject their own pending receipt. Keep creation, cancellation, other writes and archived trips restricted. Distinguish former participants without personal details.
 - Retest security, recovery, accessibility, financial accuracy and performance locally. Record measured results and retain external, device and unverified release gates.
 
-> [MVP closure review · S0–8.5](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+See [results by story](../07-quality-assurance/MVP_Closure.md). Local scenarios passed for the two missing workflows. Keep physical devices, complete accessibility, permission coverage and operational gates open.
 
-> **Status:** S8.5 local implementation in review. Physical device and accessibility acceptance are open. S8 acceptance remains open. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
+> [MVP closure review · S0–8.6](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+
+> **Status:** S8.6 local implementation in review. Physical device and accessibility acceptance are open. S8 acceptance remains open. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
 
 ## 1. Working agreements
 
@@ -36,6 +38,7 @@ In progress between S8.5 and S9, under the existing 48 R1/R2 stories. Preserve o
 | S7 | R2 | Base-currency expenses and balances | EXP-001, EXP-002, EXP-004, EXP-005 |
 | S8 | R2 | Settlement lifecycle and MVP verification | SET-001, SET-002, SET-003 |
 | S8.5 | R2 | Alpine White redesign | Cross-cutting work across existing stories |
+| S8.6 | R2 | MVP completion and hardening | Revisit existing stories, no new IDs |
 | S9 | R3 | Google linking, privacy and audit | AUTH-003, AUTH-005, USR-004, AUD-001 |
 | S10 | R3 | Notes, lists, routing, notifications and FX | NOT-001, CHK-001, MAP-003, NTF-001, EXP-003 |
 | S11 | R3 | AI consent, budgets and context protection | AI-001, AI-011, AI-012 |

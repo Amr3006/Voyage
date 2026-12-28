@@ -2,12 +2,7 @@
 
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
-In progress between S8.5 and S9, under the existing 48 R1/R2 stories. Preserve original sprint assignments and the dated [closure baseline](../07-quality-assurance/MVP_Closure.md). No S9 work or rollout.
-
-- AUTH-008 — list sessions, identify this device, revoke another session independently and sign out everywhere. Check separate browser contexts and expired access.
-- ITN-003 — long-press to reorder on mobile, with button alternatives, date and Ideas moves, transactional offline queue, replay, restart and role checks.
-- SET-003 and MEM-001/006 — allow only the active viewer payee to confirm or reject their own pending receipt. Keep creation, cancellation, other writes and archived trips restricted. Distinguish former participants without personal details.
-- Retest security, recovery, accessibility, financial accuracy and performance locally. Record measured results and retain external, device and unverified release gates.
+46d712b scheduled S8.6. fabb985 added session management, 557cb24 implemented the payee exception and 390328d delivered native reordering, mobile payment decisions and recovery checks. The R2 pilot remains on hold. Review [local evidence](../07-quality-assurance/QA_Audit_Log.md) and outstanding device and operational checks before S9.
 
 > **Living document.** Append entries; do not rewrite history. Only record things that actually happened. Velocity and burndown stay empty until real sprints complete.
 

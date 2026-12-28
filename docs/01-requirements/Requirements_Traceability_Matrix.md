@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-S8.5 adds no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) for the dated evidence and limits of every R1 and R2 result.
+S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) for the dated evidence and limits of every R1 and R2 result.
 
 > Local pass means the principal scenario has supporting evidence. Partial means material checks remain. Gap identifies missing behavior. No result grants release approval. Later stories retain their planning status. The dash marks unscheduled work.
 
@@ -15,7 +15,7 @@ S8.5 adds no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_
 | FR-AUTH-005 | Account linking without takeover | A/R3 | UC-02 | US-AUTH-005 | `oauthLink`, `oauthUnlink` | identity | TC-AUTH-005.1, TC-AUTH-005.2, TC-AUTH-005.3 | S9 | Not started |
 | FR-AUTH-006 | Email verification | M/R1 | UC-01 | US-AUTH-006 | `verifyEmail`, `resendVerification` | identity | TC-AUTH-006.1, TC-AUTH-006.2, TC-AUTH-006.3 | S1 | Local pass |
 | FR-AUTH-007 | Password reset | M/R1 | UC-03 | US-AUTH-007 | `forgotPassword`, `resetPassword` | identity | TC-AUTH-007.1, TC-AUTH-007.2, TC-AUTH-007.3 | S1 | Local pass |
-| FR-AUTH-008 | Sessions and token rotation | M/R1 | UC-03 | US-AUTH-008 | `refresh`, `logout`, `logoutAll`, `listSessions`, `revokeSession` | identity | TC-AUTH-008.1, TC-AUTH-008.2, TC-AUTH-008.3, TC-AUTH-008.4 | S1 | Gap |
+| FR-AUTH-008 | Sessions and token rotation | M/R1 | UC-03 | US-AUTH-008 | `refresh`, `logout`, `logoutAll`, `listSessions`, `revokeSession` | identity | TC-AUTH-008.1, TC-AUTH-008.2, TC-AUTH-008.3, TC-AUTH-008.4 | S1 | Local pass |
 | FR-AUTH-009 | Change password | I/R4+ | UC-03 | US-AUTH-009 | `changePassword` | identity | TC-AUTH-009.1, TC-AUTH-009.2 | — | Not started |
 | FR-AUTH-010 | TOTP multi-factor authentication | I/R4+ | UC-03 | US-AUTH-010 | — | identity | TC-AUTH-010.1 | — | Not started |
 | FR-USR-001 | Profile management | M/R1 | UC-24 | US-USR-001 | `getMe`, `updateMe` | identity | TC-USR-001.1, TC-USR-001.2, TC-USR-001.3 | S1 | Local pass |
@@ -44,7 +44,7 @@ S8.5 adds no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_
 | FR-INV-005 | Email-bound invitations | M/R1 | UC-05 | US-INV-005 | `acceptInvitation`, `listMyInvitations` | trips | TC-INV-005.1, TC-INV-005.2 | S3 | Local pass |
 | FR-ITN-001 | Day-by-day itinerary | M/R1 | UC-07 | US-ITN-001 | `listItineraryItems` | itinerary | TC-ITN-001.1, TC-ITN-001.2, TC-ITN-001.3 | S4 | Local pass |
 | FR-ITN-002 | Itinerary item CRUD | M/R1 | UC-07 | US-ITN-002 | `createItineraryItem`, `getItineraryItem`, `updateItineraryItem`, `deleteItineraryItem` | itinerary | TC-ITN-002.1, TC-ITN-002.2, TC-ITN-002.3 | S4 | Partial |
-| FR-ITN-003 | Drag-and-drop reordering | M/R1 | UC-07 | US-ITN-003 | `moveItineraryItem` | itinerary | TC-ITN-003.1, TC-ITN-003.2, TC-ITN-003.3, TC-ITN-003.4 | S4 | Gap |
+| FR-ITN-003 | Drag-and-drop reordering | M/R1 | UC-07 | US-ITN-003 | `moveItineraryItem` | itinerary | TC-ITN-003.1, TC-ITN-003.2, TC-ITN-003.3, TC-ITN-003.4 | S4 | Local pass |
 | FR-ITN-004 | Times, durations and overlap warnings | M/R1 | UC-07 | US-ITN-004 | `updateItineraryItem` | itinerary | TC-ITN-004.1, TC-ITN-004.2 | S4 | Local pass |
 | FR-ITN-005 | Link items to places and bookings | I/R4+ | UC-07 | US-ITN-005 | `updateItineraryItem` | itinerary | TC-ITN-005.1, TC-ITN-005.2 | — | Not started |
 | FR-ITN-006 | Undo and restore deletes | M/R1 | UC-07 | US-ITN-006 | `deleteItineraryItem`, `restoreItineraryItem` | itinerary | TC-ITN-006.1, TC-ITN-006.2 | S4 | Local pass |

@@ -2,14 +2,9 @@
 
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
-In progress between S8.5 and S9, under the existing 48 R1/R2 stories. Preserve original sprint assignments and the dated [closure baseline](../07-quality-assurance/MVP_Closure.md). No S9 work or rollout.
+Follow-up on AUTH-008 and ITN-003 plus MEM-001, MEM-006, SET-003 and OFF-008. The [current assessment](../07-quality-assurance/MVP_Closure.md) replaces the S8.5 status counts. No new IDs or reassignment of original story sprints.
 
-- AUTH-008 — list sessions, identify this device, revoke another session independently and sign out everywhere. Check separate browser contexts and expired access.
-- ITN-003 — long-press to reorder on mobile, with button alternatives, date and Ideas moves, transactional offline queue, replay, restart and role checks.
-- SET-003 and MEM-001/006 — allow only the active viewer payee to confirm or reject their own pending receipt. Keep creation, cancellation, other writes and archived trips restricted. Distinguish former participants without personal details.
-- Retest security, recovery, accessibility, financial accuracy and performance locally. Record measured results and retain external, device and unverified release gates.
-
-> [MVP closure review · S0–8.5](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+> [MVP closure review · S0–8.6](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
 
 S8.5 consolidates product-wide redesign between S8 and S9 under existing stories, including A11Y-001. Story assignments stay unchanged. The requirements matrix records current local evidence. See Sprint_Planning and QA_Audit_Log.
 
@@ -20,7 +15,7 @@ S8.5 consolidates product-wide redesign between S8 and S9 under existing stories
 | Release | Sprints | Stories | Outcome |
 |---|---|---|---|
 | R1 | S0–S4 | 32 | Online collaboration |
-| R2 | S5–S8 | 16 | Offline mobile and shared ledger, MVP pilot |
+| R2 | S5–S8.6 | 16 | Offline mobile and shared ledger, MVP pilot |
 | R3 | S9–S13 | 16 | Flagship release |
 | R4+ | — | 48 | Post-MVP improvements, unscheduled |
 

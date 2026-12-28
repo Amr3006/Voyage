@@ -1,10 +1,10 @@
-# MVP closure audit · 28 December 2026
+# MVP closure audit · 29 December 2026 · S8.6
 
-**Decision — hold R2 pilot acceptance and release.** Local development and synthetic demonstrations can continue. S8.5 remains in review. S9 has no authorization here. The two missing workflows require implementation beyond stabilization. Public use also depends on privacy and account deletion work outside this scope.
+**Decision — hold R2 pilot acceptance and release.** Local development and synthetic demonstrations can continue. S8.5 remains in review. S9 has no authorization here. S8.6 implemented the two missing workflows. Native sign-off and the release gates below remain open. Public use also depends on privacy and account deletion work outside this scope.
 
 ## How to read the results
 
-30 principal scenarios passed locally, 16 have partial evidence and 2 have known gaps. The 48 stories (32 R1, 16 R2) have 131 linked case definitions. All story criteria match the acceptance catalogue. Case definitions, suite counts and story decisions are different measures. No story receives blanket Definition of Done approval. S8.5 applies to existing stories.
+At S8.5 the counts were 30 local passes, 16 partial and two gaps. After S8.6, 32 principal scenarios pass locally, 16 remain partial and there are no known missing workflows from that pair. The 48 stories (32 R1, 16 R2) have 131 linked case definitions. All story criteria match the acceptance catalogue. Case definitions, suite counts and story decisions are different measures. No story receives blanket Definition of Done approval. S8.5 applies to existing stories.
 
 Use the [matrix](../01-requirements/Requirements_Traceability_Matrix.md) for requirement, use case, endpoint and individual test IDs, [criteria](Acceptance_Criteria.md) for expected behavior and [audit log](QA_Audit_Log.md) for test context. The review checked the document inventory and machine-readable links, compared MVP requirements with tests and selected source paths, and sampled rendered UI. Diagram renders, the archived PDF and every test permutation did not receive independent manual validation.
 
@@ -15,7 +15,7 @@ Use the [matrix](../01-requirements/Requirements_Traceability_Matrix.md) for req
 | S1 | US-AUTH-002 | Partial | Correct credentials throttled after failures. Constant-time behavior under load remains unmeasured. |
 | S1 | US-AUTH-006 | Pass | Verification, reuse denial and browser mail flow. Repeat native deep links. |
 | S1 | US-AUTH-007 | Pass | Reset, token reuse denial and session invalidation. Hosted redaction is unverified. |
-| S1 | US-AUTH-008 | Gap | Family replay denied and renewal exercised. User-facing session inventory and individual/global revocation controls missing. |
+| S1 | US-AUTH-008 | Pass | Rotation and reuse checks plus web session list, targeted revocation and global logout in three browser engines. Other contexts checked after reload. |
 | S1 | US-USR-001 | Pass | Profile edits, avatar replacement, reload and shared name propagation. No live external avatar host. |
 | S2 | US-A11Y-001 | Partial | Selected axe, keyboard, reflow, token and motion checks passed. WCAG 2.2 AA, 200% text, VoiceOver and TalkBack remain open. |
 | S2 | US-MEM-001 | Partial | Default deny, viewer, cross-user and replay checks. Complete endpoint by role and state matrix outstanding. |
@@ -30,12 +30,12 @@ Use the [matrix](../01-requirements/Requirements_Traceability_Matrix.md) for req
 | S3 | US-INV-005 | Pass | Verified-email binding and mismatch rejection covered in invitation integration. |
 | S3 | US-MEM-003 | Partial | Removal denied access and evicted the room. Acceptance wording says socket closure while the implementation preserves other rooms. Resolve scope and verify devices. |
 | S3 | US-MEM-004 | Pass | Transfer and transfer back exercised under unique and deferred owner constraints. Broader concurrent transfer stress open. |
-| S3 | US-MEM-006 | Partial | Ledger test preserves balances and payer ID after removal and rejects new charges. Generic historical labels need review for multiple former members. |
+| S3 | US-MEM-006 | Partial | Former payer totals retained. Web and mobile use the last eight membership ID characters for absent names. Check multiple former members visually and review suffix collisions. |
 | S3 | US-RT-001 | Pass | Two browser contexts and 20 local hint timings. Single-process relay only. |
 | S3 | US-RT-003 | Pass | Denied joins, token expiry and removal within one second checked. Includes stale role replay after rejoin. Sustained backlog timing open. |
 | S4 | US-ITN-001 | Pass | Seven days plus Ideas and ordered numbered stops in planner. |
 | S4 | US-ITN-002 | Partial | CRUD and invalid time checks in API and planner. Full native field parity unverified. |
-| S4 | US-ITN-003 | Gap | Concurrent and tied positions, web drag and keyboard controls covered. Native long-press reorder missing. |
+| S4 | US-ITN-003 | Pass | Web drag and keyboard controls, concurrent moves, Android offline drag, tap alternative, force-stop and replay passed. Host coverage includes dates and Ideas. Physical devices and iOS gestures open. |
 | S4 | US-ITN-004 | Pass | Both overlapping stops warned. Unit cases include nesting, midnight and touching times. |
 | S4 | US-ITN-006 | Pass | Delete, undo and restore paths exercised. Device expiry boundary remains open. |
 | S4 | US-MAP-001 | Partial | Six web pins and fit control checked. Reference-device 300-marker rendering unknown. |
@@ -49,7 +49,7 @@ Use the [matrix](../01-requirements/Requirements_Traceability_Matrix.md) for req
 | S6 | US-OFF-004 | Pass | Duplicate root, lost replies and duplicate payment checked. Long retention soak open. |
 | S6 | US-OFF-005 | Partial | Disjoint rebase, competing notes and financial conflict verified on host. Simulator covers a subset of fields. |
 | S6 | US-OFF-006 | Partial | Deleted stop rejects stale edit and financial deletion conflicts. Full retention horizon and native restore failure paths open. |
-| S6 | US-OFF-008 | Partial | Interrupted rebuild, queue preservation and migration pass on host. Real corruption, backup failure and device cleanup remain open. |
+| S6 | US-OFF-008 | Partial | Host migration, corrupt-copy refusal and import rollback passed. Verify real native storage faults, backup failure and cleanup. |
 | S6 | US-OFF-009 | Partial | Revoked, deleted and purged trips covered in API and host table cleanup. Inspect device storage after revocation. |
 | S7 | US-EXP-001 | Pass | Ledger transaction, expense list, split and balance checks plus offline parent binding. |
 | S7 | US-EXP-002 | Pass | Golden vectors and generated allocations cover rounding and exact totals. Full Hermes parity open. |
@@ -57,11 +57,11 @@ Use the [matrix](../01-requirements/Requirements_Traceability_Matrix.md) for req
 | S7 | US-EXP-005 | Pass | Zero-sum properties, API comparisons, former payer and 5,000-entry paging. Device rendering budget unknown. |
 | S8 | US-SET-001 | Pass | Golden plans and generated clearing, determinism and transfer bound. No exhaustive optimality proof. |
 | S8 | US-SET-002 | Pass | Pending has no credit, recipient recording and duplicate replay exercised. Real funds never move. |
-| S8 | US-SET-003 | Partial | Actor checks, competing decisions, balances and live notice covered. Viewer recipients cannot confirm without promotion. Offline notice delivery unverified. |
+| S8 | US-SET-003 | Partial | Viewer payee rejection on web and confirmation through sync passed. Actor checks, competing decisions and live notices covered. Offline delivery unverified. |
 
 ## Release gates
 
-1. Resolve AUTH-008 session controls and ITN-003 native reordering. Confirm how viewer recipients complete settlements, how former members appear, and whether MEM-003 requires closing the entire connection. Keep viewer writes denied pending a policy decision.
+1. Verify the session and ordering flows on reference hardware, review former-member labels and resolve whether MEM-003 requires full connection shutdown. Viewer receipt decisions are restricted to the active payee.
 2. Complete AC-G1–G3 across REST, sync and sockets. Exercise archived and cross-trip access, late role changes and duplicate requests with no unauthorized state change. Confirm validation paths, proxy identity, rate limits, authentication timing and redaction at real service boundaries.
 3. For AC-G4–G5, walk empty, loading, error, pending, conflict, offline and revoked states with keyboard, 200% text, VoiceOver and TalkBack on reference devices. Complete native deep links, map alternatives and large ledger inspection. Obtain S8.5 review.
 4. Repeat on physical Android and iOS without Metro. Verify secure credential failures, account switching, logout, migration, interruption at acknowledgement, corrupt database recovery, backup failure and removal including local storage. Run long convergence and reconnect tests, real engine money vectors, restore races, mixed load and reference hardware performance.

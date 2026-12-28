@@ -2,12 +2,7 @@
 
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
-In progress between S8.5 and S9, under the existing 48 R1/R2 stories. Preserve original sprint assignments and the dated [closure baseline](../07-quality-assurance/MVP_Closure.md). No S9 work or rollout.
-
-- AUTH-008 — list sessions, identify this device, revoke another session independently and sign out everywhere. Check separate browser contexts and expired access.
-- ITN-003 — long-press to reorder on mobile, with button alternatives, date and Ideas moves, transactional offline queue, replay, restart and role checks.
-- SET-003 and MEM-001/006 — allow only the active viewer payee to confirm or reject their own pending receipt. Keep creation, cancellation, other writes and archived trips restricted. Distinguish former participants without personal details.
-- Retest security, recovery, accessibility, financial accuracy and performance locally. Record measured results and retain external, device and unverified release gates.
+The R2 pilot gate now follows S8.6. Review the [remaining acceptance checks](../07-quality-assurance/MVP_Closure.md) before starting S9. The R1/R2 scope remains 48 stories.
 
 > Proposed sequence for a part-time developer. S8.5 is in review. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) before S9. Re-estimate after S1 using actual available hours and accepted work. Sprint numbers express ordering, not fixed dates.
 
@@ -18,7 +13,7 @@ In progress between S8.5 and S9, under the existing 48 R1/R2 stories. Preserve o
 | Release | Target | Stories | Outcome |
 |---|---|---|---|
 | R1 | S0–S4 | 32 | Online collaboration |
-| R2 | S5–S8.5 | 16 | Offline mobile and shared ledger, MVP pilot |
+| R2 | S5–S8.6 | 16 | Offline mobile and shared ledger, MVP pilot |
 | R3 | S9–S13 | 16 | Flagship release |
 | R4+ | — | 48 | Post-MVP improvements, unscheduled |
 
@@ -36,7 +31,8 @@ Release labels indicate the earliest available capability. Shared endpoints and 
 | S3–S4 | Two browsers plan a day on the same map | Verify invite binding, immediate removal and reconnection without presence |
 | S5–S6 | Create a trip offline, restart and sync a dependent item | Simulate lost responses, conflicts, revoked access and expired cursors |
 | S7–S8 | Split a bill and confirm a settlement offline and online | Reconcile after replay, test recovery and complete R2 checks before pilot |
-| S8.5 | Alpine White across existing clients | Review visual, accessibility and workflow evidence before S9 |
+| S8.5 | Alpine White across existing clients | Review visual, accessibility and workflow evidence |
+| S8.6 | Session controls, offline reordering and hardening | Review remaining R2 gates before S9 |
 | S9–S10 | Link Google, add notes, route stops and convert expenses | Review privacy, account deletion and cross-runtime FX vectors |
 | S11–S13 | Review and approve an AI itinerary edit | Pass safety, grounding, AI-off, accessibility and operational gates |
 | R4+ | Select improvements from observed friction | Define dependencies, acceptance tests and capacity before scheduling |
@@ -54,7 +50,7 @@ Confirm the database and compiler at first use, map licensing by S4, mobile devi
 ```mermaid
 flowchart TD
   A["R1 · Online collaboration · 32 stories<br/>S0–S2 · Foundations, identity and trips<br/>S3–S4 · Invitations, live planning and maps"]
-  B["R2 · Offline mobile and ledger · 16 more<br/>S5–S6 · Local edits, sync and recovery<br/>S7–S8 · Expenses and settlements<br/>S8.5 · Alpine White"]
+  B["R2 · Offline mobile and ledger · 16 more<br/>S5–S6 · Local edits, sync and recovery<br/>S7–S8 · Expenses and settlements<br/>S8.5 · Alpine White<br/>S8.6 · MVP completion and hardening"]
   C["MVP pilot · 48 stories<br/>Test accounts only"]
   D["R3 · Flagship · 16 more<br/>S9–S10 · Privacy, routes, notes and FX<br/>S11–S13 · AI planning and evaluation"]
   E["Public release candidate · 64 stories"]

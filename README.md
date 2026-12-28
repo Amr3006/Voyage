@@ -1,8 +1,12 @@
 # Voyage — local travel planner
 
-> [MVP closure review · S0–8.5](docs/07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
+> [MVP closure review · S0–8.6](docs/07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
 
 Run `npm run dev` from the repository root after [one-time setup](docs/08-delivery/Setup_Guide.md). Open [Voyage](http://localhost:3001) and [Mailpit](http://127.0.0.1:8025) to read verification, invitation and reset emails. Press Ctrl+C to stop. Data stays on your Mac under `.local/postgres`. No payment, external database or email account required.
+
+Under **Your profile → Security**, select **View active sessions**. Revoke a different session or sign out everywhere. Revocation blocks subsequent authorized requests. Reload a second browser to verify sign-out.
+
+On mobile, open **Itinerary → Reorder stops**. Hold **Move** and drag onto another visible stop, or tap **Move** to use the buttons or enter a trip date. Clear the date to return a stop to Ideas. Changes queue offline. Viewers may confirm or reject pending payments addressed to them in an active trip. They cannot create or cancel payments.
 
 The sections below describe the wider product roadmap. The current implementation covers email accounts, trip management, email invitations, ownership transfers and live collaboration in an open trip. See the [two-browser demo](docs/08-delivery/Setup_Guide.md#local-collaboration-demo).
 
