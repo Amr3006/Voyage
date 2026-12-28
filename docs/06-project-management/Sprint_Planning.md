@@ -1,6 +1,6 @@
 # Sprint Planning
 
-> **Status:** S8.5 in progress. S8 acceptance remains open. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
+> **Status:** S8.5 local implementation in review. Physical device and accessibility acceptance are open. S8 acceptance remains open. See the Agile Logbook and QA Audit Log for actual results. Velocity is unmeasured. Sprints are 2 weeks. Planning capacity is an *assumption* to be replaced by measured throughput after Sprint 1 (record in the Agile Logbook).
 
 ## 1. Working agreements
 

@@ -122,3 +122,7 @@ SET-001/002/003 use the shared suggestion algorithm, settlement permissions, loc
 ## 2026-12-27 · S8.5 scope decision
 
 Owner consolidated remaining S8 and post-S13 design work into one Alpine White sprint before S9. This supersedes both dates in earlier log entries. Preserve S8 evidence and open pilot checks. Future features, including AI journeys, retain feature-specific usability and accessibility acceptance.
+
+## 2026-12-28 · S8.5 local review
+
+Implemented the Alpine White light theme and bundled journal covers in 772f6e2, native workflows in 2e9dfcf, keyboard map links and progressive expense history in 565b172 and safe-area conflict handling in ca5b33f. No schema, permission, financial or sync contract changes. Reuse the current S8.5 sections in docs/05-design for subsequent features. QA_Audit_Log records regression counts, screenshot locations, failed attempts, corrections and remaining device review. Leave S8.5 in review. S9 has not begun.
