@@ -10,8 +10,9 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 |---|---|---|---|---|
 | [`checkAiSafety`](#checkaisafety) | POST | `/v1/ai/check` | user | R3 |
 | [`getAiStatus`](#getaistatus) | GET | `/v1/ai/status` | user | R3 |
-| [`createConversation`](#createconversation) | POST | `/v1/trips/{tripId}/ai/conversations` | editor | R3 |
+| [`createConversation`](#createconversation) | POST | `/v1/trips/{tripId}/ai/conversations` | viewer | R3 |
 | [`listConversations`](#listconversations) | GET | `/v1/trips/{tripId}/ai/conversations` | viewer | R3 |
+| [`deleteConversation`](#deleteconversation) | DELETE | `/v1/ai/conversations/{conversationId}` | user | R3 |
 | [`listConversationMessages`](#listconversationmessages) | GET | `/v1/ai/conversations/{conversationId}/messages` | user | R3 |
 | [`sendAiMessage`](#sendaimessage) | POST | `/v1/ai/conversations/{conversationId}/messages` | user | R3 |
 | [`generateItinerary`](#generateitinerary) | POST | `/v1/trips/{tripId}/ai/generate-itinerary` | editor | R3 |
@@ -60,7 +61,7 @@ Access: **user** · Success: **200** · Release: R3
 
 **POST `/v1/trips/{tripId}/ai/conversations`** — Start a conversation
 
-Access: **editor** · Success: **201** · Release: R3
+Access: **viewer** · Success: **201** · Release: R3
 
 **Response 201:** [AiConversation](#schema-aiconversation)
 
@@ -115,6 +116,14 @@ Access: **viewer** · Success: **200** · Release: R3
 | `FORBIDDEN` | 403 | Authenticated but the caller's role does not permit the action. |
 | `NOT_FOUND` | 404 | Resource does not exist or the caller may not know it exists (membership is never leaked). |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
+
+## deleteConversation
+
+**DELETE `/v1/ai/conversations/{conversationId}`** — Delete private history
+
+Access: **user** · Success: **204** · Release: R3
+
+Requires current membership and conversation ownership. Removes associated proposals. Approved itinerary changes survive.
 
 ## listConversationMessages
 

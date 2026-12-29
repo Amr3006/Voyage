@@ -23,7 +23,7 @@ function limit(name: string, fallback: number) {
   const n = Number(process.env[name] ?? fallback);
   return Number.isSafeInteger(n) && n >= 0 ? n : 0;
 }
-async function gate(db: PoolClient, user: string) {
+export async function gate(db: PoolClient, user: string) {
   const row = await db.query(
     "SELECT ai_enabled FROM user_preferences WHERE user_id=$1 AND EXISTS (SELECT FROM ai_control WHERE NOT stopped) FOR UPDATE",
     [user],
@@ -93,7 +93,7 @@ export class AiController {
           providerHealthy: healthy("primary") || healthy("secondary"),
           quotaRemainingTokens: quota.remaining,
           quotaResetsAt: quota.reset,
-          capabilities: [],
+          capabilities: ["assistant","edit"],
         };
       },
     );

@@ -302,6 +302,15 @@ export class Retention {
   async purge() {
     await this.database.transaction(async (db) => {
       await db.query(
+        "DELETE FROM ai_messages WHERE created_at <= now()-interval '90 days'",
+      );
+      await db.query(
+        "DELETE FROM ai_conversations WHERE updated_at <= now()-interval '90 days'",
+      );
+      await db.query(
+        "DELETE FROM ai_proposals WHERE coalesce(decided_at,expires_at) <= now()-interval '30 days'",
+      );
+      await db.query(
         "DELETE FROM notifications WHERE created_at<=now()-interval '180 days' OR read_at<=now()-interval '90 days'",
       );
       await db.query(

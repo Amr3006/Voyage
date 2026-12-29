@@ -4538,7 +4538,7 @@ paths:
       operationId: createConversation
       x-voyage-release: R3
       summary: Start a conversation
-      description: 'Minimum access: editor.'
+      description: 'Minimum access: viewer. Private to the caller.'
       parameters:
       - name: tripId
         in: path
@@ -4601,6 +4601,22 @@ paths:
           $ref: '#/components/responses/RATE_LIMITED'
         '500':
           $ref: '#/components/responses/INTERNAL'
+  /ai/conversations/{conversationId}:
+    delete:
+      operationId: deleteConversation
+      x-voyage-release: R3
+      tags: [AI]
+      summary: Delete own conversation including proposals
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '204': {description: Deleted}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '403': {$ref: '#/components/responses/AI_DISABLED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
   /ai/conversations/{conversationId}/messages:
     get:
       tags:
@@ -4674,6 +4690,7 @@ paths:
           $ref: '#/components/responses/AI_UNAVAILABLE'
         '502':
           $ref: '#/components/responses/AI_OUTPUT_INVALID'
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
         '422':
@@ -4804,6 +4821,7 @@ paths:
                 $ref: '#/components/schemas/AiProposal'
         '404':
           $ref: '#/components/responses/NOT_FOUND'
+        '403': {$ref: '#/components/responses/AI_DISABLED'}
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':
@@ -4880,6 +4898,9 @@ paths:
                 $ref: '#/components/schemas/AiProposal'
         '404':
           $ref: '#/components/responses/NOT_FOUND'
+        '403': {$ref: '#/components/responses/AI_DISABLED'}
+        '409': {$ref: '#/components/responses/PROPOSAL_STALE'}
+        '410': {$ref: '#/components/responses/PROPOSAL_EXPIRED'}
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
         '429':

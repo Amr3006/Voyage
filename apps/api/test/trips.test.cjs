@@ -87,6 +87,7 @@ test(
         "009_planning",
         "010_expense_base",
         "011_ai",
+        "012_assistant",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
@@ -142,6 +143,14 @@ test(
             .replace(
               /notifications\/[a-f0-9-]{36}/,
               "notifications/{notificationId}",
+            )
+            .replace(
+              /ai\/conversations\/[a-f0-9-]{36}/,
+              "ai/conversations/{conversationId}",
+            )
+            .replace(
+              /ai\/proposals\/[a-f0-9-]{36}/,
+              "ai/proposals/{proposalId}",
             )
             .replace(/notes\/[a-f0-9-]{36}/, "notes/{noteId}")
             .replace(/checklists\/[a-f0-9-]{36}/, "checklists/{checklistId}")
@@ -1360,6 +1369,18 @@ test(
       );
       await t.test("TC-AI-001.1,3 TC-AI-011.1,2 TC-AI-012.3", () =>
         require("./ai.cjs")({ request, owner, other, pool, trip }),
+      );
+      await t.test("TC-AI-003.1–3 TC-AI-004.1–3 TC-AI-005.1–3 assistant", () =>
+        require("./assistant.cjs")({
+          origin,
+          request,
+          owner,
+          viewer,
+          editor,
+          pool,
+          trip,
+          match,
+        }),
       );
       await t.test("TC-SET-002.1,003.2 payments and offline decisions", () =>
         require("./payments.cjs")({

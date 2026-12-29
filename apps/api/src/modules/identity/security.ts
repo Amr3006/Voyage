@@ -119,6 +119,8 @@ const catalogue = {
     "Sign in with your existing account and link Google from Profile.",
   ],
   EMAIL_TAKEN: [409, "This email is already registered."],
+  PROPOSAL_EXPIRED: [410, "This proposal has expired."],
+  PROPOSAL_STALE: [409, "This proposal has already been decided."],
   AI_DISABLED: [403, "AI is disabled."],
   AI_QUOTA_EXCEEDED: [
     429,
