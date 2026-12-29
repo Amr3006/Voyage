@@ -42,11 +42,9 @@ Access: **user** · Success: **200** · Release: R3
 {
   "enabled": true,
   "providerHealthy": true,
-  "quotaRemainingTokens": 84000,
+  "quotaRemainingTokens": 9936,
   "quotaResetsAt": "2027-04-14T00:00:00Z",
-  "capabilities": [
-    "assistant"
-  ]
+  "capabilities": []
 }
 ```
 
@@ -54,6 +52,7 @@ Access: **user** · Success: **200** · Release: R3
 
 | Code | HTTP | When |
 |---|---|---|
+| `AI_DISABLED` | 403 | User consent or platform enablement missing. |
 | `UNAUTHENTICATED` | 401 | Missing, invalid or expired credentials. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
 

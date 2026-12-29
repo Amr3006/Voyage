@@ -1,6 +1,10 @@
 # Database Schema
 
-> Running schema · See apps/api/sql migrations 001–010. Migration 008 adds FX rates, 009 stores notes, lists and items in planning_entries with trip-scoped parent references and adds notifications, and 010 preserves the expense base currency during restore. The Phase 1 design below is historical.
+### Local migration 011
+
+The singleton ai_control row stops new admissions. Each user_preferences record owns zero or more ai_usage_daily rows (one per UTC date) and ai_checks rows (one per admitted diagnostic). Both cascade on preference deletion. Deleting a trip clears its optional audit reference. Disabling consent clears personalization and preserves quota history. The historical schema below remains a design reference.
+
+> Running schema · See apps/api/sql migrations 001–011. Migration 008 adds FX rates, 009 stores notes, lists and items in planning_entries with trip-scoped parent references and adds notifications, and 010 preserves the expense base currency during restore. The Phase 1 design below is historical.
 
 > **Status:** Proposed revision. The current [schema.sql](schema.sql) passed 22 scenarios and six additional assertions on PostgreSQL 18.7 with pgvector 1.0.0. The original 32-table baseline ran on PostgreSQL 16.16. See [QA_Audit_Log.md](../07-quality-assurance/QA_Audit_Log.md). The catalogue below describes that baseline with the following changes taking precedence.
 

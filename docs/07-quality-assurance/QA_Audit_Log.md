@@ -326,3 +326,27 @@ Reviewed e39e13f through 416481b and browser fixture c77ee53 on macOS. Used synt
 - Offline Android arm64 Debug and unsigned generic iOS Debug builds passed. Expo exported both platforms. Physical devices, assistive technology and signed distribution remain unverified.
 - Playwright ran with one worker and cached browser executables. Chromium and Firefox passed 9/9 each. WebKit initially passed 8/9 because intercepted 302 responses are unsupported. Changed only the simulated provider to use page navigation. The focused OAuth journey then passed in all three engines. A full WebKit rerun on a fresh database passed 9/9. Selected browser states include axe, narrow layouts and reduced motion. Loopback mail fixture shutdown produced queue warnings.
 - OpenAPI validation, 150 JSON examples and documentation checks passed. Real Google registration, keys and redirect configuration, live FX sourcing, street routing data and prior pilot gates remain open. Sprint 11 has not started.
+
+## 2026-12-29 · Independent Sprint 10 audit and Sprint 11 local checks
+
+Started from f48f815 with only the unrelated untracked deletion utility. Baseline API 25/25 on disposable loopback PostgreSQL 18. No development data, hosted databases, remote Git or paid providers used.
+
+| Scope | Evidence and limits |
+|---|---|
+| NOT-001 | Replayed create, duplicate, stale edits, conflicts, delete and restore. Inert Markdown corpus passed. A trailing slash could cause the notes handler to select lists. 0948e0f corrected dispatch and added an HTTP regression. |
+| CHK-001 | Reproduced HTTP 500 by giving two items the same position and inserting after the first. d0f3691 splits the tied run under the trip lock and publishes updated versions. 0948e0f aligns SQLite ordering with server ID ties. Concurrent checked values converged. |
+| MAP-003 | Two equatorial stops one degree apart produced a 111,195 m leg. Web showed the day line. Straight segments and assumed speeds remain estimates. Street navigation needs both a routing adapter and licensed graph or service. |
+| NTF-001 | Verified recipient isolation, mute, badge, read-all, offline read replay and revocation. Browser mail fixtures reported queue warnings during shutdown. External delivery remains untested. |
+| EXP-003 | Explicit rates, missing-quote fallback, JPY 12,000 to USD 80.40, half-even KWD conversion, split conservation and restore checks passed. The local quote table requires supplied data. Automatic sourcing needs an ingestion adapter and approved feed. |
+| AUTH-003/005 | Synthetic signed token and simulated browser exchange, session vault and linking checks passed. 03766da adds conditional mobile actions, cancellation and nonce tests. No VoyageGoogle platform module is bundled. Native credential acquisition still needs SDK integration, client registration and device verification. |
+| AI-001 | Both flags and account consent gate admission. Disabled status and reserved AI routes reject requests. Integration instrumentation observed zero evaluator calls before admission. Consent upsert initially returned 500 due to ambiguous personalization column. Qualified the stored value and reran. Profile controls passed at 320px with axe. Mobile uses online-only consent without an outbox. |
+| AI-011 | With a 64-token allowance two concurrent checks produced one success and one 429. Verified separate user budget, request cap, UTC rollover fixture, runtime stop, fallback, both providers down, planning access during outage, timeout, circuit recovery and six attempts including failure. Fixed the initial loop which counted successful replies only. |
+| AI-012 | Local fixture v1, zero cost. 150 generated combinations of five sources, six hostile strings and five invalid tool shapes, plus 40 synthetic privacy cases passed. No raw text enters context. Hostile note remained unchanged. Audit contained a fixed tool label and digest. These are deterministic boundary tests. Assistant retrieval, live model quality and human red-team review remain unevaluated. |
+
+### Final local evidence
+
+- Fresh numbered migrations 001–011. A separate populated 010 upgrade preserved JPY and default-off consent. Custom dump and restore retained one 64-unit request. Preference deletion removed usage and audit rows.
+- API 29/29, mobile host 40/40, web unit 3/3. Lint and dependency boundaries passed. All three type checks, API build and Next production build passed. Random money verifier passed 20,000 allocation, 20,000 settlement and 2,000 pipeline cases with byte-identical vectors.
+- Chromium, Firefox and WebKit passed 9/9 each with separate disposable databases. Repeated both security journeys on each engine against the final API and migration. Browser checks cover selected accessibility states only.
+- Android arm64 Debug and unsigned generic iOS Debug built. Expo all-platform export tried an unsupported React Native web target. Explicit Android and iOS exports passed, including after the last SQLite ordering change. Native builds preceded that JS-only change. The web client uses Next. No physical-device, signed distribution or screen-reader claim.
+- OpenAPI validated, 150 JSON examples passed. Added checkAiSafety and updated the documentation invariant to 129 operations, still matching the matrix and contract indexes. Earlier pilot, hosted CI, retention, load and accessibility gates remain open. Ready for local S12 planning only. No S12 implementation.

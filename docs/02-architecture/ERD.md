@@ -1,6 +1,10 @@
 # Entity-Relationship Diagrams
 
-> Running schema · See apps/api/sql migrations 001–010. Migration 008 adds FX rates, 009 stores notes, lists and items in planning_entries with trip-scoped parent references and adds notifications, and 010 preserves the expense base currency during restore. The Phase 1 design below is historical.
+### Local migration 011
+
+The singleton ai_control row stops new admissions. Each user_preferences record owns zero or more ai_usage_daily rows (one per UTC date) and ai_checks rows (one per admitted diagnostic). Both cascade on preference deletion. Deleting a trip clears its optional audit reference. Disabling consent clears personalization and preserves quota history. The historical schema below remains a design reference.
+
+> Running schema · See apps/api/sql migrations 001–011. Migration 008 adds FX rates, 009 stores notes, lists and items in planning_entries with trip-scoped parent references and adds notifications, and 010 preserves the expense base currency during restore. The Phase 1 design below is historical.
 
 > **Generated from the live PostgreSQL 16 catalog after executing `schema.sql`** (see [ddl-verification/](ddl-verification/)), covering the original catalogue. The revised DDL adds composite constraints and a notification event key. See Database_Schema for the revised constraints verified on PostgreSQL 18.7. Mermaid syntax rechecked with `mermaid.parse` (see [QA_Audit_Log](../07-quality-assurance/QA_Audit_Log.md)). Column-level documentation, constraints and indexes are in [Database_Schema.md](Database_Schema.md).
 

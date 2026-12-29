@@ -2,7 +2,7 @@
 
 > R3 gates apply to generation, assistant answers, proposal approval and safety. Keep OCR, semantic retrieval, recommendation and optimisation datasets for their R4+ feature gates.
 
-> **No evaluation has been run.** All numbers below are *targets and gates*, defined before implementation so results can be judged honestly. Results will be recorded (with dataset version, model, date, cost) in the QA audit log and `evals/results/` when they exist.
+> **S11 fixture checks only.** See QA_Audit_Log for the generated safety cases. Live quality remains unmeasured. All numbers below are *targets and gates*, defined before implementation so results can be judged honestly. Results will be recorded (with dataset version, model, date, cost) in the QA audit log and `evals/results/` when they exist.
 
 ## 1. Goals
 

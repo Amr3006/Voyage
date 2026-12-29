@@ -1,8 +1,16 @@
 # Voyage — local travel planner
 
+## Sprint 11 · optional local checks
+
+Apply numbered migrations 001–011. AI defaults to off. On web, open **Your profile → View AI preferences**. On mobile, use **AI preferences** below your trip list while connected. Consent changes require the server and never enter the offline queue. You can withdraw consent even during a provider outage.
+
+For a disposable local API only, set `AI_ENABLED=true` and opt in to run a check. The two built-in providers are deterministic fixtures with no network access. No keys are needed. A check reserves 64 simulated tokens. Defaults are 10,000 tokens and 100 requests per user per UTC day, configurable with `AI_DAILY_TOKENS` and `AI_DAILY_REQUESTS`. Set `AI_PRIMARY_DOWN=true` to exercise fallback and also `AI_SECONDARY_DOWN=true` for outage. To stop new requests across processes immediately, run `UPDATE ai_control SET stopped=true` on the disposable database. Clearing that flag still requires server enablement and personal consent.
+
+Only status and diagnostic checks are available. The mobile Google buttons require an optional VoyageGoogle native credential module, absent from this build. No external provider is required for email login or core planning.
+
 ## Sprint 10 · local preview
 
-Apply numbered migrations 001–010 to a disposable PostgreSQL database for testing. In a trip, open **Notes & lists** for shared notes and assigned checklist items. Add two located stops on one day to preview a route in the web day planner or mobile Places. Lines connect stops directly and times are estimates. Use the inbox to review activity. Mobile queues individual read receipts offline.
+Apply numbered migrations 001–011 to a disposable PostgreSQL database for testing. In a trip, open **Notes & lists** for shared notes and assigned checklist items. Add two located stops on one day to preview a route in the web day planner or mobile Places. Lines connect stops directly and times are estimates. Use the inbox to review activity. Mobile queues individual read receipts offline.
 
 For foreign purchases, confirm the rate in trip currency per purchase unit. If the local rate table has no quote, enter a manual rate. No live rate feed or street routing service is configured. Native Google credential acquisition remains open. See the [QA log](docs/07-quality-assurance/QA_Audit_Log.md) for release limits.
 

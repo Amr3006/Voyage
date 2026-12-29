@@ -1,6 +1,12 @@
 # AI Architecture
 
-> Implements FR-AI-001..013, BR-AI-01..05, ADR-005. **All AI features are optional** (planning in R3, extraction and personalisation in R4+) and the product must remain fully functional without them. Status: proposed; no provider has been called and no model quality has been measured.
+### S11 running implementation
+
+The authenticated check endpoint exposes a read-only fixture port. The global environment flag, runtime database stop and per-user consent precede admission. A locked preference row serializes daily reservations, including failures. The first provider input is empty. Strict validation of get_trip_overview with empty arguments unlocks only the number of active notes capped at 100 for an authorized trip, or zero without a trip. No raw content, member identifiers, documents, URLs or model-generated text cross this boundary. No write tools exist.
+
+The six-attempt limit includes failover. Each attempt has an abortable 60-second timeout. Each process tracks provider failures locally. Five failures in a minute open the circuit for 30 seconds. The account audit stores a fixed tool label, digest, duration, outcome and optional trip reference. Requests use 48 input and 16 output fixture units. Future capabilities must define their own metering and context policy before enabling any additional data.
+
+> Implements FR-AI-001..013, BR-AI-01..05, ADR-005. **All AI features are optional** (planning in R3, extraction and personalisation in R4+) and the product must remain fully functional without them. S11 implements the local safety boundary below. The wider architecture remains proposed. Live model quality is unmeasured.
 
 ## 1. Principles
 
