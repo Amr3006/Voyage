@@ -1,5 +1,7 @@
 # API Contract — Notifications
 
+> Sprint 10 local behavior · Inbox reads are recipient-scoped. Individual and bulk acknowledgements are idempotent. Retain read records for 90 days and unread records for 180 days.
+
 > **Status:** Proposed (Phase 1) · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).

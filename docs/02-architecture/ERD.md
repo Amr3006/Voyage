@@ -1,5 +1,7 @@
 # Entity-Relationship Diagrams
 
+> Running schema · See apps/api/sql migrations 001–010. Migration 008 adds FX rates, 009 stores notes, lists and items in planning_entries with trip-scoped parent references and adds notifications, and 010 preserves the expense base currency during restore. The Phase 1 design below is historical.
+
 > **Generated from the live PostgreSQL 16 catalog after executing `schema.sql`** (see [ddl-verification/](ddl-verification/)), covering the original catalogue. The revised DDL adds composite constraints and a notification event key. See Database_Schema for the revised constraints verified on PostgreSQL 18.7. Mermaid syntax rechecked with `mermaid.parse` (see [QA_Audit_Log](../07-quality-assurance/QA_Audit_Log.md)). Column-level documentation, constraints and indexes are in [Database_Schema.md](Database_Schema.md).
 
 Reading guide: `||--o{` is a mandatory one-to-many, `|o--o{` an optional one-to-many (nullable foreign key), `||--o|` a one-to-one. Entity names are table names.

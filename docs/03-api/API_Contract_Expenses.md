@@ -1,5 +1,7 @@
 # API Contract — Expenses
 
+> Sprint 10 local behavior · Confirm rates in base units per original currency unit with up to eight decimal places. Convert with half-even rounding and allocate base minor units proportionally using largest remainders. Reject restores into a changed base currency. GET /fx/rates reads local quotes. Offer manual entry on a miss.
+
 > **Status:** Proposed (Phase 1) · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).
@@ -8,7 +10,7 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 
 ## Local Sprint 7 surface
 
-Migration 006 enables unfiltered cursor paging, expense create, get, patch, delete, restore and balances. Owners and editors may request deleted rows. Use the trip currency and rate one. Send a stable client UUIDv7 and Idempotency-Key on create. Send a quoted version in If-Match on patch and delete. Restore also checks a supplied version. A stale write can return the latest expense in Problem.current. Changing the amount or method requires split inputs. Removed members may remain in historical balances by member ID. Migration 007 adds confirmed settlement effects and advisory suggestions. Later filters, foreign currency, export and budget operations remain roadmap items.
+Migration 006 enables unfiltered cursor paging, expense create, get, patch, delete, restore and balances. Owners and editors may request deleted rows. Use rate one for the trip currency. Migration 008 enables confirmed foreign rates. Send a stable client UUIDv7 and Idempotency-Key on create. Send a quoted version in If-Match on patch and delete. Restore also checks a supplied version. A stale write can return the latest expense in Problem.current. Changing the amount or method requires split inputs. Removed members may remain in historical balances by member ID. Migration 007 adds confirmed settlement effects and advisory suggestions. Later filters, export and budget operations remain roadmap items.
 
 ## Operations summary
 

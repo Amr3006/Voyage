@@ -1,6 +1,6 @@
 # Expense Splitting and Settlement Algorithm
 
-> R2 accepts only the trip currency. Reject foreign-currency writes through REST and sync before mutation. Keep FX vectors in the domain suite. Enable the conversion workflow in R3.
+> Sprint 10 · Confirm rates in base units per original currency unit with up to eight decimal places. Convert with half-even rounding and allocate base minor units proportionally using largest remainders. Reject restores into a changed base currency.
 
 > **Normative** for `@voyage/money` (BR-EXP-01..07, BR-SET-01..04, ADR-006). The algorithms below were **executed and property-checked in Phase 1** by [reference-vectors/verify_money_algorithms.py](reference-vectors/verify_money_algorithms.py) (a design-verification script, not product code): 20,000 allocation cases, 20,000 settlement cases and 2,000 end-to-end expense pipelines passed; its golden vectors (`golden_vectors.json`) are the conformance suite the TypeScript implementation must reproduce bit-for-bit on server, iOS, Android and web.
 

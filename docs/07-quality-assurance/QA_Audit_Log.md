@@ -303,3 +303,26 @@ Disposable PostgreSQL 18 on loopback with migrations 001–007. The API build an
 Rebuilt on loopback PG18, 001–007. All 24 API tests passed before and after the fixes. Added simultaneous exchange, repeated native credential, late cancellation, erasure audit, itinerary deletion and 13-month retention assertions. The old fixture accepted token replay. Successful links and exchanges now atomically consume a nonce digest for longer than the maximum token age. Tightened audience and provider error handling, aligned identity lock order, and prevented cancellation after the grace period. Added missing deletion events in the mutating transaction. Mobile now supports scheduling, cancellation and unlinking plus a tested native credential exchange boundary. Mobile typecheck and 33 host tests passed, as did lint and boundaries.
 
 Native Google acquisition is missing from the mobile build. The local dependency set has no Google provider SDK. Real Google client registration, live JWKS, physical accessibility and cache erasure, backup expiry and hosted operations are unverified. These limits prevent full release acceptance. Browser runner uses the installed Next executable and explicit local Chromium 1259 because pnpm and Chromium 1260 were absent.
+
+## 2026-12-29 · Sprint 9 follow-up and Sprint 10 local verification
+
+Reviewed e39e13f through 416481b and browser fixture c77ee53 on macOS. Used synthetic identities, local signing keys, temporary PostgreSQL 18 databases and isolated SQLite clients. No live provider or development database was used.
+
+| Area | Expected behavior and observed evidence |
+| --- | --- |
+| AUTH-003, AUTH-005 | Signed fixture tests exercised audience, nonce, replay, session issuance, link-required responses and last-method protection. Simulated browser callback checked S256 and state cleanup. Mobile credential exchange is tested at the adapter boundary. Native credential acquisition and sign-in/link UI are missing. |
+| USR-004, AUD-001 | Tightened the cancellation deadline, ownership rechecks and lock ordering. Scrubbed invitation email from cached responses and added missing removal and erasure events. Local tests cover grace, anonymization, transaction rollback and retention. Backup expiry remains an operational check. |
+| NOT-001 | Script markup remained inert. Disjoint updates merged, concurrent body changes required a decision and stale version writes were rejected. |
+| CHK-001 | Two SQLite replicas checked the same item through HTTP replay and converged with empty queues and no conflict. Tested invalid parents and assignees, tombstones and revoked access. Fixed delayed checkbox feedback with rollback on failure. |
+| MAP-003 | Located stops produced an ordered line and mode estimates. Direct segments do not follow roads. Navigation accuracy is unverified. |
+| NTF-001 | Checked recipient isolation, inbox badge, read-all, mute preferences and offline read replay. Concurrent limit tests exposed a recipient foreign-key deadlock. A weaker row lock preserving key access and a membership recheck resolved it. |
+| EXP-003 | Manual fallback, currency exponents, rounding, split conservation and restore checks passed. Migration 010 prevents interpreting deleted expenses in a changed base currency. Local quotes are synthetic. |
+
+### Regression evidence
+
+- Applied numbered migrations 001–010 to fresh databases. Upgraded a populated disposable 007 copy with 008–010 and preserved two expenses totalling 3,200 minor units. A separate custom-format dump and restore retained three planning rows, two notifications and fourteen audit rows with zero base split discrepancies.
+- npm run lint passed including dependency checks. API, web and mobile type checks passed. API and Next production builds passed. API coverage reported 25 passing tests and 98.10% compiled line coverage. Web unit tests passed 3/3 and mobile host tests passed 37/37.
+- The reference Python verifier passed 20,000 allocation, 20,000 settlement and 2,000 pipeline cases. Generated vectors matched the repository file byte for byte.
+- Offline Android arm64 Debug and unsigned generic iOS Debug builds passed. Expo exported both platforms. Physical devices, assistive technology and signed distribution remain unverified.
+- Playwright ran with one worker and cached browser executables. Chromium and Firefox passed 9/9 each. WebKit initially passed 8/9 because intercepted 302 responses are unsupported. Changed only the simulated provider to use page navigation. The focused OAuth journey then passed in all three engines. A full WebKit rerun on a fresh database passed 9/9. Selected browser states include axe, narrow layouts and reduced motion. Loopback mail fixture shutdown produced queue warnings.
+- OpenAPI validation, 150 JSON examples and documentation checks passed. Real Google registration, keys and redirect configuration, live FX sourcing, street routing data and prior pilot gates remain open. Sprint 11 has not started.

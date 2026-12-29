@@ -1,5 +1,9 @@
 # Agile Logbook
 
+## 2026-12-29 · Sprint 10 local review
+
+S9 audit repairs landed in 2c29ef8 and 416481b. S10 planning (38a14fd) preceded FX (933be9b), planning tools, routes and inbox (bb728b2), then regression fixes (416481b). NOT-001, CHK-001, NTF-001 and EXP-003 passed local scenarios. MAP-003 displays direct estimates. Street routing and native Google sign-in remain open. Sprint 11 has not started. Earlier planning entries below record prior decisions. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and outstanding checks.
+
 ## 2026-12-29 · Sprint 9 in progress
 
 The owner authorized S9 after repair and re-audit. Mobile enqueue and snapshot replay now rekey legacy and tied positions in the same transaction. All 32 host tests, mobile type checking and lint passed. Prior R2 release gates remain open.

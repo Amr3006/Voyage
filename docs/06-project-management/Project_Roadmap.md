@@ -1,5 +1,9 @@
 # Project Roadmap
 
+## 2026-12-29 · Sprint 10 local review
+
+S9 audit repairs landed in 2c29ef8 and 416481b. S10 planning (38a14fd) preceded FX (933be9b), planning tools, routes and inbox (bb728b2), then regression fixes (416481b). NOT-001, CHK-001, NTF-001 and EXP-003 passed local scenarios. MAP-003 displays direct estimates. Street routing and native Google sign-in remain open. Sprint 11 has not started. Earlier planning entries below record prior decisions. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and outstanding checks.
+
 ## Sprint 9 · 2026-12-29
 
 Local R3 development started after the S8.6 repair. R2 pilot acceptance remains open.

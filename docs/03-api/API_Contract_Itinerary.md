@@ -1,5 +1,7 @@
 # API Contract — Itinerary
 
+> Sprint 10 local behavior · GET /trips/{tripId}/itinerary/days/{date}/route returns a precision-six polyline through located stops and estimated totals. Geometry is direct for all three modes.
+
 > **Status:** Proposed (Phase 1) · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).

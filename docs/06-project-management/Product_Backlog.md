@@ -1,5 +1,9 @@
 # Product Backlog
 
+## 2026-12-29 · Sprint 10 local review
+
+S9 audit repairs landed in 2c29ef8 and 416481b. S10 planning (38a14fd) preceded FX (933be9b), planning tools, routes and inbox (bb728b2), then regression fixes (416481b). NOT-001, CHK-001, NTF-001 and EXP-003 passed local scenarios. MAP-003 displays direct estimates. Street routing and native Google sign-in remain open. Sprint 11 has not started. Earlier planning entries below record prior decisions. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and outstanding checks.
+
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
 Follow-up on AUTH-008 and ITN-003 plus MEM-001, MEM-006, SET-003 and OFF-008. The [current assessment](../07-quality-assurance/MVP_Closure.md) replaces the S8.5 status counts. No new IDs or reassignment of original story sprints.
@@ -234,4 +238,4 @@ Review after R3 using pilot feedback, effort and dependencies. Deliver private f
 
 ## 2026-12-29 · Sprint 10
 
-S9 review 2c29ef8 retains native provider and external release gaps. S10 in progress under the five existing stories. See Sprint_Planning and QA_Audit_Log.
+S9 review 2c29ef8 retains native provider and external release gaps. The initial S10 plan covered five existing stories. See Sprint_Planning and QA_Audit_Log.

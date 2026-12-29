@@ -1,5 +1,7 @@
 # Acceptance Criteria
 
+> S9–10 review · Local pass covers the exercised synthetic scenarios. Partial indicates outstanding implementation or verification. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the scope, including route estimates and native sign-in limits.
+
 > [MVP closure review · S0–8.6](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
 
 > Each criterion is testable and maps to the test cases in [Test_Cases.md](Test_Cases.md). A story is *Done* only when its criteria pass **and** the Definition of Done in HANDOFF.md is satisfied.

@@ -1,5 +1,7 @@
 # Requirements Traceability Matrix
 
+> S9–10 review · Local pass covers the exercised synthetic scenarios. Partial indicates outstanding implementation or verification. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the scope, including route estimates and native sign-in limits.
+
 S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) for the dated evidence and limits of every R1 and R2 result.
 
 > Local pass means the principal scenario has supporting evidence. Partial means material checks remain. Gap identifies missing behavior. No result grants release approval. Later stories retain their planning status. The dash marks unscheduled work.
@@ -21,7 +23,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-USR-001 | Profile management | M/R1 | UC-24 | US-USR-001 | `getMe`, `updateMe` | identity | TC-USR-001.1, TC-USR-001.2, TC-USR-001.3 | S1 | Local pass |
 | FR-USR-002 | Travel and app preferences | I/R4+ | UC-24 | US-USR-002 | `getMyPreferences`, `updateMyPreferences` | identity | TC-USR-002.1, TC-USR-002.2, TC-USR-002.3 | — | Not started |
 | FR-USR-003 | Notification preferences | I/R4+ | UC-18 | US-USR-003 | `updateMyPreferences` | identity | TC-USR-003.1, TC-USR-003.2 | — | Not started |
-| FR-USR-004 | Account deletion | A/R3 | UC-24 | US-USR-004 | `requestAccountDeletion`, `cancelAccountDeletion` | identity | TC-USR-004.1, TC-USR-004.2, TC-USR-004.3 | S9 | Partial |
+| FR-USR-004 | Account deletion | A/R3 | UC-24 | US-USR-004 | `requestAccountDeletion`, `cancelAccountDeletion` | identity | TC-USR-004.1, TC-USR-004.2, TC-USR-004.3 | S9 | Local pass |
 | FR-USR-005 | Personal data export | I/R4+ | UC-24 | US-USR-005 | `requestDataExport`, `getDataExport` | identity | TC-USR-005.1, TC-USR-005.2 | — | Not started |
 | FR-USR-006 | Device registration | I/R4+ | UC-18 | US-USR-006 | `registerDevice`, `unregisterDevice` | identity | TC-USR-006.1, TC-USR-006.2 | — | Not started |
 | FR-TRP-001 | Create a trip | M/R1 | UC-04 | US-TRP-001 | `createTrip`, `getTripSummary` | trips | TC-TRP-001.1, TC-TRP-001.2, TC-TRP-001.3 | S2 | Local pass |
@@ -53,7 +55,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-ITN-009 | Travel time between items | I/R4+ | UC-09 | US-ITN-009 | `getDayRoute`, `computeRoute` | itinerary | TC-ITN-009.1, TC-ITN-009.2, TC-ITN-009.3 | — | Not started |
 | FR-MAP-001 | Interactive map | M/R1 | UC-08 | US-MAP-001 | `listItineraryItems` | geo | TC-MAP-001.1, TC-MAP-001.2, TC-MAP-001.3 | S4 | Partial |
 | FR-MAP-002 | Place search | M/R1 | UC-08 | US-MAP-002 | `searchPlaces`, `reverseGeocode` | geo | TC-MAP-002.1, TC-MAP-002.2, TC-MAP-002.3 | S4 | Partial |
-| FR-MAP-003 | Day route polyline | A/R3 | UC-09 | US-MAP-003 | `getDayRoute` | geo | TC-MAP-003.1, TC-MAP-003.2 | S10 | In progress |
+| FR-MAP-003 | Day route polyline | A/R3 | UC-09 | US-MAP-003 | `getDayRoute` | geo | TC-MAP-003.1, TC-MAP-003.2 | S10 | Partial |
 | FR-MAP-004 | Offline map regions | I/R4+ | UC-15 | US-MAP-004 | `getClientConfig` | geo | TC-MAP-004.1, TC-MAP-004.2 | — | Not started |
 | FR-MAP-005 | Linked map and list selection | M/R1 | UC-08 | US-MAP-005 | — | geo | TC-MAP-005.1, TC-MAP-005.2 | S4 | Partial |
 | FR-PLC-001 | Save places | M/R1 | UC-08 | US-PLC-001 | `createSavedPlace`, `listSavedPlaces` | itinerary | TC-PLC-001.1, TC-PLC-001.2, TC-PLC-001.3 | S4 | Local pass |
@@ -63,7 +65,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-BUD-002 | Spend versus budget | I/R4+ | UC-12 | US-BUD-002 | `getBudget` | ledger | TC-BUD-002.1, TC-BUD-002.2 | — | Not started |
 | FR-EXP-001 | Record an expense | M/R2 | UC-10 | US-EXP-001 | `createExpense`, `listExpenses` | ledger | TC-EXP-001.1, TC-EXP-001.2, TC-EXP-001.3 | S7 | Local pass |
 | FR-EXP-002 | Split methods | M/R2 | UC-10 | US-EXP-002 | `createExpense` | ledger | TC-EXP-002.1, TC-EXP-002.2, TC-EXP-002.3 | S7 | Local pass |
-| FR-EXP-003 | Multi-currency expenses | A/R3 | UC-10 | US-EXP-003 | `createExpense`, `getFxRate` | ledger | TC-EXP-003.1, TC-EXP-003.2, TC-EXP-003.3 | S10 | In progress |
+| FR-EXP-003 | Multi-currency expenses | A/R3 | UC-10 | US-EXP-003 | `createExpense`, `getFxRate` | ledger | TC-EXP-003.1, TC-EXP-003.2, TC-EXP-003.3 | S10 | Local pass |
 | FR-EXP-004 | Edit, delete, restore expenses | M/R2 | UC-10 | US-EXP-004 | `updateExpense`, `deleteExpense`, `restoreExpense`, `getExpense` | ledger | TC-EXP-004.1, TC-EXP-004.2, TC-EXP-004.3 | S7 | Local pass |
 | FR-EXP-005 | Balances | M/R2 | UC-11 | US-EXP-005 | `getBalances` | ledger | TC-EXP-005.1, TC-EXP-005.2, TC-EXP-005.3, TC-EXP-005.4 | S7 | Local pass |
 | FR-EXP-006 | Expense list and analytics | I/R4+ | UC-10 | US-EXP-006 | `listExpenses` | ledger | TC-EXP-006.1, TC-EXP-006.2 | — | Not started |
@@ -79,15 +81,15 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-DOC-001 | Document upload | I/R4+ | UC-13 | US-DOC-001 | `requestDocumentUpload`, `completeDocumentUpload` | travel-docs | TC-DOC-001.1, TC-DOC-001.2, TC-DOC-001.3 | — | Not started |
 | FR-DOC-002 | Document access control | I/R4+ | UC-13 | US-DOC-002 | `listDocuments`, `getDocumentDownloadUrl`, `deleteDocument`, `updateDocument` | travel-docs | TC-DOC-002.1, TC-DOC-002.2, TC-DOC-002.3 | — | Not started |
 | FR-DOC-003 | Documents offline | I/R4+ | UC-15 | US-DOC-003 | `getDocumentDownloadUrl` | travel-docs | TC-DOC-003.1, TC-DOC-003.2 | — | Not started |
-| FR-NOT-001 | Trip notes | A/R3 | UC-14 | US-NOT-001 | `createNote`, `updateNote`, `deleteNote`, `listNotes` | planner | TC-NOT-001.1, TC-NOT-001.2, TC-NOT-001.3 | S10 | In progress |
-| FR-CHK-001 | Checklists | A/R3 | UC-14 | US-CHK-001 | `createChecklist`, `createChecklistItem`, `updateChecklistItem`, `listChecklists`, `deleteChecklist`, `deleteChecklistItem` | planner | TC-CHK-001.1, TC-CHK-001.2, TC-CHK-001.3 | S10 | In progress |
+| FR-NOT-001 | Trip notes | A/R3 | UC-14 | US-NOT-001 | `createNote`, `updateNote`, `deleteNote`, `listNotes` | planner | TC-NOT-001.1, TC-NOT-001.2, TC-NOT-001.3 | S10 | Local pass |
+| FR-CHK-001 | Checklists | A/R3 | UC-14 | US-CHK-001 | `createChecklist`, `createChecklistItem`, `updateChecklistItem`, `listChecklists`, `deleteChecklist`, `deleteChecklistItem` | planner | TC-CHK-001.1, TC-CHK-001.2, TC-CHK-001.3 | S10 | Local pass |
 | FR-CHK-002 | Reorder and progress | I/R4+ | UC-14 | US-CHK-002 | `updateChecklistItem`, `updateChecklist` | planner | TC-CHK-002.1, TC-CHK-002.2 | — | Not started |
 | FR-SRC-001 | Keyword search | I/R4+ | UC-26 | US-SRC-001 | `searchTrip` | search | TC-SRC-001.1, TC-SRC-001.2, TC-SRC-001.3 | — | Not started |
 | FR-RT-001 | Realtime change propagation | M/R1 | UC-17 | US-RT-001 | — | realtime | TC-RT-001.1, TC-RT-001.2, TC-RT-001.3 | S3 | Local pass |
 | FR-RT-002 | Presence | I/R4+ | UC-17 | US-RT-002 | — | realtime | TC-RT-002.1, TC-RT-002.2 | — | Not started |
 | FR-RT-003 | Realtime authorisation | M/R1 | UC-17 | US-RT-003 | — | realtime | TC-RT-003.1, TC-RT-003.2 | S3 | Local pass |
 | FR-RT-004 | Editing indicators | I/R4+ | UC-17 | US-RT-004 | — | realtime | TC-RT-004.1 | — | Not started |
-| FR-NTF-001 | Notification centre | A/R3 | UC-18 | US-NTF-001 | `listNotifications`, `markNotificationRead`, `markAllNotificationsRead` | notifications | TC-NTF-001.1, TC-NTF-001.2 | S10 | In progress |
+| FR-NTF-001 | Notification centre | A/R3 | UC-18 | US-NTF-001 | `listNotifications`, `markNotificationRead`, `markAllNotificationsRead` | notifications | TC-NTF-001.1, TC-NTF-001.2 | S10 | Local pass |
 | FR-NTF-002 | Push notifications | I/R4+ | UC-18 | US-NTF-002 | `registerDevice` | notifications | TC-NTF-002.1, TC-NTF-002.2, TC-NTF-002.3 | — | Not started |
 | FR-NTF-003 | Email notifications | I/R4+ | UC-18 | US-NTF-003 | `createInvitation` | notifications | TC-NTF-003.1, TC-NTF-003.2 | — | Not started |
 | FR-NTF-004 | Trip reminders | I/R4+ | UC-18 | US-NTF-004 | — | notifications | TC-NTF-004.1, TC-NTF-004.2 | — | Not started |
@@ -114,7 +116,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-AI-011 | Quotas, fallback and kill switch | A/R3 | UC-19 | US-AI-011 | `getAiStatus` | ai | TC-AI-011.1, TC-AI-011.2, TC-AI-011.3 | S11 | Not started |
 | FR-AI-012 | Prompt-injection and data protection | A/R3 | UC-20 | US-AI-012 | `sendAiMessage` | ai | TC-AI-012.1, TC-AI-012.2, TC-AI-012.3 | S11 | Not started |
 | FR-AI-013 | AI packing suggestions | I/R4+ | UC-14 | US-AI-013 | — | ai | TC-AI-013.1 | — | Not started |
-| FR-AUD-001 | Audit trail | A/R3 | UC-06 | US-AUD-001 | — | trips | TC-AUD-001.1, TC-AUD-001.2 | S9 | Partial |
+| FR-AUD-001 | Audit trail | A/R3 | UC-06 | US-AUD-001 | — | trips | TC-AUD-001.1, TC-AUD-001.2 | S9 | Local pass |
 | FR-OPS-001 | Health and readiness probes | M/R1 | UC-18 | US-OPS-001 | `getHealth`, `getReadiness`, `getClientConfig` | platform | TC-OPS-001.1, TC-OPS-001.2 | S0 | Local pass |
 | FR-LND-001 | Public landing page | I/R4+ | UC-01 | US-LND-001 | — | web (landing) | TC-LND-001.1, TC-LND-001.2, TC-LND-001.3 | — | Not started |
 | FR-I18N-001 | Internationalisation foundations | I/R4+ | UC-24 | US-I18N-001 | `getClientConfig` | platform | TC-I18N-001.1, TC-I18N-001.2, TC-I18N-001.3 | — | Not started |

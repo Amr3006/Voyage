@@ -1,5 +1,11 @@
 # Voyage — local travel planner
 
+## Sprint 10 · local preview
+
+Apply numbered migrations 001–010 to a disposable PostgreSQL database for testing. In a trip, open **Notes & lists** for shared notes and assigned checklist items. Add two located stops on one day to preview a route in the web day planner or mobile Places. Lines connect stops directly and times are estimates. Use the inbox to review activity. Mobile queues individual read receipts offline.
+
+For foreign purchases, confirm the rate in trip currency per purchase unit. If the local rate table has no quote, enter a manual rate. No live rate feed or street routing service is configured. Native Google credential acquisition remains open. See the [QA log](docs/07-quality-assurance/QA_Audit_Log.md) for release limits.
+
 > [MVP closure review · S0–8.6](docs/07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
 
 Run `npm run dev` from the repository root after [one-time setup](docs/08-delivery/Setup_Guide.md). Open [Voyage](http://localhost:3001) and [Mailpit](http://127.0.0.1:8025) to read verification, invitation and reset emails. Press Ctrl+C to stop. Data stays on your Mac under `.local/postgres`. No payment, external database or email account required.
@@ -16,9 +22,9 @@ The sections below describe the wider product roadmap. The current implementatio
 
 Open a trip and select **Day planner** to schedule stops, move them between days and Ideas, restore deleted stops, or save places. The local regional map uses Natural Earth geometry and GeoNames town labels. Search covers cities and towns. Use coordinates or a map long press for a specific address or attraction. See the [planner guide](docs/08-delivery/Setup_Guide.md#day-planner).
 
-The [Expo companion](docs/08-delivery/Setup_Guide.md#mobile-development-client) downloads new trips from the local API. After sign-in you can read trips, create one, add or rename stops and save places offline. Changes stay in an account-specific SQLite queue on that device. Sync runs on reconnect, foreground, local edits, change hints and a one-minute timer. Open **Details** to review conflicting stop notes, rejected edits and deleted stops. The local API requires numbered migrations through 007. Use disposable test accounts.
+The [Expo companion](docs/08-delivery/Setup_Guide.md#mobile-development-client) downloads new trips from the local API. After sign-in you can read trips, create one, add or rename stops and save places offline. Changes stay in an account-specific SQLite queue on that device. Sync runs on reconnect, foreground, local edits, change hints and a one-minute timer. Open **Details** to review conflicting stop notes, rejected edits and deleted stops. The local API requires numbered migrations through 010. Use disposable test accounts.
 
-Open **Expenses** on web or mobile to record purchases in the trip currency, preview equal, exact, percentage or weighted shares, and review balances. Owners and editors can change, delete and restore entries. Mobile can queue purchases on a new offline trip. Wait for confirmation before editing the same entry again. In **Settle up**, review suggested payments or record a payment already made. Only confirmed payments affect balances. Mobile queues decisions until sync. Voyage does not transfer money.
+Open **Expenses** on web or mobile to record purchases in the trip currency or another supported currency, preview equal, exact, percentage or weighted shares, and review balances. Owners and editors can change, delete and restore entries. Mobile can queue purchases on a new offline trip. Wait for confirmation before editing the same entry again. In **Settle up**, review suggested payments or record a payment already made. Only confirmed payments affect balances. Mobile queues decisions until sync. Voyage does not transfer money.
 
 ## What Voyage is
 

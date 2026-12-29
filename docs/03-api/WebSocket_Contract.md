@@ -1,5 +1,7 @@
 # WebSocket Contract (Socket.IO)
 
+> Sprint 10 local behavior · notification.new targets the recipient after commit through the outbox. Refresh the inbox on reconnect.
+
 > R1 delivers authorised change hints and room revocation. Refetch the relevant REST resources until sync pull ships in R2. In-app notifications and proposal hints enter R3. Presence and editing indicators are R4+ improvements.
 
 > Implements FR-RT-001..004, ADR-008. **Hints plus pull:** socket messages are never the source of truth. Status: proposed.

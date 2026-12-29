@@ -1,5 +1,7 @@
 # Conflict Resolution
 
+> Sprint 10 local behavior · Planning entries use field clocks for disjoint changes. Concurrent edits to the same note body require resolution. Repeating the same checkbox state converges.
+
 > Implements BR-SYNC-05 and ADR-004. The merge function is a pure function in `@voyage/sync-protocol`, executed on the server (authoritative) and used by clients only to predict outcomes.
 
 ## 1. Vocabulary

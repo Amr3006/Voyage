@@ -1,5 +1,7 @@
 # Offline Sync Strategy
 
+> Sprint 10 local behavior · Mobile SQLite v5 stores planning entries. Version 6 caches notification metadata and pending individual reads. Retry on reconnect and clear private state on sign-out. Bulk acknowledgement requires connectivity.
+
 > **Status:** Proposed protocol (ADR-003, ADR-004, ADR-010). Requirements: FR-OFF-001..010. Pure logic lives in `@voyage/sync-protocol`; the server entry points are `POST /sync/push`, `POST /sync/pull`, `GET /sync/trips/{id}/snapshot` ([API_Contract_Sync.md](../03-api/API_Contract_Sync.md)). S5 implements local persistence and initial REST import in apps/mobile. S6 replaces bootstrap with cursor discovery, snapshots and durable replay.
 
 ## 1. Design goals
