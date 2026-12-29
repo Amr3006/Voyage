@@ -187,7 +187,7 @@ export async function writePayment(
 }
 export async function checkLedgerRange(db: PoolClient, id: string) {
   const { rows } = await db.query(
-    `SELECT (SELECT coalesce(sum(amount_minor),0) FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL)+(SELECT coalesce(sum(amount_minor),0) FROM settlements WHERE trip_id=$1 AND status='confirmed' AND deleted_at IS NULL) AS total`,
+    `SELECT (SELECT coalesce(sum(base_amount_minor),0) FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL)+(SELECT coalesce(sum(amount_minor),0) FROM settlements WHERE trip_id=$1 AND status='confirmed' AND deleted_at IS NULL) AS total`,
     [id],
   );
   if (BigInt(rows[0].total) > BigInt(Number.MAX_SAFE_INTEGER)) throw invalid();

@@ -145,7 +145,11 @@ export function replica(
           )
             continue;
           const draft = JSON.parse(e.patch);
-          if (draft.amount.currency !== snap.trip.baseCurrency) continue;
+          if (
+            (draft.expectedCurrency ?? draft.amount.currency) !==
+            snap.trip.baseCurrency
+          )
+            continue;
           if (
             draft.paidByMemberId === localOwner ||
             draft.splits.some(
@@ -207,7 +211,7 @@ export function replica(
       // Never mix currencies if a remote change raced an offline create.
       // Keep the outbox payload intact for server rejection and review.
       db.run(
-        sql`DELETE FROM expense WHERE trip_id=${id} AND version=0 AND json_extract(body,'$.amount.currency')<>(SELECT json_extract(body,'$.baseCurrency') FROM trip WHERE trip_id=${id})`,
+        sql`DELETE FROM expense WHERE trip_id=${id} AND version=0 AND json_extract(body,'$.baseAmount.currency')<>(SELECT json_extract(body,'$.baseCurrency') FROM trip WHERE trip_id=${id})`,
       );
       // Refresh the derived role even when only the membership changed.
       db.run(

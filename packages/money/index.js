@@ -62,7 +62,7 @@ function decimal(value, currency) {
 function toBase(amount, rateScaled, currency, baseCurrency) {
   const n =
     integer(amount) *
-    integer(rateScaled) *
+    (typeof rateScaled === "bigint" ? rateScaled : integer(rateScaled)) *
     10n ** BigInt(exponent(baseCurrency));
   const d = 100000000n * 10n ** BigInt(exponent(currency));
   const q = n / d,
@@ -97,6 +97,31 @@ function split(amount, method, inputs) {
     weight: method === "percent" || method === "shares" ? weights[i] : null,
   }));
 }
+function convert(draft, base) {
+  const {
+    amount: { amountMinor, currency },
+    fxRate,
+    expectedCurrency,
+  } = draft;
+  check(!expectedCurrency || base === expectedCurrency);
+  const foreign = currency !== base;
+  const raw = fxRate ?? (foreign ? "" : "1");
+  check(/^[0-9]{1,10}(?:[.][0-9]{1,8})?$/.test(raw));
+  const [whole, fraction = ""] = raw.split(".");
+  const scaled = BigInt(whole + fraction.padEnd(8, "0"));
+  check(foreign ? scaled > 0n : scaled === 100000000n);
+  const total = toBase(amountMinor, scaled, currency, base);
+  check(total > 0);
+  const splits = split(amountMinor, draft.splitMethod, draft.splits);
+  const converted = allocate(
+    total,
+    splits.map((s) => s.shareMinor),
+    splits.map((s) => s.memberId),
+  );
+  splits.forEach((s, i) => (s.baseShareMinor = converted[i]));
+  return { baseAmount: { amountMinor: total, currency: base }, splits };
+}
+
 function balances(currency, ids, expenses, payments = []) {
   const rows = new Map();
   function get(id) {
@@ -154,6 +179,7 @@ function inputsOf(expense) {
   }));
 }
 module.exports = {
+  convert,
   allocate,
   split,
   balances,
@@ -175,6 +201,7 @@ const categories = [
   "other",
 ];
 function expenseForm(ids, currency, date, old) {
+  const unit = old?.amount.currency ?? currency;
   const values = Object.fromEntries(
     old
       ? old.splits.map((s) => [
@@ -182,15 +209,17 @@ function expenseForm(ids, currency, date, old) {
           old.splitMethod === "percent"
             ? decimal(s.weight, "USD")
             : old.splitMethod === "exact"
-              ? decimal(s.shareMinor, currency)
+              ? decimal(s.shareMinor, unit)
               : String(s.weight ?? 1),
         ])
       : ids.map((id) => [id, "1"]),
   );
   return {
     originalCurrency: currency,
+    unit,
+    rate: unit === currency ? "" : (old?.fxRate ?? ""),
     title: old?.title ?? "",
-    amount: old ? decimal(old.amount.amountMinor, currency) : "",
+    amount: old ? decimal(old.amount.amountMinor, unit) : "",
     category: old?.category ?? "food",
     expenseDate: old?.expenseDate ?? date,
     notes: old?.notes ?? "",
@@ -200,7 +229,14 @@ function expenseForm(ids, currency, date, old) {
   };
 }
 function preview(
-  { values, amount, originalCurrency, ...fields },
+  {
+    values,
+    amount,
+    originalCurrency,
+    unit = originalCurrency,
+    rate,
+    ...fields
+  },
   currency,
   activeIds,
 ) {
@@ -233,12 +269,30 @@ function preview(
     .map(([memberId, value]) => ({ memberId, value }));
   if (!rows.length) return { error: "Choose at least one participant." };
   try {
-    const amountMinor = parseAmount(amount, currency);
+    const amountMinor = parseAmount(amount, unit);
     if (!amountMinor) return { error: "Enter a positive amount." };
-    const splits = splitInputs(fields.splitMethod, rows, currency);
-    const parts = split(amountMinor, fields.splitMethod, splits);
+    const splits = splitInputs(fields.splitMethod, rows, unit);
+    const draft = {
+      ...fields,
+      amount: { currency: unit, amountMinor },
+      splits,
+      ...(unit !== currency
+        ? { fxRate: rate, expectedCurrency: currency }
+        : {}),
+    };
+    let parts;
+    try {
+      parts = convert(draft, currency).splits;
+    } catch {
+      if (unit !== currency)
+        return {
+          error:
+            "Check currency, splits and rate (up to 8 decimals). Converted total must be positive.",
+        };
+      throw Error();
+    }
     return {
-      draft: { ...fields, amount: { currency, amountMinor }, splits },
+      draft,
       parts,
     };
   } catch {
@@ -258,12 +312,25 @@ function expensePatch(old, draft) {
     if ((old[key] ?? "") !== (draft[key] ?? "")) patch[key] = draft[key];
   const { amount, paidByMemberId, splitMethod, splits } = draft;
   if (
+    old.amount.currency !== amount.currency ||
+    (amount.currency !== old.baseAmount.currency &&
+      draft.fxRate !== old.fxRate) ||
     old.amount.amountMinor !== amount.amountMinor ||
     old.paidByMemberId !== paidByMemberId ||
     old.splitMethod !== splitMethod ||
     JSON.stringify(inputsOf(old)) !== JSON.stringify(splits)
   )
-    Object.assign(patch, { amount, paidByMemberId, splitMethod, splits });
+    Object.assign(patch, {
+      ...(draft.fxRate
+        ? { fxRate: draft.fxRate, expectedCurrency: draft.expectedCurrency }
+        : old.amount.currency !== amount.currency
+          ? { fxRate: "1" }
+          : {}),
+      amount,
+      paidByMemberId,
+      splitMethod,
+      splits,
+    });
   if (!Object.keys(patch).length) throw Error("No changes to save.");
   return patch;
 }

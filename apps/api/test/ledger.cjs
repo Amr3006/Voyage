@@ -252,4 +252,44 @@ module.exports = async function ledger({
   } while (cursor && idsSeen.size < 5000);
   assert.equal(cursor, null);
   assert.equal(idsSeen.size, 5000);
+  const fxTrip = v7();
+  await request(owner, "trips", 201, "POST", {
+    ...trip,
+    id: fxTrip,
+    baseCurrency: "USD",
+  });
+  const fxPayer = (await request(owner, "trips/" + fxTrip + "/members", 200))
+    .data[0].id;
+  await request(owner, "fx/rates?base=JPY&quote=USD", 503);
+  const foreign = {
+    ...input,
+    id: v7(),
+    paidByMemberId: fxPayer,
+    splits: [{ memberId: fxPayer }],
+    amount: { currency: "JPY", amountMinor: 12000 },
+    fxRate: "0.00670000",
+    expectedCurrency: "USD",
+  };
+  const path = "trips/" + fxTrip + "/expenses";
+  await request(owner, path, 422, "POST", {
+    ...foreign,
+    expectedCurrency: "EUR",
+  });
+  const yen = await request(owner, path, 201, "POST", foreign);
+  assert.deepEqual(yen.baseAmount, { currency: "USD", amountMinor: 8040 });
+  assert.equal(yen.splits[0].baseShareMinor, 8040);
+  assert.equal(yen.fxRate, foreign.fxRate);
+  assert.equal(
+    (
+      await request(
+        owner,
+        path + "/" + yen.id,
+        200,
+        "PATCH",
+        { fxRate: "0.007", splits: foreign.splits },
+        match(1),
+      )
+    ).baseAmount.amountMinor,
+    8400,
+  );
 };

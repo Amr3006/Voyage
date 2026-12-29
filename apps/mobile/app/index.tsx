@@ -764,7 +764,19 @@ function ExpenseBook({
             change={(title) => change({ title })}
           />
           <Field
-            label={"Amount · " + currency}
+            label="Expense currency"
+            value={form.unit}
+            change={(unit) => change({ unit: unit.toUpperCase(), rate: "" })}
+          />
+          {form.unit !== currency && (
+            <Field
+              label={"Confirm manual rate · " + currency + " per " + form.unit}
+              value={form.rate}
+              change={(rate) => change({ rate })}
+            />
+          )}
+          <Field
+            label={"Amount · " + form.unit}
             value={form.amount}
             change={(amount) => change({ amount })}
           />
@@ -833,7 +845,7 @@ function ExpenseBook({
                   label={
                     (value !== undefined ? "✓ " : "") +
                     displayName +
-                    (part ? " · " + money(part.shareMinor) : "")
+                    (part ? " · " + money(part.baseShareMinor) : "")
                   }
                   selected={!(value === undefined)}
                   quiet={value === undefined}
@@ -947,7 +959,17 @@ function ExpenseBook({
           <Text style={s.text}>
             {e.deletedAt
               ? "Deleted · " + (e.title ?? e.id.slice(-8))
-              : e.title + " · " + money(e.amount.amountMinor)}
+              : e.title +
+                " · " +
+                money(e.baseAmount.amountMinor) +
+                (e.amount.currency !== currency
+                  ? " · " +
+                    decimal(e.amount.amountMinor, e.amount.currency) +
+                    " " +
+                    e.amount.currency +
+                    " × " +
+                    e.fxRate
+                  : "")}
           </Text>
           {!e.deletedAt && (
             <>
@@ -958,7 +980,7 @@ function ExpenseBook({
               <Text style={s.text}>
                 {e.splitMethod} ·{" "}
                 {e.splits
-                  .map((p) => name(p.memberId) + " " + money(p.shareMinor))
+                  .map((p) => name(p.memberId) + " " + money(p.baseShareMinor))
                   .join(", ")}
               </Text>
               {!!e.notes && <Text style={s.text}>{e.notes}</Text>}

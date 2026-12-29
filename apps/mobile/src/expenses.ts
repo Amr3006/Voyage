@@ -1,10 +1,11 @@
 import {
   categories,
   expensePatch,
-  split,
+  convert,
   type Draft,
   type Expense,
 } from "@voyage/money";
+import { currencies } from "./currencies.ts";
 import { sql } from "drizzle-orm";
 import type { Database, Trip, Member } from "./store.ts";
 
@@ -19,8 +20,12 @@ export function projectExpense(
     tripId,
     id,
     version,
-    baseAmount: draft.amount,
-    splits: split(draft.amount.amountMinor, draft.splitMethod, draft.splits),
+    ...convert(
+      draft,
+      draft.expectedCurrency ??
+        (draft as Expense).baseAmount?.currency ??
+        draft.amount.currency,
+    ),
   };
 }
 // This marker exists only in never-dispatched SQLite records. It also survives recovery.
@@ -65,7 +70,9 @@ export function expenseActions(
         !categories.includes(draft.category) ||
         (draft.notes?.length ?? 0) > 5000 ||
         draft.expenseDate.startsWith("0000") ||
-        draft.amount.currency !== trip.baseCurrency ||
+        !currencies.has(draft.amount.currency) ||
+        (draft.expectedCurrency ?? draft.amount.currency) !==
+          trip.baseCurrency ||
         !draft.title.trim() ||
         draft.title.length > 160 ||
         !/^\d{4}-\d\d-\d\d$/.test(draft.expenseDate) ||
@@ -89,8 +96,10 @@ export function expenseActions(
         !Number.isSafeInteger(
           source.reduce(
             (n, e) =>
-              e.deletedAt || e.id === old?.id ? n : n + e.amount.amountMinor,
-            draft.amount.amountMinor,
+              e.deletedAt || e.id === old?.id
+                ? n
+                : n + e.baseAmount.amountMinor,
+            convert(draft, trip.baseCurrency).baseAmount.amountMinor,
           ),
         )
       )

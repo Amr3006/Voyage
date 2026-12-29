@@ -222,7 +222,29 @@ export function Ledger({
               />
             </label>
             <label>
-              Amount · {currency}
+              Expense currency
+              <input
+                maxLength={3}
+                required
+                value={form.unit}
+                onChange={(e) =>
+                  update({ unit: e.target.value.toUpperCase(), rate: "" })
+                }
+              />
+            </label>
+            {form.unit !== currency && (
+              <label>
+                Confirm manual rate · {currency} per {form.unit}
+                <input
+                  required
+                  inputMode="decimal"
+                  value={form.rate}
+                  onChange={(e) => update({ rate: e.target.value })}
+                />
+              </label>
+            )}
+            <label>
+              Amount · {form.unit}
               <input
                 required
                 inputMode="decimal"
@@ -324,7 +346,7 @@ export function Ledger({
                       />
                     </label>
                   )}
-                  {part && <strong>{money(part.shareMinor)}</strong>}
+                  {part && <strong>{money(part.baseShareMinor)}</strong>}
                 </div>
               );
             })}
@@ -400,7 +422,19 @@ export function Ledger({
               <article key={e.id} className="charge" tabIndex={-1}>
                 <header>
                   <strong>{e.title}</strong>
-                  <b>{e.deletedAt ? "Deleted" : money(e.amount.amountMinor)}</b>
+                  <b>
+                    {e.deletedAt
+                      ? "Deleted"
+                      : money(e.baseAmount.amountMinor) +
+                        (e.amount.currency !== currency
+                          ? " · " +
+                            decimal(e.amount.amountMinor, e.amount.currency) +
+                            " " +
+                            e.amount.currency +
+                            " × " +
+                            e.fxRate
+                          : "")}
+                  </b>
                 </header>
                 <p>
                   {e.expenseDate} · {e.category} · Paid by{" "}
@@ -411,7 +445,7 @@ export function Ledger({
                     <summary>Split · {e.splitMethod}</summary>
                     {e.splits.map((p) => (
                       <p key={p.memberId}>
-                        {name(p.memberId)} · {money(p.shareMinor)}
+                        {name(p.memberId)} · {money(p.baseShareMinor)}
                       </p>
                     ))}
                     <p>{e.notes}</p>

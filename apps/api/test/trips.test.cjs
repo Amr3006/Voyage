@@ -83,6 +83,7 @@ test(
         "005_sync",
         "006_ledger",
         "007_settlements",
+        "008_fx",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");

@@ -6786,6 +6786,10 @@ components:
           description: default other
         amount:
           $ref: '#/components/schemas/Money'
+        expectedCurrency:
+          type: string
+          pattern: ^[A-Z]{3}$
+          description: Trip currency at confirmation, for offline replay
         fxRate:
           type: string
           description: Required when currency != trip base; decimal string
@@ -6842,6 +6846,10 @@ components:
           - other
         amount:
           $ref: '#/components/schemas/Money'
+        expectedCurrency:
+          type: string
+          pattern: ^[A-Z]{3}$
+          description: Trip currency at confirmation, for offline replay
         fxRate:
           type: string
         paidByMemberId:

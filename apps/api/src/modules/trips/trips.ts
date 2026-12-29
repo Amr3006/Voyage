@@ -1,3 +1,4 @@
+import { Problem } from "../identity/security";
 import { LedgerController } from "../ledger/controller";
 import { PlannerController } from "../itinerary/controller";
 import { GeoController, LocalCities, GeocodingProvider } from "../geo/geo";
@@ -24,6 +25,33 @@ import { Sessions } from "../identity/sessions";
 import { MutationService, Retention } from "./mutations";
 import { list, members, read, summary } from "./store";
 
+@Controller("v1/fx")
+@UseFilters(Errors)
+@UseGuards(Limits)
+class Rates {
+  constructor(private sessions: Sessions) {}
+  @Get("rates")
+  quote(@Req() req: Request) {
+    return this.sessions.authorized(req.headers.authorization, async (db) => {
+      const unit = z
+        .string()
+        .refine((c) => Intl.supportedValuesOf("currency").includes(c));
+      const { base, quote, date } = z
+        .object({
+          base: unit,
+          quote: unit,
+          date: z.iso.date().default(new Date().toISOString().slice(0, 10)),
+        })
+        .parse(req.query);
+      const r = await db.query(
+        "SELECT base,quote,rate_date::text AS date,rate::text,source FROM fx_rates WHERE base=$1 AND quote=$2 AND rate_date=$3",
+        [base, quote, date],
+      );
+      if (!r.rowCount) throw new Problem("PROVIDER_UNAVAILABLE");
+      return r.rows[0];
+    });
+  }
+}
 @Controller("v1/trips")
 @UseFilters(Errors)
 @UseGuards(Limits)
@@ -108,6 +136,7 @@ class TripsController {
   imports: [IdentityModule],
   exports: [MutationService],
   controllers: [
+    Rates,
     TripsController,
     Collaboration,
     LedgerController,

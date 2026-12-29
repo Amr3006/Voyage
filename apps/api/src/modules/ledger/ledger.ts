@@ -2,7 +2,7 @@ import { checkLedgerRange } from "./settlements";
 import type { PoolClient } from "pg";
 import { v7 } from "uuid";
 import { z } from "zod";
-import { split, inputsOf, type Expense, type Split } from "@voyage/money";
+import { convert, inputsOf, type Expense, type Split } from "@voyage/money";
 import { Problem, invalid, digest } from "../identity/security";
 import { read, type Trip } from "../trips/store";
 import { filters, encodeCursor, decodeCursor } from "../trips/validation";
@@ -26,9 +26,13 @@ const fields = {
     amountMinor: z.int().positive(),
     currency: z.string().regex(/^[A-Z]{3}$/),
   }),
+  expectedCurrency: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .optional(),
   fxRate: z
     .string()
-    .regex(/^1(?:\.0{1,8})?$/)
+    .regex(/^[0-9]{1,10}(?:\.[0-9]{1,8})?$/)
     .optional(),
   paidByMemberId: member,
   expenseDate: z.iso.date().refine((s) => !s.startsWith("0000")),
@@ -80,7 +84,7 @@ export type LedgerResult = {
 
 const projection = `SELECT e.id,e.trip_id AS "tripId",title,category,
 json_build_object('amountMinor',amount_minor,'currency',currency) AS amount,fx_rate::text AS "fxRate",
-json_build_object('amountMinor',base_amount_minor,'currency',currency) AS "baseAmount",
+json_build_object('amountMinor',base_amount_minor,'currency',(SELECT base_currency FROM trips WHERE id=e.trip_id)) AS "baseAmount",
 paid_by_member_id AS "paidByMemberId", expense_date::text AS "expenseDate",split_method AS "splitMethod",
 (SELECT json_agg(json_build_object('memberId',member_id,'shareMinor',share_minor,'baseShareMinor',base_share_minor,'weight',weight) ORDER BY member_id) FROM expense_splits WHERE expense_id=e.id) AS splits,
 notes,itinerary_item_id AS "itineraryItemId",version,created_by AS "createdBy",updated_at AS "updatedAt",deleted_at AS "deletedAt"
@@ -223,11 +227,18 @@ export async function writeExpense(
         ? editExpense.parse(cmd.body)
         : {};
     const e = input ?? { ...old!, splits: inputsOf(old!), ...patch };
-    if (e.amount.currency !== trip.baseCurrency)
+    if (
+      !Intl.supportedValuesOf("currency").includes(e.amount.currency) ||
+      (e.expectedCurrency && e.expectedCurrency !== trip.baseCurrency) ||
+      (patch.amount &&
+        patch.amount.currency !== old?.amount.currency &&
+        !patch.fxRate &&
+        !input)
+    )
       throw new Problem("CURRENCY_UNSUPPORTED");
-    let parts: Split[];
+    let parts: Split[], baseAmount;
     try {
-      parts = split(e.amount.amountMinor, e.splitMethod, e.splits);
+      ({ splits: parts, baseAmount } = convert(e, trip.baseCurrency));
     } catch {
       throw new Problem("SPLIT_SUM_MISMATCH");
     }
@@ -249,7 +260,7 @@ export async function writeExpense(
       throw invalid();
     const limits = (
       await db.query(
-        "SELECT count(*) n,coalesce(sum(amount_minor),0) total FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL AND id<>$2",
+        "SELECT count(*) n,coalesce(sum(base_amount_minor),0) total FROM expenses WHERE trip_id=$1 AND deleted_at IS NULL AND id<>$2",
         [id, eid],
       )
     ).rows[0];
@@ -259,7 +270,7 @@ export async function writeExpense(
       throw problem;
     }
     if (
-      BigInt(limits.total) + BigInt(e.amount.amountMinor) >
+      BigInt(limits.total) + BigInt(baseAmount.amountMinor) >
       BigInt(Number.MAX_SAFE_INTEGER)
     )
       throw invalid();
@@ -277,9 +288,15 @@ export async function writeExpense(
     ];
     if (input) {
       const added = await db.query(
-        `INSERT INTO expenses(id,trip_id,title,category,amount_minor,base_amount_minor,currency,paid_by_member_id,expense_date,split_method,notes,created_by,itinerary_item_id)
- VALUES($1,$2,$3,$4,$5,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT DO NOTHING`,
-        [...values, user, input.itineraryItemId],
+        `INSERT INTO expenses(id,trip_id,title,category,amount_minor,base_amount_minor,currency,paid_by_member_id,expense_date,split_method,notes,created_by,itinerary_item_id,fx_rate)
+ VALUES($1,$2,$3,$4,$5,$13,$6,$7,$8,$9,$10,$11,$12,$14) ON CONFLICT DO NOTHING`,
+        [
+          ...values,
+          user,
+          input.itineraryItemId,
+          baseAmount.amountMinor,
+          e.fxRate ?? "1",
+        ],
       );
       if (!added.rowCount) throw invalid();
     } else {
@@ -287,19 +304,20 @@ export async function writeExpense(
         Object.keys(patch).map((k) => [k, version]),
       );
       await db.query(
-        `UPDATE expenses SET title=$3,category=$4,amount_minor=$5,base_amount_minor=$5,currency=$6,paid_by_member_id=$7,expense_date=$8,split_method=$9,notes=$10,deleted_at=NULL,updated_at=now(),version=version+1,field_clocks=field_clocks||$11::jsonb WHERE id=$1 AND trip_id=$2`,
-        [...values, clocks],
+        `UPDATE expenses SET title=$3,category=$4,amount_minor=$5,base_amount_minor=$12,fx_rate=$13,currency=$6,paid_by_member_id=$7,expense_date=$8,split_method=$9,notes=$10,deleted_at=NULL,updated_at=now(),version=version+1,field_clocks=field_clocks||$11::jsonb WHERE id=$1 AND trip_id=$2`,
+        [...values, clocks, baseAmount.amountMinor, e.fxRate ?? "1"],
       );
       await db.query("DELETE FROM expense_splits WHERE expense_id=$1", [eid]);
     }
     await db.query(
       `INSERT INTO expense_splits(expense_id,member_id,share_minor,base_share_minor,weight)
- SELECT $1,m,s,s,w FROM unnest($2::uuid[],$3::bigint[],$4::bigint[]) AS parts(m,s,w)`,
+ SELECT $1,m,s,b,w FROM unnest($2::uuid[],$3::bigint[],$4::bigint[],$5::bigint[]) AS parts(m,s,w,b)`,
       [
         eid,
         parts.map((p) => p.memberId),
         parts.map((p) => p.shareMinor),
         parts.map((p) => p.weight),
+        parts.map((p) => p.baseShareMinor),
       ],
     );
   }

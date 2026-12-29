@@ -12,7 +12,13 @@ export type Split = {
   baseShareMinor: number;
   weight: number | null;
 };
+export function convert(
+  draft: Draft,
+  base: string,
+): { baseAmount: Money; splits: Split[] };
 export type Draft = {
+  fxRate?: string;
+  expectedCurrency?: string;
   title: string;
   amount: Money;
   paidByMemberId: string;
@@ -73,6 +79,8 @@ export function splitInputs(
 export const methods: Method[];
 export const categories: string[];
 export type ExpenseForm = Omit<Draft, "amount" | "splits" | "notes"> & {
+  unit: string;
+  rate: string;
   originalCurrency: string;
   amount: string;
   values: Record<string, string | undefined>;
