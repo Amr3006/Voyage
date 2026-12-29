@@ -110,7 +110,7 @@ export class Sessions {
     return this.authorized(header, async (db, id) => {
       if (!cancel) return schedule(db, id);
       const updated = await db.query(
-        "UPDATE users SET status='active',deletion_requested_at=NULL WHERE id=$1 AND status='pending_deletion'",
+        "UPDATE users SET status='active',deletion_requested_at=NULL WHERE id=$1 AND status='pending_deletion' AND deletion_requested_at>clock_timestamp()-interval '14 days'",
         [id],
       );
       if (!updated.rowCount) throw new Problem("NOT_FOUND");
@@ -131,6 +131,14 @@ export class Sessions {
     link?: { header?: string },
   ) {
     const { subject, email, platform, device } = identity;
+    // Reserve only on successful exchange or link. The mail worker expires these buckets.
+    async function consume(db: PoolClient) {
+      const used = await db.query(
+        "INSERT INTO identity_limits(bucket,hits,until_at) VALUES($1,1,now()+interval '11 minutes') ON CONFLICT DO NOTHING",
+        [digest("google-nonce:" + identity.nonce)],
+      );
+      if (!used.rowCount) throw unauthorized();
+    }
     async function attach(db: PoolClient, id: string) {
       const added = await db.query(
         "INSERT INTO auth_identities(user_id,provider,provider_user_id,email) VALUES($1,'google',$2,$3) ON CONFLICT DO NOTHING",
@@ -140,6 +148,7 @@ export class Sessions {
     }
     if (link)
       return this.authorized(link.header, async (db, id) => {
+        await consume(db);
         const account = await user(db, id);
         if (!account.emailVerified || account.email.toLowerCase() !== email)
           throw new Problem("FORBIDDEN");
@@ -147,14 +156,27 @@ export class Sessions {
         return user(db, id);
       });
     return this.database.transaction(async (db) => {
+      await consume(db);
       await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
         "google:" + subject,
       ]);
       const existing = await db.query(
-        "SELECT user_id FROM auth_identities WHERE provider='google' AND provider_user_id=$1 FOR UPDATE",
+        "SELECT user_id FROM auth_identities WHERE provider='google' AND provider_user_id=$1",
         [subject],
       );
       const id = existing.rows[0]?.user_id ?? v7();
+      if (existing.rowCount) {
+        await user(db, id);
+        if (
+          !(
+            await db.query(
+              "SELECT 1 FROM auth_identities WHERE user_id=$1 AND provider='google' AND provider_user_id=$2",
+              [id, subject],
+            )
+          ).rowCount
+        )
+          throw unauthorized();
+      }
       if (!existing.rowCount) {
         const created = await db.query(
           "INSERT INTO users(id,email,email_verified_at,display_name) VALUES($1,$2,now(),'Traveller') ON CONFLICT(email) DO NOTHING",

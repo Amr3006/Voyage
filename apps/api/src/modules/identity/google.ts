@@ -47,7 +47,11 @@ export async function google(raw: unknown, resolver: JWTVerifyGetKey = keys) {
         redirect_uri: input.redirectUri,
         grant_type: "authorization_code",
       }),
+    }).catch(() => {
+      throw new Problem("SERVICE_UNAVAILABLE", 30);
     });
+    if (result.status >= 500 || result.status === 429)
+      throw new Problem("SERVICE_UNAVAILABLE", 30);
     if (!result.ok) throw unauthorized();
     token = (await result.json()).id_token;
   } else token = input.idToken;
@@ -63,11 +67,13 @@ export async function google(raw: unknown, resolver: JWTVerifyGetKey = keys) {
       !payload.sub ||
       payload.nonce !== input.nonce ||
       payload.email_verified !== true ||
-      (payload.azp && payload.azp !== audience)
+      (Array.isArray(payload.aud) && payload.aud.length !== 1) ||
+      (payload.azp !== undefined && payload.azp !== audience)
     )
       throw unauthorized();
     return {
       subject: payload.sub,
+      nonce: input.nonce,
       email: email.parse(payload.email),
       platform: input.platform,
       device: input.platform === "web" ? undefined : input.deviceId,

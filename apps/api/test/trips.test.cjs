@@ -759,6 +759,15 @@ test(
               await request(editor, items + "?includeDeleted=true", 200)
             ).data.some((i) => i.id === first.id && i.deletedAt),
           );
+          assert.equal(
+            (
+              await pool.query(
+                "SELECT 1 FROM audit_events WHERE entity_id=$1 AND action='itinerary_item.delete'",
+                [first.id],
+              )
+            ).rowCount,
+            1,
+          );
           const restored = await request(editor, url + "/restore", 200, "POST");
           assert.equal(restored.position, first.position);
           await request(
@@ -831,7 +840,29 @@ test(
       const restored = await request(owner, path + "/unarchive", 200, "POST");
       await request(owner, path, 204, "DELETE", null, match(restored.version));
       await request(owner, path, 404);
+      await pool.query(
+        "UPDATE audit_events SET created_at=now()-interval '13 months' WHERE trip_id=$1 AND action='invitation.create'",
+        [a.id],
+      );
       await app.get(Retention).purge();
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT 1 FROM audit_events WHERE trip_id=$1 AND action='invitation.create'",
+            [a.id],
+          )
+        ).rowCount,
+        0,
+      );
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT 1 FROM audit_events WHERE trip_id=$1 AND action='trip.delete'",
+            [a.id],
+          )
+        ).rowCount,
+        1,
+      );
       const log = await pool.query(
         "SELECT seq::int FROM change_log WHERE trip_id=$1 ORDER BY seq",
         [a.id],

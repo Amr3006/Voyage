@@ -30,7 +30,7 @@ module.exports = defineConfig({
       },
     },
     {
-      command: "pnpm exec next start -p 3311",
+      command: "node_modules/.bin/next start -p 3311",
       url: origin,
       env: {
         GOOGLE_WEB_CLIENT_ID: "browser-fixture",

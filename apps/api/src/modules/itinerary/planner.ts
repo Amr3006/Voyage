@@ -389,6 +389,11 @@ WHERE id=$1 AND trip_id=$2`,
       [...values, item.deletedAt, clocks, outside],
     );
   }
+  if (action === "remove")
+    await db.query(
+      "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id) VALUES($1,$2,'itinerary_item.delete','itinerary_item',$3)",
+      [trip.id, user, key],
+    );
   await record(db, trip.id, user, "itinerary_item", key, action === "remove");
   return {
     status: input ? 201 : action === "remove" ? 204 : 200,

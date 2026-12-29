@@ -1581,6 +1581,55 @@ function Journal({
   const { isConnected } = useNetworkState();
   const socket = useRef<Socket | null>(null);
   const [notice, notify] = useState("");
+  async function privacy(action = "view") {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      if (action === "schedule")
+        await auth.authenticated("users/me/deletion", {});
+      if (action === "cancel")
+        await auth.authenticated("users/me/deletion", undefined, "DELETE");
+      if (action === "unlink")
+        await auth.authenticated("auth/identities/google", undefined, "DELETE");
+      const me = await auth.authenticated<{
+        deletionScheduledFor: string | null;
+        linkedProviders: string[];
+        hasPassword: boolean;
+      }>("users/me");
+      const due = me.deletionScheduledFor;
+      Alert.alert(
+        "Sign-in and privacy",
+        due
+          ? "Deletion scheduled for " + new Date(due).toLocaleString()
+          : "Deletion erases personal data and solo trips after 14 days. Shared work remains anonymized. You can cancel during that period.",
+        [
+          { text: "Close", style: "cancel" },
+          ...(me.hasPassword && me.linkedProviders.includes("google")
+            ? [{ text: "Unlink Google", onPress: () => void privacy("unlink") }]
+            : []),
+          {
+            text: due ? "Cancel deletion" : "Schedule deletion",
+            style: due ? "default" : "destructive",
+            onPress: () => void privacy(due ? "cancel" : "schedule"),
+          },
+        ],
+      );
+    } catch (e) {
+      if (e instanceof Unauthorized)
+        leave("Sign in again to manage your account.");
+      else
+        Alert.alert(
+          "Check account status",
+          e instanceof Error && e.message.startsWith("Transfer")
+            ? e.message
+            : "Reconnect and reopen privacy to check the latest status.",
+        );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   async function discover(force = false, decision?: () => Promise<void>) {
     if (lock.current || !isConnected) return;
     lock.current = true;
@@ -1958,6 +2007,12 @@ function Journal({
             label={busy ? "Checking…" : "Sync now"}
             disabled={busy || !isConnected}
             act={() => discover(true)}
+          />
+          <Button
+            quiet
+            label="Sign-in and privacy"
+            disabled={busy || !isConnected}
+            act={() => void privacy()}
           />
           <Button
             quiet

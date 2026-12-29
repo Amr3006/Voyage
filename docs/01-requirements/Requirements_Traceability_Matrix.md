@@ -10,9 +10,9 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 |---|---|---|---|---|---|---|---|---|---|
 | FR-AUTH-001 | Email registration | M/R1 | UC-01 | US-AUTH-001 | `register`, `resendVerification` | identity | TC-AUTH-001.1, TC-AUTH-001.2, TC-AUTH-001.3, TC-AUTH-001.4 | S1 | Local pass |
 | FR-AUTH-002 | Email sign-in with throttling | M/R1 | UC-02 | US-AUTH-002 | `login` | identity | TC-AUTH-002.1, TC-AUTH-002.2, TC-AUTH-002.3 | S1 | Partial |
-| FR-AUTH-003 | Google sign-in | A/R3 | UC-02 | US-AUTH-003 | `oauthExchange` | identity | TC-AUTH-003.1, TC-AUTH-003.2, TC-AUTH-003.3, TC-AUTH-003.4 | S9 | Not started |
+| FR-AUTH-003 | Google sign-in | A/R3 | UC-02 | US-AUTH-003 | `oauthExchange` | identity | TC-AUTH-003.1, TC-AUTH-003.2, TC-AUTH-003.3, TC-AUTH-003.4 | S9 | Partial |
 | FR-AUTH-004 | Apple sign-in | I/R4+ | UC-02 | US-AUTH-004 | `oauthExchange` | identity | TC-AUTH-004.1, TC-AUTH-004.2, TC-AUTH-004.3 | — | Not started |
-| FR-AUTH-005 | Account linking without takeover | A/R3 | UC-02 | US-AUTH-005 | `oauthLink`, `oauthUnlink` | identity | TC-AUTH-005.1, TC-AUTH-005.2, TC-AUTH-005.3 | S9 | Not started |
+| FR-AUTH-005 | Account linking without takeover | A/R3 | UC-02 | US-AUTH-005 | `oauthLink`, `oauthUnlink` | identity | TC-AUTH-005.1, TC-AUTH-005.2, TC-AUTH-005.3 | S9 | Partial |
 | FR-AUTH-006 | Email verification | M/R1 | UC-01 | US-AUTH-006 | `verifyEmail`, `resendVerification` | identity | TC-AUTH-006.1, TC-AUTH-006.2, TC-AUTH-006.3 | S1 | Local pass |
 | FR-AUTH-007 | Password reset | M/R1 | UC-03 | US-AUTH-007 | `forgotPassword`, `resetPassword` | identity | TC-AUTH-007.1, TC-AUTH-007.2, TC-AUTH-007.3 | S1 | Local pass |
 | FR-AUTH-008 | Sessions and token rotation | M/R1 | UC-03 | US-AUTH-008 | `refresh`, `logout`, `logoutAll`, `listSessions`, `revokeSession` | identity | TC-AUTH-008.1, TC-AUTH-008.2, TC-AUTH-008.3, TC-AUTH-008.4 | S1 | Local pass |
@@ -21,7 +21,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-USR-001 | Profile management | M/R1 | UC-24 | US-USR-001 | `getMe`, `updateMe` | identity | TC-USR-001.1, TC-USR-001.2, TC-USR-001.3 | S1 | Local pass |
 | FR-USR-002 | Travel and app preferences | I/R4+ | UC-24 | US-USR-002 | `getMyPreferences`, `updateMyPreferences` | identity | TC-USR-002.1, TC-USR-002.2, TC-USR-002.3 | — | Not started |
 | FR-USR-003 | Notification preferences | I/R4+ | UC-18 | US-USR-003 | `updateMyPreferences` | identity | TC-USR-003.1, TC-USR-003.2 | — | Not started |
-| FR-USR-004 | Account deletion | A/R3 | UC-24 | US-USR-004 | `requestAccountDeletion`, `cancelAccountDeletion` | identity | TC-USR-004.1, TC-USR-004.2, TC-USR-004.3 | S9 | Not started |
+| FR-USR-004 | Account deletion | A/R3 | UC-24 | US-USR-004 | `requestAccountDeletion`, `cancelAccountDeletion` | identity | TC-USR-004.1, TC-USR-004.2, TC-USR-004.3 | S9 | Partial |
 | FR-USR-005 | Personal data export | I/R4+ | UC-24 | US-USR-005 | `requestDataExport`, `getDataExport` | identity | TC-USR-005.1, TC-USR-005.2 | — | Not started |
 | FR-USR-006 | Device registration | I/R4+ | UC-18 | US-USR-006 | `registerDevice`, `unregisterDevice` | identity | TC-USR-006.1, TC-USR-006.2 | — | Not started |
 | FR-TRP-001 | Create a trip | M/R1 | UC-04 | US-TRP-001 | `createTrip`, `getTripSummary` | trips | TC-TRP-001.1, TC-TRP-001.2, TC-TRP-001.3 | S2 | Local pass |
@@ -114,7 +114,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-AI-011 | Quotas, fallback and kill switch | A/R3 | UC-19 | US-AI-011 | `getAiStatus` | ai | TC-AI-011.1, TC-AI-011.2, TC-AI-011.3 | S11 | Not started |
 | FR-AI-012 | Prompt-injection and data protection | A/R3 | UC-20 | US-AI-012 | `sendAiMessage` | ai | TC-AI-012.1, TC-AI-012.2, TC-AI-012.3 | S11 | Not started |
 | FR-AI-013 | AI packing suggestions | I/R4+ | UC-14 | US-AI-013 | — | ai | TC-AI-013.1 | — | Not started |
-| FR-AUD-001 | Audit trail | A/R3 | UC-06 | US-AUD-001 | — | trips | TC-AUD-001.1, TC-AUD-001.2 | S9 | Not started |
+| FR-AUD-001 | Audit trail | A/R3 | UC-06 | US-AUD-001 | — | trips | TC-AUD-001.1, TC-AUD-001.2 | S9 | Partial |
 | FR-OPS-001 | Health and readiness probes | M/R1 | UC-18 | US-OPS-001 | `getHealth`, `getReadiness`, `getClientConfig` | platform | TC-OPS-001.1, TC-OPS-001.2 | S0 | Local pass |
 | FR-LND-001 | Public landing page | I/R4+ | UC-01 | US-LND-001 | — | web (landing) | TC-LND-001.1, TC-LND-001.2, TC-LND-001.3 | — | Not started |
 | FR-I18N-001 | Internationalisation foundations | I/R4+ | UC-24 | US-I18N-001 | `getClientConfig` | platform | TC-I18N-001.1, TC-I18N-001.2, TC-I18N-001.3 | — | Not started |

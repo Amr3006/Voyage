@@ -40,6 +40,10 @@ export async function eraseDue(db: PoolClient) {
       "DELETE FROM outbox_events WHERE aggregate_type='trip' AND aggregate_id=ANY($1::uuid[])",
       [ids],
     );
+    await db.query(
+      "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id) SELECT id,$2,'trip.delete','trip',id FROM trips WHERE id=ANY($1::uuid[]) AND deleted_at IS NULL",
+      [ids, id],
+    );
     await db.query("DELETE FROM trips WHERE id=ANY($1::uuid[])", [ids]);
     await db.query(
       "DELETE FROM invitations WHERE email=$1 OR invited_by=$2 OR accepted_by=$2",
@@ -52,6 +56,10 @@ export async function eraseDue(db: PoolClient) {
     await db.query(
       "UPDATE trip_members SET display_name='Former member',user_id=NULL,deleted_at=coalesce(deleted_at,now()),version=version+1,updated_at=now() WHERE user_id=$1",
       [id],
+    );
+    await db.query(
+      "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id) SELECT trip_id,$1,'member.remove','member',id FROM trip_members WHERE id=ANY($2::uuid[])",
+      [id, active.rows.map((m) => m.id)],
     );
     for (const member of active.rows)
       await record(db, member.trip_id, id, "member", member.id, true);

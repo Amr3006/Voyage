@@ -80,12 +80,27 @@ module.exports = async function googleChecks(t, call, account, pool, database) {
     "DELETE",
   );
   const fresh = await credential({
+    nonce: randomUUID(),
     sub: "google-2",
     email: "new@example.test",
   });
+  fresh.nonce = JSON.parse(
+    Buffer.from(fresh.idToken.split(".")[1], "base64url"),
+  ).nonce;
   const session = await call(path, 200, fresh);
   assert.equal(session.isNewUser, true);
-  assert.equal((await call(path, 200, fresh)).user.id, session.user.id);
+  await call(path, 401, fresh);
+  const { Sessions } = require("../dist/modules/identity/sessions");
+  const service = new Sessions(database);
+  const identity = { ...(await verify(fresh, keys)), nonce: randomUUID() };
+  const race = await Promise.allSettled([
+    service.provider(identity),
+    service.provider(identity),
+  ]);
+  assert.deepEqual(
+    race.map((r) => r.value?.user.id ?? r.reason.code).sort(),
+    [session.user.id, "UNAUTHENTICATED"].sort(),
+  );
   await call(
     "auth/identities/google",
     403,
@@ -137,7 +152,17 @@ module.exports = async function googleChecks(t, call, account, pool, database) {
     "UPDATE users SET deletion_requested_at=now()-interval '15 days' WHERE id=$1",
     [session.user.id],
   );
+  await call(deletion, 404, null, session.accessToken, {}, "DELETE");
   await database.transaction(eraseDue);
+  assert.equal(
+    (
+      await pool.query(
+        "SELECT 1 FROM audit_events WHERE actor_user_id=$1 AND action IN ('account.delete','member.remove','trip.delete')",
+        [session.user.id],
+      )
+    ).rowCount,
+    3,
+  );
   await call("users/me", 401, null, session.accessToken);
   for (const table of [
     "devices",

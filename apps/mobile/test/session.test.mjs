@@ -102,3 +102,29 @@ test("minimum version uses numeric ordering and rejects unknown formats", async 
   assert.ok(!compatible("0.1.0", "0.2.0"));
   assert.ok(!compatible("0.1.0", ""));
 });
+
+test("Google exchange uses the vault and privacy operations use the active bearer", async () => {
+  const { vault, issue, values } = setup();
+  const calls = [];
+  const client = session(vault, async (...args) => {
+    calls.push(args);
+    return issue(1);
+  });
+  const input = {
+    deviceId: "device",
+    platform: "ios",
+    nonce: "nonce",
+    idToken: "fixture-secret",
+  };
+  await client.google(input);
+  await client.google({ ...input, nonce: "new" }, true);
+  await client.authenticated("users/me/deletion", undefined, "DELETE");
+  assert.equal(calls[1][2], "access1");
+  assert.deepEqual(calls[2], [
+    "users/me/deletion",
+    undefined,
+    "access1",
+    "DELETE",
+  ]);
+  assert.ok(!JSON.stringify([...values]).includes("fixture-secret"));
+});
