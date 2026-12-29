@@ -213,3 +213,49 @@ test("TC-ITN-003.3 offline moves survive restart, snapshot and rollback", (t) =>
   );
   reopened.db.close();
 });
+
+test("TC-ITN-003.3 moves and snapshot rebase accept legacy and tied positions", () => {
+  for (const positions of [
+    ["0", "1", "2"],
+    ["a0", "a0", "a1"],
+  ]) {
+    const { db, store } = connect();
+    const trip = { ...draft, id: "trip", myRole: "editor", version: 1 };
+    const snapshot = (keys, seq) => ({
+      trip,
+      members: [{ id: "actor", role: "editor", userId: "me", version: 1 }],
+      entities: {
+        itinerary_item: ["A", "B", "C"].map((id, i) => ({
+          id,
+          title: id,
+          dayDate: null,
+          version: 2,
+          position: keys[i],
+        })),
+        saved_place: [],
+        expense: [],
+        settlement: [],
+      },
+      seq,
+    });
+    const apply = (keys, seq) =>
+      store.apply(
+        { tripId: trip.id, newCursor: seq, changes: [] },
+        snapshot(keys, seq),
+      );
+    const order = () => store.detail(trip.id).items.map((item) => item.id);
+
+    apply(positions, 1);
+    store.moveStop(trip.id, "C", null, "B");
+    assert.deepEqual(order(), ["A", "C", "B"]);
+    assert.equal(store.status().count, 1);
+
+    apply(["a0", "a1", "a2"], 2);
+    assert.deepEqual(order(), ["A", "C", "B"]);
+    apply(positions, 3);
+    assert.deepEqual(order(), ["A", "C", "B"]);
+    assert.equal(store.cursors()[trip.id], 3);
+    assert.equal(store.status().count, 1);
+    db.close();
+  }
+});

@@ -272,3 +272,17 @@ Start 579fbcc. Planning 46d712b, web sessions fabb985, settlement policy 557cb24
 - Host SQLite tests cover move rollback, pending create dependency, anchor validation, snapshot rebase, restart, role loss and day changes. A damaged disposable SQLite copy failed closed. Simulated storage exhaustion rolled back import and retry restored the original queue. This exercise used a previously readable backup. On-device backup failure and corruption handling remain open.
 - Local HTTP smoke on four synthetic trips for one user scheduled 50 requests/s for four seconds. 160 summary GETs had 4.93 ms p95 and 40 versioned description PATCHes had 5.88 ms p95 with no failures. No reference-container or sustained-load conclusion. Host SQLite reads and sort for 500 items took 0.71–2.36 ms, excluding rendering.
 - Documentation cross-check, OpenAPI validator and all 150 JSON examples passed. Keep prior checks for hardware, assistive technology, security boundaries, release builds, reference performance, long recovery, operational sign-off and hosted verification open.
+
+## 2026-12-29 · Independent S8.6 audit at b20d1ed
+
+Sprint 9 remains on hold. The mobile move projection assumes every stored itinerary position is a valid fractional key. The API explicitly supports legacy plain-string positions by normalizing the affected day when it cannot generate a key. Two disposable host SQLite checks reproduced the mobile failure:
+
+- Seed positions `1`, `2` and `3`, then move the third stop before the second. The client throws `invalid order key head: 1` and queues zero operations.
+- Queue a move between valid fractional keys, then apply a replacement snapshot with numeric strings at the destination. The same projection throws during snapshot import. The transaction keeps the previous cursor and queued move, so retrying the same snapshot encounters the same failure.
+
+The existing restart and snapshot tests use valid fractional keys and pass. Verify legacy and tied keys on both the enqueue and snapshot paths before reconsidering Sprint 9. Keep prior release gates open.
+
+
+### Repair and re-audit
+
+Mobile uses the server's destination-day rekeying rule for invalid, tied or overlong intermediate keys. The host regression verifies one queued move, correct ordering and cursor advancement across replacement snapshots for legacy and tied keys. All 32 mobile host tests, mobile type checking and lint passed. S9 development authorized. Physical device checks remain open.

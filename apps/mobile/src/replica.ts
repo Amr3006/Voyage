@@ -228,7 +228,10 @@ export function replica(
             )
             .map((r) => JSON.parse(r.body));
           const next = projectedMove(all, e.entity_id, JSON.parse(e.patch));
-          if (next) put("itinerary_item", id, next);
+          if (next) {
+            for (const stop of next.rekeyed) put("itinerary_item", id, stop);
+            put("itinerary_item", id, next.moved);
+          }
           continue;
         }
         if (

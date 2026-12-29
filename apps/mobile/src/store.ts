@@ -418,8 +418,16 @@ export function openStore(
         };
         const next = projectedMove(items, id, patch);
         if (!next) throw Error("Order changed");
+        for (const stop of next.rekeyed) put("itinerary_item", trip, stop);
         // A local create is dispatched first. Its initial server version is 1.
-        enqueue(trip, "itinerary_item", next, patch, "move", next.version || 1);
+        enqueue(
+          trip,
+          "itinerary_item",
+          next.moved,
+          patch,
+          "move",
+          next.moved.version || 1,
+        );
       }),
     rename: (
       trip: string,

@@ -1,4 +1,4 @@
-import { generateKeyBetween } from "fractional-indexing";
+import { generateKeyBetween, generateNKeysBetween } from "fractional-indexing";
 import type { Stop } from "./store.ts";
 
 export type Slot = {
@@ -7,9 +7,14 @@ export type Slot = {
   afterItemId?: string;
 };
 export function byPosition(a: Stop, b: Stop) {
-  const x = [a.dayDate ?? "~", a.position, a.id].join("!");
-  const y = [b.dayDate ?? "~", b.position, b.id].join("!");
-  return x < y ? -1 : x > y ? 1 : 0;
+  for (const [x, y] of [
+    [a.dayDate ?? "~", b.dayDate ?? "~"],
+    [a.position, b.position],
+    [a.id, b.id],
+  ]) {
+    if (x !== y) return x < y ? -1 : 1;
+  }
+  return 0;
 }
 // Match the API's anchor semantics, including moves to an empty day.
 // A vanished anchor must never cause a local move to an unrelated position.
@@ -28,11 +33,22 @@ export function projectedMove(items: Stop[], id: string, slot: Slot) {
   }
   const left = group[index - 1]?.position ?? null,
     right = group[index]?.position ?? null;
-  if (left !== null && left === right) return;
+  const moved = { ...item, dayDate: slot.dayDate, outsideDates: false };
+  if (left === null || left !== right) {
+    try {
+      const position = generateKeyBetween(left, right);
+      if (position.length <= 32)
+        return { moved: { ...moved, position }, rekeyed: [] };
+    } catch {
+      // The API also rekeys the destination day around legacy positions.
+    }
+  }
+  const positions = generateNKeysBetween(null, null, group.length + 1);
   return {
-    ...item,
-    dayDate: slot.dayDate,
-    outsideDates: false,
-    position: generateKeyBetween(left, right),
+    moved: { ...moved, position: positions[index] },
+    rekeyed: group.flatMap((stop, i) => {
+      const position = positions[i < index ? i : i + 1];
+      return position === stop.position ? [] : [{ ...stop, position }];
+    }),
   };
 }
