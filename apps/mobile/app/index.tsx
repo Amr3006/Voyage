@@ -1,3 +1,5 @@
+import { requireOptionalNativeModule } from "expo";
+import { googleCredential, type GooglePicker } from "../src/google";
 import { settings, disclosure } from "../../../packages/ai";
 import {
   progress,
@@ -74,6 +76,16 @@ import {
 import manifest from "../app.json";
 import { Atlas } from "../src/Atlas";
 
+const picker = requireOptionalNativeModule<GooglePicker>("VoyageGoogle");
+function pickGoogle(device: string) {
+  if (!picker) throw Error("Google is unavailable.");
+  return googleCredential(
+    picker,
+    Platform.OS,
+    device,
+    getRandomValues(new Uint8Array(32)),
+  );
+}
 const c = tokens.color.light;
 const uuid = () => v7({ random: getRandomValues(new Uint8Array(16)) });
 const auth = session({
@@ -332,6 +344,29 @@ function Login({
           act={submit}
           disabled={busy || !email || !password || (register && !name.trim())}
         />
+        {!register && picker && (
+          <Button
+            quiet
+            label="Sign in with Google"
+            disabled={busy}
+            act={async () => {
+              setBusy(true);
+              setError("");
+              try {
+                const input = await pickGoogle(uuid());
+                if (!input) return;
+                const user = await auth.google(input);
+                if (user) enter(user.id, user.deviceId);
+              } catch {
+                setError(
+                  "Could not sign in with Google. For an existing email account, sign in with your password and link Google in privacy settings.",
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        )}
         <Button
           quiet
           label={register ? "Back to sign in" : "Create account"}
@@ -2016,6 +2051,11 @@ function Journal({
         await auth.authenticated("users/me/deletion", {});
       if (action === "cancel")
         await auth.authenticated("users/me/deletion", undefined, "DELETE");
+      if (action === "link") {
+        const input = await pickGoogle(store.device);
+        if (!input) return;
+        await auth.google(input, true);
+      }
       if (action === "unlink")
         await auth.authenticated("auth/identities/google", undefined, "DELETE");
       const me = await auth.authenticated<{
@@ -2031,6 +2071,9 @@ function Journal({
           : "Deletion erases personal data and solo trips after 14 days. Shared work remains anonymized. You can cancel during that period.",
         [
           { text: "Close", style: "cancel" },
+          ...(picker && !due && !me.linkedProviders.includes("google")
+            ? [{ text: "Link Google", onPress: () => void privacy("link") }]
+            : []),
           ...(me.hasPassword && me.linkedProviders.includes("google")
             ? [{ text: "Unlink Google", onPress: () => void privacy("unlink") }]
             : []),

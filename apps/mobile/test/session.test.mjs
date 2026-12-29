@@ -128,3 +128,22 @@ test("Google exchange uses the vault and privacy operations use the active beare
   ]);
   assert.ok(!JSON.stringify([...values]).includes("fixture-secret"));
 });
+test("native Google picker cancellation and nonce binding", async () => {
+  const { googleCredential } = await import("../src/google.ts");
+  const bytes = new Uint8Array(32).fill(171);
+  const cancelled = { getIdToken: async () => null };
+  assert.equal(await googleCredential(cancelled, "ios", "device", bytes), null);
+  const picker = {
+    getIdToken: async (nonce) => {
+      assert.equal(nonce, "ab".repeat(32));
+      return "fixture";
+    },
+  };
+  const credential = await googleCredential(picker, "android", "device", bytes);
+  assert.equal(credential.nonce, "ab".repeat(32));
+  assert.equal(credential.platform, "android");
+  await assert.rejects(googleCredential(picker, "web", "device", bytes));
+  await assert.rejects(
+    googleCredential({ getIdToken: async () => "" }, "ios", "device", bytes),
+  );
+});
