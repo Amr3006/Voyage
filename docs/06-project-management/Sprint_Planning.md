@@ -109,3 +109,13 @@ Stretch (if ahead): <ids>
 | Preview (web) | every merge to main | CI green |
 | Staging (API + web + mobile internal build) | end of each sprint | Sprint exit criteria |
 | Production | after R3 exit criteria | Release exit criteria + manual approval |
+
+## 2026-12-29 · Sprint 10 local implementation plan
+
+Following 2c29ef8, retain S9 native provider and release gaps. S10 stays local with disposable PostgreSQL, synthetic identities and Alpine White controls. No S11 work.
+
+- NOT-001 and CHK-001 share authorized writes, versioned snapshots and offline replay. Render Markdown without executable HTML, pin notes, flag overlapping body changes, and converge concurrent checked values. Test assignment, progress, deletion and access loss.
+- MAP-003 connects ordered located stops with mode-specific totals and an accessible equivalent. Label local geometric estimates and keep external routing disabled.
+- NTF-001 persists recipient-scoped events, signals unread changes and supports individual and bulk read actions. Check privacy and trip mute behavior.
+- EXP-003 takes explicit manual rates when suggestions are unavailable. Verify JPY 12000 at 0.00670000 gives USD 8040 minor units, half-even conversion, exact base shares, stale currency rejection and offline parity.
+- Recheck migration, contracts, regression suites, browser and native builds. Record partial results separately from verified scenarios.

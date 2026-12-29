@@ -231,3 +231,7 @@ Review after R3 using pilot feedback, effort and dependencies. Deliver private f
 | TE-09 | Provider integration spikes | S1 email, S4 maps, S10 routing, S11 AI, R4+ push and embeddings |
 | TE-10 | Seed/demo data generator and Maestro/Playwright fixtures | S3 |
 | TE-11 | Nightly logical backup job to object storage + restore drill script | S8 |
+
+## 2026-12-29 · Sprint 10
+
+S9 review 2c29ef8 retains native provider and external release gaps. S10 in progress under the five existing stories. See Sprint_Planning and QA_Audit_Log.

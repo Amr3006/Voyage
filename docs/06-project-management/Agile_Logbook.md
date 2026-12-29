@@ -148,3 +148,7 @@ The signed-in web profile now uses the trip workspace header, a ridge panorama, 
 ## 2026-12-28 · MVP closure review
 
 Reviewed S0–8.5 with no scope change. S2 retrospective evidence combines 23d5051 with this run of lifecycle, role, archive and date undo tests. The original review and unverified checks remain historical. Fixed pre-build image types (b49c9ed), delayed role eviction (b67c05c) and cursor normalization (4f81152). Added scheduled date undo coverage (2f27a5b). [Closure audit](../07-quality-assurance/MVP_Closure.md) records 30 local passes, 16 partial stories and two gaps. Keep R2 acceptance and S9 on hold.
+
+## 2026-12-29 · Sprint 10
+
+S9 review 2c29ef8 retains native provider and external release gaps. S10 in progress under the five existing stories. See Sprint_Planning and QA_Audit_Log.
