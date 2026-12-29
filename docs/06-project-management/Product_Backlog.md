@@ -239,3 +239,7 @@ Review after R3 using pilot feedback, effort and dependencies. Deliver private f
 ## 2026-12-29 · Sprint 10
 
 S9 review 2c29ef8 retains native provider and external release gaps. The initial S10 plan covered five existing stories. See Sprint_Planning and QA_Audit_Log.
+
+## 2026-12-29 · Sprint 11 implementation plan
+
+After the f48f815 audit and checklist repair, implement AI-001 consent and disclosure on both clients, AI-011 atomic daily limits, global disable and bounded fake failover, then AI-012 strict read-only validation, minimised context and content-free audit. Exercise an authenticated local diagnostic with synthetic fixtures, including concurrent quota use, hostile content and provider failure. Run the full offline regression suite against disposable databases. No assistant, proposals or generation this sprint. Keep earlier pilot and provider gates open.

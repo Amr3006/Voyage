@@ -123,3 +123,7 @@ Following 2c29ef8, retain S9 native provider and release gaps. S10 stays local w
 - NTF-001 persists recipient-scoped events, signals unread changes and supports individual and bulk read actions. Check privacy and trip mute behavior.
 - EXP-003 takes explicit manual rates when suggestions are unavailable. Verify JPY 12000 at 0.00670000 gives USD 8040 minor units, half-even conversion, exact base shares, stale currency rejection and offline parity.
 - Recheck migration, contracts, regression suites, browser and native builds. Record partial results separately from verified scenarios.
+
+## 2026-12-29 · Sprint 11 implementation plan
+
+After the f48f815 audit and checklist repair, implement AI-001 consent and disclosure on both clients, AI-011 atomic daily limits, global disable and bounded fake failover, then AI-012 strict read-only validation, minimised context and content-free audit. Exercise an authenticated local diagnostic with synthetic fixtures, including concurrent quota use, hostile content and provider failure. Run the full offline regression suite against disposable databases. No assistant, proposals or generation this sprint. Keep earlier pilot and provider gates open.
