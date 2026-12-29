@@ -103,6 +103,23 @@ module.exports = async ({
     done: 1,
     total: 1,
   });
+  const second = await request(owner, items, 201, "POST", { text: "Boots" });
+  await request(
+    owner,
+    items + "/" + second.id,
+    200,
+    "PATCH",
+    { position: item.position },
+    match(1),
+  );
+  await request(owner, items, 201, "POST", {
+    text: "Scarf",
+    afterItemId: item.id,
+  });
+  assert.deepEqual(
+    (await request(owner, lists, 200)).data[0].items.map((row) => row.text),
+    ["Hat", "Scarf", "Boots"],
+  );
   await request(owner, lists + "/" + list.id, 204, "DELETE", null, match(1));
   assert.equal((await request(viewer, lists, 200)).data.length, 0);
   await request(owner, notes + "/" + note.id, 204, "DELETE", null, match(3));

@@ -1,4 +1,4 @@
-import { generateKeyBetween } from "fractional-indexing";
+import { generateKeyBetween, generateNKeysBetween } from "fractional-indexing";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { v7 } from "uuid";
@@ -234,6 +234,34 @@ export async function writeEntry(
       : siblings.length;
     if (patch.afterItemId && !i) throw invalid();
     delete patch.afterItemId;
+    // A concurrent move may leave equal keys. Split the tied run under
+    // the trip lock, preserving id order and publishing every new version.
+    if (
+      i &&
+      i < siblings.length &&
+      siblings[i - 1].position === siblings[i].position
+    ) {
+      let end = i;
+      while (
+        end < siblings.length &&
+        siblings[end].position === siblings[i - 1].position
+      )
+        end++;
+      const keys = generateNKeysBetween(
+        siblings[i - 1].position!,
+        siblings[end]?.position ?? null,
+        end - i,
+      );
+      for (let j = i; j < end; j++) {
+        const row = siblings[j];
+        row.position = keys[j - i];
+        await db.query(
+          "UPDATE planning_entries SET data=jsonb_set(data,'{position}',to_jsonb($3::text)),version=version+1,updated_at=now(),field_clocks=field_clocks||jsonb_build_object('position',version+1) WHERE trip_id=$1 AND id=$2",
+          [trip, row.id, row.position],
+        );
+        await record(db, trip, user, kind, row.id);
+      }
+    }
     patch.position = generateKeyBetween(
       siblings[i - 1]?.position ?? null,
       siblings[i]?.position ?? null,
