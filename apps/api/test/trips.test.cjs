@@ -86,6 +86,7 @@ test(
         "008_fx",
         "009_planning",
         "010_expense_base",
+        "011_ai",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
@@ -1355,6 +1356,9 @@ test(
           trip,
           match,
         }),
+      );
+      await t.test("TC-AI-001.1,3 TC-AI-011.1,2 TC-AI-012.3", () =>
+        require("./ai.cjs")({ request, owner, other, pool, trip }),
       );
       await t.test("TC-SET-002.1,003.2 payments and offline decisions", () =>
         require("./payments.cjs")({

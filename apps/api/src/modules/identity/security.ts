@@ -119,6 +119,13 @@ const catalogue = {
     "Sign in with your existing account and link Google from Profile.",
   ],
   EMAIL_TAKEN: [409, "This email is already registered."],
+  AI_DISABLED: [403, "AI is disabled."],
+  AI_QUOTA_EXCEEDED: [
+    429,
+    "Daily AI limit reached. Try again after midnight UTC.",
+  ],
+  AI_UNAVAILABLE: [503, "Local AI providers are unavailable."],
+  AI_OUTPUT_INVALID: [502, "Unsafe AI output rejected."],
   RATE_LIMITED: [429, "Too many requests. Please try again later."],
   ENTITY_DELETED: [409, "This entry has been deleted."],
   NOT_FOUND: [404, "Resource not found."],

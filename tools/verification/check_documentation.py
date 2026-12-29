@@ -81,7 +81,7 @@ for p in markdown:
   elif a and ("id="+chr(34)+a+chr(34)) not in target.read_text() and a not in [re.sub(r'[^\w -]','',h.lower()).replace(' ','-') for h in re.findall('^#+ (.*)',target.read_text(),re.M)]:bad.add((p.name,href))
 print(n,len(bad),sorted(bad))
 assert not bad
-assert len(o)==len(ops)==128 and set(o)==ops
+assert len(o)==len(ops)==129 and set(o)==ops
 assert set(o)==set(re.findall(r'\| \[`(\w+)`\]',contracts))|set(re.findall(r'\| `(\w+)` \| GET',read('03*/API_Stand*')))
 assert len(tables)==32 and tables==set(re.findall('^### `(\\w+)`',read('02*/Data*'),re.M))
 assert len(tc)==365 and len(uc)==26

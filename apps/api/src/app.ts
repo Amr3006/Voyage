@@ -1,3 +1,4 @@
+import { AiController } from "./modules/ai/controller";
 import { SyncController } from "./modules/sync/controller";
 import { Gateway } from "./modules/realtime/gateway";
 import { TripsModule } from "./modules/trips/trips";
@@ -99,7 +100,7 @@ class MetaController {
 
 @Module({
   imports: [IdentityModule, TripsModule],
-  controllers: [SyncController, HealthController, MetaController],
+  controllers: [AiController, SyncController, HealthController, MetaController],
   providers: [Gateway],
 })
 export class AppModule {}

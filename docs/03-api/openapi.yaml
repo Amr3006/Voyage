@@ -563,7 +563,7 @@ paths:
       operationId: updateMyPreferences
       x-voyage-release: R3
       summary: Update preferences
-      description: 'Request is a partial of Preferences (all fields optional). Setting aiEnabled=false also sets
+      description: 'S11 accepts only aiEnabled. Setting aiEnabled=false also sets
         aiPersonalization=false and cancels queued AI jobs. Minimum access: user.'
       parameters: []
       responses:
@@ -586,7 +586,11 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Preferences'
+              type: object
+              additionalProperties: false
+              required: [aiEnabled]
+              properties:
+                aiEnabled: {type: boolean}
   /users/me/devices/{deviceId}:
     put:
       tags:
@@ -4471,6 +4475,39 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ConflictResolution'
+  /ai/check:
+    post:
+      tags: [AI]
+      operationId: checkAiSafety
+      x-voyage-release: R3
+      summary: Run a local read-only diagnostic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                tripId: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Local fixture completed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [provider]
+                additionalProperties: false
+                properties:
+                  provider: {type: string, enum: [primary, secondary]}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '403': {$ref: '#/components/responses/AI_DISABLED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+        '422': {$ref: '#/components/responses/VALIDATION_FAILED'}
+        '429': {$ref: '#/components/responses/AI_QUOTA_EXCEEDED'}
+        '502': {$ref: '#/components/responses/AI_OUTPUT_INVALID'}
+        '503': {$ref: '#/components/responses/AI_UNAVAILABLE'}
   /ai/status:
     get:
       tags:
@@ -4489,6 +4526,7 @@ paths:
                 $ref: '#/components/schemas/AiStatus'
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
+        '403': {$ref: '#/components/responses/AI_DISABLED'}
         '429':
           $ref: '#/components/responses/RATE_LIMITED'
         '500':

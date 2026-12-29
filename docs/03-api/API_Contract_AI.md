@@ -8,6 +8,7 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 
 | operationId | Method | Path | Min access | Release |
 |---|---|---|---|---|
+| [`checkAiSafety`](#checkaisafety) | POST | `/v1/ai/check` | user | R3 |
 | [`getAiStatus`](#getaistatus) | GET | `/v1/ai/status` | user | R3 |
 | [`createConversation`](#createconversation) | POST | `/v1/trips/{tripId}/ai/conversations` | editor | R3 |
 | [`listConversations`](#listconversations) | GET | `/v1/trips/{tripId}/ai/conversations` | viewer | R3 |
@@ -20,6 +21,14 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 | [`rejectProposal`](#rejectproposal) | POST | `/v1/ai/proposals/{proposalId}/reject` | user | R3 |
 | [`extractFromDocument`](#extractfromdocument) | POST | `/v1/trips/{tripId}/documents/{documentId}/extract` | editor | R4+ |
 | [`getRecommendations`](#getrecommendations) | POST | `/v1/trips/{tripId}/ai/recommendations` | viewer | R4+ |
+
+## checkAiSafety
+
+**POST `/v1/ai/check`** — Local fixture diagnostic
+
+Access: **user** · Success: **200** · Release: R3
+
+Send an empty object or a tripId for an accessible trip. A successful response names the primary or secondary fixture. No assistant capability is advertised. Both this operation and status return AI_DISABLED when either consent or the global flag is off. Each admitted attempt reserves 64 fixture tokens even on failure. Exhaustion returns 429 and provider outage returns 503.
 
 ## getAiStatus
 

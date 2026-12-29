@@ -1,6 +1,6 @@
 # API Standards
 
-> **Status:** Proposed contract conventions (Phase 1). The machine-readable contract is [openapi.yaml](openapi.yaml) (OpenAPI 3.1, **validated** with `openapi-spec-validator`; 128 operations). Per-area contracts: `API_Contract_*.md`, maintained alongside OpenAPI. Release tags follow the earliest consuming story. R1 includes configuration, a basic trip summary and saved-place listing. R2 adds basic expense listing. The OpenAPI extension `x-voyage-release` marks earliest use. Later filters and advanced actions stay disabled.
+> **Status:** Proposed contract conventions (Phase 1). The machine-readable contract is [openapi.yaml](openapi.yaml) (OpenAPI 3.1, **validated** with `openapi-spec-validator`; 129 operations). Per-area contracts: `API_Contract_*.md`, maintained alongside OpenAPI. Release tags follow the earliest consuming story. R1 includes configuration, a basic trip summary and saved-place listing. R2 adds basic expense listing. The OpenAPI extension `x-voyage-release` marks earliest use. Later filters and advanced actions stay disabled.
 
 ## 1. General
 

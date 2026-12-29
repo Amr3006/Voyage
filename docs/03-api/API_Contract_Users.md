@@ -145,33 +145,12 @@ Access: **user** · Success: **200** · Release: R3
 
 Access: **user** · Success: **200** · Release: R3
 
-Request is a partial of Preferences (all fields optional). Setting aiEnabled=false also sets aiPersonalization=false and cancels queued AI jobs.
+S11 accepts only aiEnabled. Disabling also clears personalization. No AI jobs are queued.
 
-**Request body:** [Preferences](#schema-preferences)
+**Request body:** AI consent
 
 ```json
-{
-  "homeCurrency": "USD",
-  "unitSystem": "metric",
-  "theme": "system",
-  "travelStyles": [
-    "culture"
-  ],
-  "pace": "balanced",
-  "budgetLevel": "mid",
-  "foodPreferences": [
-    "vegetarian"
-  ],
-  "aiEnabled": false,
-  "aiPersonalization": false,
-  "notificationPrefs": {
-    "push": true,
-    "email": true,
-    "emailDigest": false,
-    "mutedTripIds": []
-  },
-  "updatedAt": "2027-01-05T09:20:00Z"
-}
+{"aiEnabled": false}
 ```
 
 **Response 200:** [Preferences](#schema-preferences)

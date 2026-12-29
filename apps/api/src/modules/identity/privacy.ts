@@ -84,6 +84,7 @@ export async function eraseDue(db: PoolClient) {
       "auth_identities",
       "refresh_tokens",
       "devices",
+      "ai_usage_daily",
       "user_preferences",
       "processed_operations",
       "sync_conflicts",

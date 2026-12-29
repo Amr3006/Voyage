@@ -49,6 +49,7 @@ test(
       "008_fx",
       "009_planning",
       "010_expense_base",
+      "011_ai",
     ])
       await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
     const messages = [];
