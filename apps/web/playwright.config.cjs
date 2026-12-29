@@ -15,6 +15,7 @@ module.exports = defineConfig({
       command: "node ../api/dist/main.js",
       url: "http://127.0.0.1:3310/health",
       env: {
+        AI_ENABLED: "true",
         PORT: "3310",
         WEB_ORIGIN: origin,
         SMTP_PORT: "3312",

@@ -1,3 +1,4 @@
+import { settings, disclosure } from "../../../packages/ai";
 import {
   progress,
   markdown,
@@ -1977,6 +1978,35 @@ function Journal({
       if (ticket === latestInbox.current) inboxFail(true);
     }
   }
+  async function manageAi(action?: boolean | "check") {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      const state = await settings(auth.authenticated, action);
+      Alert.alert("AI preferences", disclosure + "\n\n" + state.message, [
+        { text: "Close", style: "cancel" },
+        ...(state.ready
+          ? [{ text: "Run local check", onPress: () => void manageAi("check") }]
+          : []),
+        {
+          text: state.enabled ? "Turn AI off" : "Turn AI on",
+          onPress: () => void manageAi(!state.enabled),
+        },
+      ]);
+    } catch (e) {
+      if (e instanceof Unauthorized)
+        leave("Sign in again to manage your account.");
+      else
+        Alert.alert(
+          "AI preferences",
+          "Reconnect to check your current consent.",
+        );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   async function privacy(action = "view") {
     if (lock.current) return;
     lock.current = true;
@@ -2472,6 +2502,16 @@ function Journal({
             label={busy ? "Checking…" : "Sync now"}
             disabled={busy || !isConnected}
             act={() => discover(true)}
+          />
+          <Button
+            quiet
+            label={
+              isConnected
+                ? "AI preferences"
+                : "AI preferences · reconnect to manage"
+            }
+            disabled={busy || !isConnected}
+            act={() => void manageAi()}
           />
           <Button
             quiet

@@ -1,4 +1,5 @@
 "use client";
+import { settings, disclosure, type Settings } from "../../../packages/ai";
 import { beginGoogle, finishGoogle } from "./google";
 import { useEffect, useState, type FormEvent } from "react";
 import { Invitation } from "./invitation";
@@ -311,6 +312,10 @@ export default function Account({
         account={session.user}
         security={
           <>
+            <AiSettings
+              key={"ai" + session.user.id}
+              token={session.accessToken}
+            />
             <Security
               key={session.user.id}
               token={session.accessToken}
@@ -675,5 +680,54 @@ function Security({
         </button>
       </div>
     </div>
+  );
+}
+
+function AiSettings({ token }: { token: string }) {
+  const [state, set] = useState<Settings>();
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState(false);
+  async function update(action?: boolean | "check") {
+    wait(true);
+    fail(false);
+    try {
+      set(
+        await settings(
+          (path, data, method) => request(path, data ?? {}, token, method),
+          action,
+        ),
+      );
+    } catch {
+      fail(true);
+      set(undefined);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section className="profile-section security">
+      <h2>AI preferences</h2>
+      <p>{disclosure}</p>
+      <p role="status">
+        {busy
+          ? "Checking…"
+          : error
+            ? "Reconnect and refresh your AI preferences."
+            : state?.message}
+      </p>
+      <button disabled={busy} onClick={() => update()}>
+        {state || error ? "Refresh AI preferences" : "View AI preferences"}
+      </button>
+      {state && (
+        <button disabled={busy} onClick={() => update(!state.enabled)}>
+          {state.enabled ? "Turn AI off" : "Turn AI on"}
+        </button>
+      )}
+      {state?.ready && (
+        <button disabled={busy} onClick={() => update("check")}>
+          Run local check
+        </button>
+      )}
+    </section>
   );
 }

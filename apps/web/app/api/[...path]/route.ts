@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 async function proxy(req: NextRequest) {
   let path = req.nextUrl.pathname.slice(4);
   if (
-    !/^\/(notifications(?:\/(?:read-all|[a-f0-9-]{36}))?|fx\/rates|auth\/[a-z0-9/-]+|geo\/(?:places\/search|reverse)|users\/me(?:\/(?:invitations|deletion))?|invitation(?:\/(?:accept|decline))?|trips(?:\/[a-f0-9-]{36}(?:\/(?:notes(?:\/[a-f0-9-]{36})?|checklists(?:\/[a-f0-9-]{36}(?:\/items(?:\/[a-f0-9-]{36})?)?)?|itinerary\/days\/[0-9-]{10}\/route|summary|settlement-suggestions|settlements(?:\/[a-f0-9-]{36}\/(?:confirm|reject|cancel))?|balances|expenses(?:\/[a-f0-9-]{36}(?:\/restore)?)?|places|itinerary-items(?:\/[a-f0-9-]{36}(?:\/(?:move|restore))?)?|(?:members|invitations)(?:\/[a-f0-9-]{36})?|leave|transfer-ownership|archive|unarchive))?)?)$/.test(
+    !/^\/(ai\/(?:check|status)|notifications(?:\/(?:read-all|[a-f0-9-]{36}))?|fx\/rates|auth\/[a-z0-9/-]+|geo\/(?:places\/search|reverse)|users\/me(?:\/(?:invitations|deletion|preferences))?|invitation(?:\/(?:accept|decline))?|trips(?:\/[a-f0-9-]{36}(?:\/(?:notes(?:\/[a-f0-9-]{36})?|checklists(?:\/[a-f0-9-]{36}(?:\/items(?:\/[a-f0-9-]{36})?)?)?|itinerary\/days\/[0-9-]{10}\/route|summary|settlement-suggestions|settlements(?:\/[a-f0-9-]{36}\/(?:confirm|reject|cancel))?|balances|expenses(?:\/[a-f0-9-]{36}(?:\/restore)?)?|places|itinerary-items(?:\/[a-f0-9-]{36}(?:\/(?:move|restore))?)?|(?:members|invitations)(?:\/[a-f0-9-]{36})?|leave|transfer-ownership|archive|unarchive))?)?)$/.test(
       path,
     )
   )
