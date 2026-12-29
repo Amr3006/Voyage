@@ -80,11 +80,13 @@ test("TC-AUTH-003.4 Google redirect, PKCE and web session with simulated exchang
     authorize = new URL(route.request().url()).searchParams;
     expect(authorize.get("redirect_uri")).toBe(baseURL + "/");
     expect(authorize.get("code_challenge_method")).toBe("S256");
+    // WebKit cannot fulfill intercepted requests with a 302.
+    const callback = new URL("/", baseURL);
+    callback.searchParams.set("code", "fixture");
+    callback.searchParams.set("state", authorize.get("state"));
     await route.fulfill({
-      status: 302,
-      headers: {
-        location: baseURL + "/?code=fixture&state=" + authorize.get("state"),
-      },
+      contentType: "text/html",
+      body: `<script>location.replace(${JSON.stringify(callback.href)})</script>`,
     });
   });
   await page.route("**/api/auth/oauth/google", async (route) => {
