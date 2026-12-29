@@ -348,8 +348,12 @@ export function openStore(
       db.run(sql`UPDATE notification SET pending=0 WHERE id=${id}`);
     },
     notebook(trip: string) {
-      const sorted = (a: Entry, b: Entry) =>
-        (a.position ?? a.id) < (b.position ?? b.id) ? -1 : 1;
+      const sorted = (a: Entry, b: Entry) => {
+        const left = a.position ?? a.id,
+          right = b.position ?? b.id;
+        if (left !== right) return left < right ? -1 : 1;
+        return a.id === b.id ? 0 : a.id < b.id ? -1 : 1;
+      };
       const items = rows<Entry>("checklist_item", trip).sort(sorted);
       return {
         notes: rows<Entry>("note", trip).sort(

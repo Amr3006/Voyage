@@ -36,7 +36,7 @@ export class Notebook {
         const trip = z.uuid().parse(r.params.trip);
         await read(db, user, trip, "trip.read", true);
         const all = await entries(db, trip);
-        const notes = r.path.endsWith("/notes");
+        const notes = /\/notes\/?$/i.test(r.path);
         const rows = notes
           ? all.note
               .filter((n) => !n.deletedAt)
@@ -101,7 +101,7 @@ export class Notebook {
   async write(r: Request, res: Response, operation: string) {
     const kind = r.params.parent
       ? "checklist_item"
-      : r.path.includes("/notes")
+      : /\/notes(?:\/|$)/i.test(r.path)
         ? "note"
         : "checklist";
     const cmd: EntryCommand = {

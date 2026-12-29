@@ -108,3 +108,32 @@ test("TC-NTF-001.1 cached reads survive refresh, clear on revocation and never c
   assert.equal(store.pendingNotices().length, 0);
   db.close();
 });
+test("TC-CHK-001.2 equal positions retain server id order after snapshot replacement", () => {
+  const { store, db } = connect();
+  store.apply(
+    { tripId: "t", changes: [], newCursor: 1 },
+    {
+      trip: { ...draft, id: "t", myRole: "owner", version: 1 },
+      members: [{ id: "m", role: "owner", version: 1, userId: "me" }],
+      entities: {
+        itinerary_item: [],
+        saved_place: [],
+        checklist: [{ id: "bag", version: 1, title: "Bag", kind: "packing" }],
+        checklist_item: ["z", "a"].map((id) => ({
+          id,
+          version: 1,
+          position: "a0",
+          checklistId: "bag",
+          text: id,
+          isChecked: false,
+        })),
+      },
+      seq: 1,
+    },
+  );
+  assert.deepEqual(
+    store.notebook("t").lists[0].items.map((i) => i.id),
+    ["a", "z"],
+  );
+  db.close();
+});

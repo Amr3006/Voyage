@@ -39,6 +39,7 @@ module.exports = async ({
     { body: "new" },
     match(1),
   );
+  assert.equal((await request(viewer, notes + "/", 200)).data[0].id, note.id);
   const push = async (
     actor,
     entityType,

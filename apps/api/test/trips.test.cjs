@@ -128,6 +128,7 @@ test(
           "/" +
           path
             .split("?")[0]
+            .replace(/\/$/, "")
             .replace(/sync\/trips\/[a-f0-9-]{36}/, "sync/trips/{tripId}")
             .replace(
               /sync\/conflicts\/[a-f0-9-]{36}/,
