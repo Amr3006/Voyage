@@ -4,6 +4,49 @@
 
 AI-001, AI-011 and AI-012 passed the local fixture scenarios. Planning 1762b92 preceded the API and database work in 891da68 and client work in 19a7248. AI remains off by default. S10 repairs d0f3691 and 0948e0f cover tied checklist positions and notes routing. Native picker integration 03766da still needs a platform implementation and registration. Direct route estimates and manually confirmed exchange rates remain the supported paths. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and open release gates. S12 is ready for planning and has not started.
 
+## Open follow-ups after Sprint 11
+
+These tasks retain their parent stories and release gates. No sprint has been assigned to the follow-ups. S12, S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
+
+### R3 implementation and provider dependencies
+
+- [ ] AUTH-003/005 · Implement the VoyageGoogle native credential module on Android and iOS. Verify picker cancellation, fresh nonces, explicit linking, account mismatch and unlink safeguards with synthetic identities.
+- [ ] AUTH-003/005 · After Google registration and redirect configuration, verify native and web login, real signing-key rotation and invalid credentials on registered builds.
+- [ ] MAP-003 · Implement a street-routing adapter for walking, cycling and driving. Verify ordered legs, totals, barriers, unreachable stops, timeouts and clearly labelled direct estimates offline.
+- [ ] MAP-002/003 · Select licensed routing data or service. Review street and business search, detail, attribution, privacy and cost. Verify real route accuracy against known journeys.
+- [ ] EXP-003 · Choose an approved rate source and implement ingestion with pair, date, precision and provenance checks. Verify stale or unavailable quotes preserve manual confirmation and never reprice historical expenses.
+- [ ] USR-004/AUD-001 · Verify deletion deadlines, anonymization, cache erasure, audit retention and expiry of deleted data from encrypted backups and restored copies.
+- [ ] NOT-001/CHK-001/NTF-001 · Verify native Markdown safety, pinning, assignments, tied ordering, simultaneous offline checks, read receipts, badge reconciliation and revoked-trip cleanup after process death.
+- [ ] AI-001/011 · Verify consent withdrawal across devices, offline and outage messaging, runtime stop across API processes and quota rollover under load. Verify no provider calls while disabled.
+- [ ] AI-011 · Before enabling paid or asynchronous capabilities, enforce actual provider usage accounting, output limits, concurrent job limits, cancellation and monthly budget alerts. Exercise timeout and failover without duplicate charges.
+- [ ] AI-012 · Extend the [fixture evaluation](../04-engineering/AI_Evaluation_Strategy.md) to assistant retrieval and future tools as introduced. Verify scoped IDs, role changes, hostile text, disclosure prevention, audit redaction and no unapproved writes. Run human red-team review before public release.
+- [ ] AI provider decision · Review data use, retention, training terms, cost and consent wording before any real provider trial. With separate authorization, measure live quality, latency and cost against the evaluation gates. Keep AI default-off.
+
+### Remaining pilot acceptance and device checks
+
+- [ ] AUTH-002 · Measure authentication timing and throttling across accounts behind a trusted proxy. Verify assurance requirements, session renewal, revocation and account recovery across supported browsers and devices.
+- [ ] MEM-001/TRP-004 · Complete the role and state matrix across REST, sync, sockets and future AI tools. Cover archived, deleted and cross-trip targets, duplicate requests, stale roles and timed purge. Assert denied writes leave state unchanged. Review collaboration paths against ADR-010.
+- [ ] MEM-003/OFF-009 · Resolve room eviction versus socket closure, repeat intermittent invitation revocation and missed-hint tests, inspect device storage after removal and confirm unaffected trips remain usable.
+- [ ] MEM-006/SET-003 · Check distinct former-member labels and suffix collisions, historical balances, late role changes, viewer payee decisions and durable offline notification delivery.
+- [ ] ITN-002/003 and trip flows · Verify native field parity, offline wizard and summary, one-owner replay, invitation deep links through verification, legacy and tied positions, drag and alternative controls on both platforms.
+- [ ] MAP-001/002/005 · Measure 300-marker pan and zoom on reference devices, rapid-input search request counts, map selection, details sheet focus and accessible non-map navigation.
+- [ ] OFF-001/007 · Record reference devices. Run standalone signed builds without Metro, inspect bundled fonts and icons, measure 500-item screens and verify every cached screen, sync state and account boundary after restart.
+- [ ] OFF-005/006 · Expand the convergence simulator beyond title and notes. Interrupt push, pull and acknowledgement stages, exercise long reconnects, multi-page pulls, tombstone expiry, restore races, conflict decisions and expired conflict audit/export.
+- [ ] OFF-008 · Test upgrade, real storage corruption, backup failure, interrupted recovery cleanup and queue preservation. Verify Keychain/Keystore failures, backup exclusion, account switching, logout and revocation on physical iOS and Android.
+- [ ] EXP/SET · Repeat golden vectors across client engines and devices. Exercise offline trip and expense dependencies, split conflicts, rebase, process death, restore near capacity, former payers and large-ledger usability.
+- [ ] A11Y-001 · Complete WCAG 2.2 AA review across core and new controls with keyboard, VoiceOver, TalkBack, 200% text and reduced motion. Extend token contrast coverage and inspect empty, loading, error, pending, conflict, offline and revoked states. Record Alpine White design review.
+
+### Engineering and operational release gates
+
+- [ ] TE-02/04/10 · Verify clean frozen builds, migration drift, coverage thresholds, contract and security checks, repeatable Maestro fixtures and an intentional hosted CI failure that blocks delivery.
+- [ ] TE-05 · Verify request correlation, PII-safe logs and traces, key storage, provider failures, conflict telemetry and alert delivery across proxy, API, mail and monitoring boundaries.
+- [ ] Performance and reliability · Run sustained mixed writes, large-ledger reads, replay and reconnect load on the reference container. Measure latency, convergence and realtime reliability. Resolve single-process relay scaling before multi-instance deployment.
+- [ ] TE-11 · Schedule encrypted backups, rehearse isolated restores, measure recovery objectives and verify ownership, ledger invariants, sync cursors and retention after restore.
+- [ ] OPS-001 · Before separately authorized deployment, rotate previously disclosed credentials, verify hosting and signing prerequisites, run readiness and deployment smoke checks and confirm transactional email delivery. Investigate mail queue warnings under controlled shutdown.
+- [ ] Release review · Reconcile all 16 partial MVP stories and AC-G1–G7 against recorded evidence. Obtain explicit pilot and public release decisions separately.
+
+External accounts, devices, hosted CI, live providers and deployment remain dependencies. This list grants no authorization to access them.
+
 ## 2026-12-29 · Sprint 10 local review
 
 S9 audit repairs landed in 2c29ef8 and 416481b. S10 planning (38a14fd) preceded FX (933be9b), planning tools, routes and inbox (bb728b2), then regression fixes (416481b). NOT-001, CHK-001, NTF-001 and EXP-003 passed local scenarios. MAP-003 displays direct estimates. Street routing and native Google sign-in remain open. This review preceded Sprint 11. Earlier planning entries below record prior decisions. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and outstanding checks.
