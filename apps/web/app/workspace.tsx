@@ -1,3 +1,4 @@
+import { Notebook, Notifications } from "./notebook";
 import { Ledger } from "./ledger";
 import { Planner } from "./planner";
 import { io } from "socket.io-client";
@@ -85,22 +86,29 @@ export async function api<T>(
   undo = false,
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch("/api/trips" + path, {
-    method,
-    signal,
-    headers: {
-      Authorization: "Bearer " + token,
-      "Content-Type": "application/json",
-      "X-Voyage-CSRF": "1",
-      ...(method === "POST" &&
-        (path.endsWith("/expenses") || path.endsWith("/settlements")) &&
-        body &&
-        "id" in body && { "Idempotency-Key": String(body.id) }),
-      ...(version && { "If-Match": '"' + version + '"' }),
-      ...(undo && { "X-Voyage-Undo-Dates": "1" }),
+  const response = await fetch(
+    (path.startsWith("/notifications") || path.startsWith("/fx/")
+      ? "/api"
+      : "/api/trips") + path,
+    {
+      method,
+      signal,
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+        "X-Voyage-CSRF": "1",
+        ...(method === "POST" &&
+          (path.endsWith("/expenses") ||
+            path.endsWith("/settlements") ||
+            /\/(items|notes|checklists)$/.test(path)) &&
+          body &&
+          "id" in body && { "Idempotency-Key": String(body.id) }),
+        ...(version && { "If-Match": '"' + version + '"' }),
+        ...(undo && { "X-Voyage-Undo-Dates": "1" }),
+      },
+      body: body ? JSON.stringify(body) : undefined,
     },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  );
   if (response.status === 204) return undefined as T;
   const result = await response.json().catch(() => null);
   if (!response.ok)
@@ -143,7 +151,10 @@ export function Workspace({
   const [notice, setNotice] = useState("");
   const [view, setView] = useState<View | null>(null);
   const [edit, setEdit] = useState<Trip | boolean>(false);
-  const [planning, setPlanning] = useState<boolean | "expenses">(false);
+  const [hint, signal] = useState(0);
+  const [planning, setPlanning] = useState<boolean | "expenses" | "notes">(
+    false,
+  );
   const [grid, setGrid] = useState(false);
   const [revision, reload] = useState(0);
   const [undo, setUndo] = useState<Trip | null>(null);
@@ -342,7 +353,7 @@ export function Workspace({
   const id = trip?.id;
   const membershipId = view?.members.find((m) => m.userId === userId)?.id;
   useEffect(() => {
-    if (!id || !online) return;
+    if (!online) return;
     const socket = io(realtime + "/realtime", {
       auth: { token, deviceId: crypto.randomUUID() },
       transports: ["websocket", "polling"],
@@ -350,7 +361,9 @@ export function Workspace({
       reconnectionDelayMax: 30000,
     });
     let seq = -1;
+    socket.on("notification.new", () => signal((n) => n + 1));
     function join() {
+      if (!id) return;
       socket.emit(
         "trip:join",
         { tripId: id },
@@ -370,7 +383,7 @@ export function Workspace({
         expire();
     });
     socket.on("settlement.changed", (event) => {
-      if (event.tripId === id)
+      if (id && event.tripId === id)
         setNotice(
           event.status === "pending"
             ? "Payment awaiting your review."
@@ -378,13 +391,13 @@ export function Workspace({
         );
     });
     socket.on("trip.changed", (event) => {
-      if (event.tripId === id && event.seq > seq) {
+      if (id && event.tripId === id && event.seq > seq) {
         seq = event.seq;
         void refresh(id);
       }
     });
     socket.on("member.changed", (event) => {
-      if (event.tripId === id) {
+      if (id && event.tripId === id) {
         // A newly created trip also emits a join for its owner.
         if (event.change === "joined" && event.memberId !== membershipId)
           setNotice("A member joined the trip.");
@@ -392,10 +405,10 @@ export function Workspace({
       }
     });
     socket.on("access.revoked", (event) => {
-      if (event.tripId === id) revoked(id);
+      if (id && event.tripId === id) revoked(id);
     });
     const poll = setInterval(() => {
-      if (!document.hidden) void refresh(id);
+      if (id && !document.hidden) void refresh(id);
     }, 60000);
     return () => {
       clearInterval(poll);
@@ -473,6 +486,13 @@ export function Workspace({
             )
           )}
         </div>
+        <Notifications
+          key={userId}
+          api={api}
+          token={token}
+          online={online}
+          revision={hint}
+        />
         {invite && (
           <Invitation
             key={invite}
@@ -531,8 +551,23 @@ export function Workspace({
               >
                 Expenses
               </button>
+              <button
+                aria-pressed={planning === "notes"}
+                onClick={() => setPlanning("notes")}
+              >
+                Notes &amp; lists
+              </button>
             </nav>
-            {planning === "expenses" ? (
+            {planning === "notes" ? (
+              <Notebook
+                key={trip.id}
+                trip={trip}
+                api={api}
+                people={view.members}
+                online={online}
+                token={token}
+              />
+            ) : planning === "expenses" ? (
               <Ledger
                 key={trip.id}
                 trip={trip}

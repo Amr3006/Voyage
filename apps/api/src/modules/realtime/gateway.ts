@@ -172,6 +172,24 @@ export class Gateway {
   private async relay() {
     const ns = this.server!.of("/realtime");
     await this.db.transaction(async (db) => {
+      const hints = await db.query(
+        "SELECT id FROM outbox_events WHERE processed_at IS NULL AND event_type='notification.new' ORDER BY id LIMIT 500 FOR UPDATE SKIP LOCKED",
+      );
+      if (hints.rowCount) {
+        const ids = hints.rows.map((h) => h.id);
+        const events = await db.query(
+          `SELECT n.id,n.type,n.trip_id AS "tripId",n.created_at AS "createdAt",n.user_id,r.family_id FROM notifications n JOIN refresh_tokens r ON r.user_id=n.user_id AND r.revoked_at IS NULL AND r.rotated_at IS NULL AND r.expires_at>now() WHERE n.event_id=ANY($1::bigint[])`,
+          [ids],
+        );
+        for (const { user_id, family_id, ...hint } of events.rows)
+          for (const socket of ns.sockets.values())
+            if (socket.data.user === user_id && socket.data.sid === family_id)
+              socket.emit("notification.new", hint);
+        await db.query(
+          "UPDATE outbox_events SET processed_at=now() WHERE id=ANY($1::bigint[])",
+          [ids],
+        );
+      }
       const { rows } = await db.query(
         "SELECT id,aggregate_id,payload FROM outbox_events WHERE processed_at IS NULL AND event_type='trip.changed' ORDER BY id LIMIT 500 FOR UPDATE SKIP LOCKED",
       );

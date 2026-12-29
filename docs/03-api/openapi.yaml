@@ -4248,6 +4248,9 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Notification'
+                  unreadCount:
+                    type: integer
+                    minimum: 0
                   page:
                     $ref: '#/components/schemas/PageMeta'
         '401':

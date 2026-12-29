@@ -33,7 +33,7 @@ async function user(db: PoolClient, id: string) {
   } = await db.query(
     "SELECT " +
       fields +
-      " FROM users WHERE id=$1 AND status IN ('active','pending_deletion') FOR UPDATE",
+      " FROM users WHERE id=$1 AND status IN ('active','pending_deletion') FOR NO KEY UPDATE",
     [id],
   );
   if (!row) throw unauthorized();

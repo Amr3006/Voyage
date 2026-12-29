@@ -8,7 +8,7 @@ export function exportQueue(db: Database, user: string) {
     sql`PRAGMA user_version`,
   );
   if (
-    ![1, 2, 3, 4].includes(v) ||
+    ![1, 2, 3, 4, 5].includes(v) ||
     !db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length
   )
     throw Error("Cannot verify local account");
@@ -36,6 +36,9 @@ export function importQueue(
           "saved_place",
           "settlement",
           "expense",
+          "note",
+          "checklist",
+          "checklist_item",
           "itinerary_item",
         ].includes(String(row.entity_type))
       )
@@ -67,7 +70,7 @@ export function importQueue(
             ? sql.raw("trip")
             : row.entity_type === "saved_place"
               ? sql.raw("saved_place")
-              : sql.raw("itinerary_item");
+              : sql.raw(String(row.entity_type));
         const body = {
           ...patch,
           id: row.entity_id,

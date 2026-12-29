@@ -1,3 +1,4 @@
+import { summary as routeSummary, type Mode } from "../../../packages/planning";
 import { useEffect, useState, useMemo, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -215,6 +216,7 @@ export function Planner({
       controller.abort();
     };
   }, [query, token, online, center]);
+  const [mode, setMode] = useState<Mode>("walking");
   const pins = useMemo(() => {
     const list: Pin[] = [];
     items
@@ -545,7 +547,29 @@ export function Planner({
             <a className="plan-jump" href="#day-stops">
               Back to stops ↑
             </a>
+            {day && (
+              <>
+                <label>
+                  Route mode
+                  <select
+                    value={mode}
+                    onChange={(e) => setMode(e.target.value as Mode)}
+                  >
+                    {["walking", "cycling", "driving"].map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </label>
+                <p role="status">
+                  {routeSummary(
+                    pins.filter((p) => p.number),
+                    mode,
+                  )}
+                </p>
+              </>
+            )}
             <PlanMap
+              dayRoute={!!day}
               center={center}
               pins={pins}
               selected={selection}

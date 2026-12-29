@@ -87,12 +87,14 @@ function labels(map: Atlas, pins: () => Pin[]) {
 }
 export default function PlanMap({
   pins,
+  dayRoute,
   selected,
   onSelect,
   onPoint,
   center,
 }: {
   pins: Pin[];
+  dayRoute?: boolean;
   selected: string;
   onSelect: (id: string) => void;
   onPoint?: (point: Point) => void;
@@ -204,6 +206,40 @@ export default function PlanMap({
   const signature = JSON.stringify(
     pins.map((p) => [p.id, p.lat, p.lng, p.number, p.name]),
   );
+  useEffect(() => {
+    if (!map) return;
+    const draw = () => {
+      if (map.getLayer("day-route")) map.removeLayer("day-route");
+      if (map.getSource("day-route")) map.removeSource("day-route");
+      const coordinates = pins
+        .filter((p) => p.number)
+        .map((p) => [p.lng, p.lat]);
+      if (!dayRoute || coordinates.length < 2) return;
+      map.addSource("day-route", {
+        type: "geojson",
+        data: {
+          type: "Feature",
+          properties: {},
+          geometry: { type: "LineString", coordinates },
+        },
+      });
+      map.addLayer({
+        id: "day-route",
+        type: "line",
+        source: "day-route",
+        paint: {
+          "line-color": tokens.color.light.primary,
+          "line-width": 4,
+          "line-dasharray": [2, 1],
+        },
+      });
+    };
+    if (map.isStyleLoaded()) draw();
+    else map.once("idle", draw);
+    return () => {
+      map.off("idle", draw);
+    };
+  }, [pins, dayRoute, map]);
   const reset = useEffectEvent(fit);
   useEffect(() => {
     reset();

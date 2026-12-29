@@ -65,6 +65,7 @@ export async function eraseDue(db: PoolClient) {
       await record(db, member.trip_id, id, "member", member.id, true);
     for (const table of [
       "auth_tokens",
+      "notifications",
       "auth_identities",
       "refresh_tokens",
       "devices",

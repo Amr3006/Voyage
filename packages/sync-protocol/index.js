@@ -6,6 +6,7 @@ const groups = [
 ];
 const manual = new Set([
   "notes",
+  "body",
   "note",
   "description",
   "baseCurrency",

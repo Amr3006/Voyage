@@ -1,3 +1,4 @@
+import { route } from "../../../../../packages/planning";
 import {
   Controller,
   Get,
@@ -25,6 +26,31 @@ export class PlannerController {
     private sessions: Sessions,
     private mutations: MutationService,
   ) {}
+  @Get("itinerary/days/:date/route")
+  routeDay(@Req() r: Request) {
+    return this.sessions.authorized(
+      r.headers.authorization,
+      async (db, user) => {
+        const trip = await read(
+          db,
+          user,
+          z.uuid().parse(r.params.trip),
+          "trip.read",
+          true,
+        );
+        const day = z.iso.date().parse(r.params.date);
+        const mode = z
+          .enum(["walking", "cycling", "driving"])
+          .default("walking")
+          .parse(r.query.mode);
+        const points = await db.query(
+          "SELECT lat,lng FROM itinerary_items WHERE trip_id=$1 AND day_date=$2 AND lat IS NOT NULL AND deleted_at IS NULL ORDER BY position,id",
+          [trip.id, day],
+        );
+        return route(points.rows, mode);
+      },
+    );
+  }
   @Get("itinerary-items")
   items(@Req() r: Request) {
     return this.sessions.authorized(r.headers.authorization, async (db, user) =>

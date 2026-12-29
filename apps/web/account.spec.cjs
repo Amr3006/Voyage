@@ -397,6 +397,11 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a t
     await click(page, "Record payment");
     await page.getByLabel("Payment amount").fill("1");
     await click(page, "Save payment");
+    const inbox=other.getByRole("button",{name:/Notifications · [1-9]/});
+    await inbox.click();
+    await expect(other.getByText(/settlement requested/)).toBeVisible();
+    await click(other,"Mark all as read");
+    await other.getByRole("button",{name:/Notifications · 0 unread/}).click();
     await expect(
       other.getByRole("button", { name: "Confirm receipt" }),
     ).toBeVisible();
@@ -576,6 +581,23 @@ test("TC-TRP-003.3 TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-00
       .getByRole("button", { name: new RegExp(trip.title) })
       .first()
       .click();
+    await btn("Notes & lists").click();
+    await page.getByLabel("Note title").fill("Trail guide");
+    await page
+      .getByLabel(/Markdown/)
+      .fill("**Pack** <script>window.invalid=true</script>");
+    await btn("Add note").click();
+    await expect(page.getByText("Pack", { exact: true })).toBeVisible();
+    await expect(page.locator(".ledger script")).toHaveCount(0);
+    await btn("Pin").click();
+    await expect(btn("Unpin")).toBeVisible();
+    await page.getByLabel("List title").fill("Kit");
+    await btn("Create checklist").click();
+    await page.getByLabel("New item").fill("Boots");
+    await btn("Add item").click();
+    await page.getByRole("checkbox", { name: "Boots" }).check();
+    await expect(page.getByText("1 of 1 packed or done")).toBeVisible();
+    await audit();
     await btn("Expenses").click();
     await btn("Add expense").click();
     await page.getByLabel("Expense title").fill("Taxi");
@@ -637,6 +659,8 @@ test("TC-TRP-003.3 TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-00
     await expect(page.getByText("Time overlap")).toHaveCount(2);
     await expect(btn("Fit map")).toBeVisible({ timeout: 10000 });
     await expect(page.locator(".pin")).toHaveCount(6);
+    await page.getByLabel("Route mode").selectOption("cycling");
+    await expect(page.getByText(/Straight-line estimate/)).toBeVisible();
     await page.screenshot({ path: "test-results/planner.png", fullPage: true });
     await btn("Stop 2 · Terraces").click();
     await expect(btn("2. Terraces")).toBeFocused();

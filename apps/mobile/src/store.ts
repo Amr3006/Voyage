@@ -1,3 +1,4 @@
+import type { Entry, EntryKind } from "../../../packages/planning";
 import { byPosition, projectedMove } from "./order.ts";
 import { paymentActions } from "@voyage/permissions";
 import type { Settlement, Decision } from "@voyage/money";
@@ -61,6 +62,9 @@ export type Snapshot = {
   places: Place[];
 };
 const tables = {
+  note: sql.raw("note"),
+  checklist: sql.raw("checklist"),
+  checklist_item: sql.raw("checklist_item"),
   settlement: sql.raw("settlement"),
   expense: sql.raw("expense"),
   trip: sql.raw("trip"),
@@ -121,7 +125,7 @@ export function openStore(
     const [{ user_version: v }] = db.all<{ user_version: number }>(
       sql`PRAGMA user_version`,
     );
-    if (v > 4) throw Error("Newer local database");
+    if (v > 5) throw Error("Newer local database");
     if (!v) {
       for (const table of Object.values(tables))
         db.run(
@@ -166,6 +170,18 @@ export function openStore(
       );
       db.run(sql`DELETE FROM sync_cursor`);
       db.run(sql`PRAGMA user_version=4`);
+    }
+    if (v < 5) {
+      for (const table of [
+        tables.note,
+        tables.checklist,
+        tables.checklist_item,
+      ])
+        db.run(
+          sql`CREATE TABLE IF NOT EXISTS ${table}(trip_id TEXT NOT NULL,id TEXT NOT NULL,version INTEGER NOT NULL,deleted_at TEXT,body TEXT NOT NULL,PRIMARY KEY(trip_id,id))`,
+        );
+      db.run(sql`DELETE FROM sync_cursor`);
+      db.run(sql`PRAGMA user_version=5`);
     }
     db.run(sql`UPDATE outbox SET status='queued' WHERE status='inflight'`);
     if (!db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length)
@@ -285,6 +301,88 @@ export function openStore(
     )[0];
   }
   return {
+    notebook(trip: string) {
+      const sorted = (a: Entry, b: Entry) =>
+        (a.position ?? a.id) < (b.position ?? b.id) ? -1 : 1;
+      const items = rows<Entry>("checklist_item", trip).sort(sorted);
+      return {
+        notes: rows<Entry>("note", trip).sort(
+          (a, b) => Number(!!b.pinned) - Number(!!a.pinned),
+        ),
+        lists: rows<Entry>("checklist", trip)
+          .sort(sorted)
+          .map((l) => ({
+            ...l,
+            items: items.filter((i) => i.checklistId === l.id),
+          })),
+      };
+    },
+    saveEntry(
+      trip: string,
+      kind: EntryKind,
+      patch: Partial<Entry> | null,
+      old?: Entry,
+    ) {
+      return atomic(() => {
+        writable(trip);
+        if (
+          (patch?.title !== undefined &&
+            (!patch.title.trim() || patch.title.length > 160)) ||
+          (patch?.text !== undefined &&
+            (!patch.text.trim() || patch.text.length > 300)) ||
+          (patch?.body?.length ?? 0) > 50000
+        )
+          throw Error("Check the title, item or note length.");
+        if (
+          patch?.assigneeMemberId &&
+          !rows<Member>("member", trip, patch.assigneeMemberId)[0]?.version
+        )
+          throw Error("Choose a synced member.");
+        if (
+          kind === "checklist_item" &&
+          !old &&
+          !rows("checklist", trip, patch?.checklistId).length
+        )
+          throw Error("List unavailable.");
+        const id = old?.id ?? uuid();
+        const current = rows<Entry>(kind, trip, id)[0];
+        if (old && (!current || current.version !== old.version))
+          throw Error("Changed remotely. Reopen the entry.");
+        const row = {
+          ...current,
+          ...patch,
+          id,
+          version: current?.version ?? 0,
+          deletedAt: patch ? null : new Date().toISOString(),
+        };
+        if (old && current?.pending) {
+          const prior = db.all<{ patch: string; op_id: string }>(
+            sql`SELECT patch,op_id FROM outbox WHERE trip_id=${trip} AND entity_id=${id} AND entity_type=${kind} AND status='queued' AND attempts=0 AND action IN ('create','update')`,
+          )[0];
+          if (!prior || !patch)
+            throw Error("Sync pending changes before continuing.");
+          db.run(
+            sql`UPDATE outbox SET patch=${JSON.stringify({ ...JSON.parse(prior.patch), ...patch })} WHERE op_id=${prior.op_id}`,
+          );
+          put(kind, trip, row);
+        } else {
+          if (old && (!current?.version || "awaitingPull" in current))
+            throw Error("Sync before editing.");
+          enqueue(
+            trip,
+            kind,
+            row,
+            patch ?? {},
+            !old ? "create" : patch ? "update" : "delete",
+          );
+          if (!patch)
+            db.run(
+              sql`UPDATE outbox SET patch=NULL WHERE trip_id=${trip} AND entity_id=${id} AND entity_type=${kind} AND action='delete'`,
+            );
+        }
+        return id;
+      });
+    },
     settlements,
     pay,
     decide,

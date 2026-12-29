@@ -1,3 +1,4 @@
+import { notify } from "../../platform/notify";
 import {
   Controller,
   Get,
@@ -162,6 +163,14 @@ SELECT $1,$2,'email',$3,$4,$5,now()+$6*interval '1 day',$7,id FROM trip_members 
               "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id) VALUES($1,$2,'invitation.create','invitation',$3)",
               [id, user, invitation],
             );
+            await notify(
+              db,
+              id,
+              user,
+              "invitation_received",
+              undefined,
+              input.email,
+            );
             return (await invitations(db, id)).find((i) => i.id === invitation);
           },
         );
@@ -295,6 +304,7 @@ SELECT $1,$2,'email',$3,$4,$5,now()+$6*interval '1 day',$7,id FROM trip_members 
             [invite.id, user],
           );
           await record(db, trip.id, user, "member", id);
+          await notify(db, trip.id, user, "member_joined");
           return {
             trip: await read(db, user, trip.id),
             member: (await members(db, user, trip.id)).data.find(
@@ -369,6 +379,18 @@ field_clocks=field_clocks||jsonb_build_object(CASE WHEN $2 IS NULL THEN 'deleted
             [id, user, "member." + action, mid, next ? { role: next } : {}],
           );
           await record(db, id, user, "member", mid, !next);
+          if (!next)
+            await db.query(
+              "DELETE FROM notifications WHERE trip_id=$1 AND user_id=(SELECT user_id FROM trip_members WHERE id=$2)",
+              [id, mid],
+            );
+          await notify(
+            db,
+            id,
+            user,
+            next ? "role_changed" : "member_removed",
+            next ? mid : undefined,
+          );
         }
         if (action === "role") {
           const tag = req.get("If-Match");

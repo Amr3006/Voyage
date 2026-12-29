@@ -17,6 +17,9 @@ export type Remote = {
   entities: {
     settlement?: Row[];
     expense?: Row[];
+    note?: Row[];
+    checklist?: Row[];
+    checklist_item?: Row[];
     itinerary_item: Stop[];
     saved_place: Place[];
   };
@@ -85,6 +88,9 @@ export function replica(
         "saved_place",
         "settlement",
         "expense",
+        "note",
+        "checklist",
+        "checklist_item",
         "itinerary_item",
       ].includes(kind)
     )
@@ -116,6 +122,9 @@ export function replica(
       "expense",
       "settlement",
       "sync_cursor",
+      "note",
+      "checklist",
+      "checklist_item",
       ...(all ? ["outbox", "conflict"] : []),
     ])
       db.run(sql`DELETE FROM ${sql.raw(name)} WHERE trip_id=${id}`);
@@ -190,6 +199,22 @@ export function replica(
           put("settlement", id, row);
         for (const e of snap.entities.expense ?? []) put("expense", id, e);
         for (const r of local) put(r.kind, id, JSON.parse(r.body));
+        for (const kind of ["note", "checklist", "checklist_item"] as const) {
+          for (const e of entries())
+            if (
+              e.entity_type === kind &&
+              e.trip_id === id &&
+              e.action === "create" &&
+              ["queued", "inflight"].includes(e.status) &&
+              e.patch
+            )
+              put(kind, id, {
+                ...JSON.parse(e.patch),
+                id: e.entity_id,
+                version: 0,
+              });
+          for (const row of snap.entities[kind] ?? []) put(kind, id, row);
+        }
         put("trip", id, snap.trip);
         for (const m of snap.members) put("member", id, m);
         for (const item of snap.entities.itinerary_item)
@@ -218,6 +243,17 @@ export function replica(
         sql`UPDATE trip SET body=json_set(body,'$.myRole',coalesce((SELECT json_extract(body,'$.role') FROM member WHERE trip_id=${id} AND deleted_at IS NULL AND json_extract(body,'$.userId')=(SELECT user_id FROM sync_state)),'viewer'),'$.memberCount',(SELECT count(*) FROM member WHERE trip_id=${id} AND deleted_at IS NULL)) WHERE trip_id=${id}`,
       );
       for (const e of entries()) {
+        if (
+          e.trip_id === id &&
+          e.status === "queued" &&
+          e.action === "delete" &&
+          ["note", "checklist", "checklist_item"].includes(e.entity_type)
+        ) {
+          db.run(
+            sql`UPDATE ${tableFor(e.entity_type)} SET deleted_at=${e.client_created_at} WHERE trip_id=${id} AND id=${e.entity_id}`,
+          );
+          continue;
+        }
         if (e.entity_type === "settlement") continue;
         if (
           e.trip_id === id &&
@@ -441,6 +477,10 @@ export function replica(
           db.run(sql`DELETE FROM outbox WHERE op_id=${e.op_id}`);
           // An acknowledgement has no projection. Keep the row read-only
           // across restarts until pull supplies the confirmed version.
+          if (["note", "checklist", "checklist_item"].includes(e.entity_type))
+            db.run(
+              sql`UPDATE ${tableFor(e.entity_type)} SET body=json_set(body,'$.awaitingPull',1) WHERE trip_id=${e.trip_id} AND id=${e.entity_id}`,
+            );
           if (e.entity_type === "settlement")
             db.run(
               sql`UPDATE settlement SET body=json_set(body,'$.awaitingPull',1) WHERE trip_id=${e.trip_id} AND id=${e.entity_id}`,

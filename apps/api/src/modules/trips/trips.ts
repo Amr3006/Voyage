@@ -1,3 +1,5 @@
+import { Inbox } from "../notifications/inbox";
+import { Notebook } from "../planner/controller";
 import { Problem } from "../identity/security";
 import { LedgerController } from "../ledger/controller";
 import { PlannerController } from "../itinerary/controller";
@@ -137,6 +139,8 @@ class TripsController {
   exports: [MutationService],
   controllers: [
     Rates,
+    Notebook,
+    Inbox,
     TripsController,
     Collaboration,
     LedgerController,

@@ -1,4 +1,12 @@
 import {
+  progress,
+  markdown,
+  type Inbox,
+  type Entry as PlanEntry,
+  type EntryKind,
+} from "../../../packages/planning";
+import { summary as routeSummary, type Mode } from "../../../packages/planning";
+import {
   decimal,
   suggestions,
   parseAmount,
@@ -211,6 +219,7 @@ function Field({
         testID={
           "field-" + label.split(" · ")[0].replaceAll(" ", "-").toLowerCase()
         }
+        multiline={label.startsWith("Markdown")}
         accessibilityLabel={label}
         keyboardType={
           /^(Payment amount|Amount) ·/.test(label) ? "decimal-pad" : "default"
@@ -1031,6 +1040,251 @@ function ExpenseBook({
   );
 }
 
+function MobileNotebook({
+  trip,
+  store,
+  write,
+  update,
+}: {
+  trip: string;
+  store: Store;
+  write: boolean;
+  update: () => void;
+}) {
+  const { notes, lists } = store.notebook(trip);
+  const people = store.detail(trip).members.filter((m) => m.version > 0);
+  const [draft, set] = useState<PlanEntry>({ id: "", version: 0 }),
+    [title, name] = useState(""),
+    [kind, choose] = useState("packing"),
+    [error, fail] = useState(""),
+    [fields, change] = useState<Record<string, string>>({});
+  function save(
+    type: EntryKind,
+    patch: Partial<PlanEntry> | null,
+    old?: PlanEntry,
+  ) {
+    try {
+      store.saveEntry(trip, type, patch, old);
+      update();
+      fail("");
+      return true;
+    } catch (e) {
+      fail((e as Error).message);
+      return false;
+    }
+  }
+  function remove(type: EntryKind, e: PlanEntry) {
+    Alert.alert("Delete entry?", e.title ?? e.text, [
+      { text: "Cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => save(type, null, e),
+      },
+    ]);
+  }
+  return (
+    <View style={s.card}>
+      <Text accessibilityRole="header" style={s.heading}>
+        Trip notes
+      </Text>
+      {!!error && (
+        <Text accessibilityRole="alert" style={s.pending}>
+          {error}
+        </Text>
+      )}
+      {write && (
+        <>
+          <Field
+            label="Note title"
+            value={draft.title ?? ""}
+            change={(title) => set({ ...draft, title })}
+          />
+          <Field
+            label="Markdown · headings, bold and bullets"
+            value={draft.body ?? ""}
+            change={(body) => set({ ...draft, body })}
+          />
+          <Button
+            label={draft.id ? "Save note" : "Add note"}
+            disabled={!draft.title?.trim()}
+            act={() => {
+              if (
+                save(
+                  "note",
+                  { title: draft.title, body: draft.body ?? "" },
+                  draft.id ? draft : undefined,
+                )
+              )
+                set({ id: "", version: 0 });
+            }}
+          />
+          {!!draft.id && (
+            <Button
+              quiet
+              label="Cancel edit"
+              act={() => set({ id: "", version: 0 })}
+            />
+          )}
+        </>
+      )}
+      {!notes.length && <Text style={s.meta}>No notes yet.</Text>}
+      {notes.map((n) => (
+        <View key={n.id} style={s.inset}>
+          <Text style={s.heading}>
+            {n.pinned ? "Pinned · " : ""}
+            {n.title} {n.pending ? "· Pending" : ""}
+          </Text>
+          {markdown(n.body ?? "").map((line, i) => (
+            <Text style={s.text} key={i}>
+              {line.parts.map((part, j) => (
+                <Text
+                  key={j}
+                  style={part.bold || line.heading ? s.heading : s.text}
+                >
+                  {part.text}
+                </Text>
+              ))}
+            </Text>
+          ))}
+          {write && (
+            <View style={s.row}>
+              <Button
+                quiet
+                label={n.pinned ? "Unpin" : "Pin"}
+                act={() => save("note", { pinned: !n.pinned }, n)}
+              />
+              <Button quiet label="Edit note" act={() => set(n)} />
+              <Button quiet label="Delete note" act={() => remove("note", n)} />
+            </View>
+          )}
+        </View>
+      ))}
+      <Text accessibilityRole="header" style={s.heading}>
+        Checklists
+      </Text>
+      {write && (
+        <>
+          <Field label="List title" value={title} change={name} />
+          <View style={s.row}>
+            {["packing", "todo", "custom"].map((k) => (
+              <Button
+                key={k}
+                selected={kind === k}
+                quiet={kind !== k}
+                label={k}
+                act={() => choose(k)}
+              />
+            ))}
+          </View>
+          <Button
+            label="Create checklist"
+            disabled={!title.trim()}
+            act={() => {
+              if (save("checklist", { title, kind })) name("");
+            }}
+          />
+        </>
+      )}
+      {!lists.length && <Text style={s.meta}>No checklists yet.</Text>}
+      {lists.map((l) => (
+        <View key={l.id} style={s.inset}>
+          <Text style={s.heading}>
+            {l.title} · {l.kind} {l.pending ? "· Pending" : ""}
+          </Text>
+          <Text style={s.meta} accessibilityLiveRegion="polite">
+            {progress(l.items)}
+          </Text>
+          {l.items.map((i) => (
+            <View key={i.id} style={s.card}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{
+                  checked: !!i.isChecked,
+                  disabled: !write,
+                }}
+                disabled={!write}
+                style={{ minHeight: 48, justifyContent: "center" }}
+                onPress={() =>
+                  save("checklist_item", { isChecked: !i.isChecked }, i)
+                }
+              >
+                <Text style={s.text}>
+                  {i.isChecked ? "☑" : "☐"} {i.text}{" "}
+                  {i.pending ? "· Pending" : ""}
+                </Text>
+              </Pressable>
+              <Text style={s.meta}>
+                Assigned to{" "}
+                {i.assigneeMemberId
+                  ? (people.find((p) => p.id === i.assigneeMemberId)
+                      ?.displayName ?? "Former member")
+                  : "nobody"}
+              </Text>
+              {write && (
+                <View style={s.row}>
+                  {people.map((p) => (
+                    <Button
+                      key={p.id}
+                      quiet
+                      label={
+                        p.id === i.assigneeMemberId
+                          ? "Unassign"
+                          : "Assign to " + p.displayName
+                      }
+                      act={() =>
+                        save(
+                          "checklist_item",
+                          {
+                            assigneeMemberId:
+                              p.id === i.assigneeMemberId ? null : p.id,
+                          },
+                          i,
+                        )
+                      }
+                    />
+                  ))}
+                  <Button
+                    quiet
+                    label="Delete item"
+                    act={() => remove("checklist_item", i)}
+                  />
+                </View>
+              )}
+            </View>
+          ))}
+          {write && (
+            <>
+              <Field
+                label="New item"
+                value={fields[l.id] ?? ""}
+                change={(v) => change({ ...fields, [l.id]: v })}
+              />
+              <Button
+                disabled={!fields[l.id]?.trim()}
+                label="Add item"
+                act={() => {
+                  if (
+                    save("checklist_item", {
+                      text: fields[l.id],
+                      checklistId: l.id,
+                    })
+                  )
+                    change({ ...fields, [l.id]: "" });
+                }}
+              />
+              <Button
+                quiet
+                label="Delete checklist"
+                act={() => remove("checklist", l)}
+              />
+            </>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
 function Plan({
   revision,
   store,
@@ -1122,6 +1376,19 @@ function Plan({
         items.findIndex((i) => i.id === source) < items.indexOf(item),
       );
   }
+  const [routeDay, setRouteDay] = useState(""),
+    [mode, setMode] = useState<Mode>("walking");
+  const dates = [
+    ...new Set(
+      items.flatMap((i) => (i.dayDate && i.lat != null ? [i.dayDate] : [])),
+    ),
+  ];
+  const selectedDate = dates.includes(routeDay) ? routeDay : dates[0];
+  const path = items.flatMap((i) =>
+    i.dayDate === selectedDate && i.lat != null && i.lng != null
+      ? [{ ...i, lat: i.lat, lng: i.lng, name: i.title }]
+      : [],
+  );
   const placesTab = tab === "Places";
   const list = useRef<FlatList>(null);
   function reset() {
@@ -1167,7 +1434,7 @@ function Plan({
       scrollEnabled={!holding}
       contentContainerStyle={s.body}
       automaticallyAdjustKeyboardInsets
-      data={placesTab || tab === "Expenses" ? [] : items}
+      data={tab !== "Itinerary" ? [] : items}
       keyExtractor={(i) => i.id}
       ListHeaderComponent={
         <View style={{ gap: 12 }}>
@@ -1217,7 +1484,7 @@ function Plan({
             </Text>
           )}
           <View style={[s.row, { gap: 4 }]}>
-            {["Itinerary", "Places", "Expenses"].map((v) => (
+            {["Itinerary", "Places", "Expenses", "Notes & lists"].map((v) => (
               <Button
                 key={v}
                 label={v}
@@ -1236,7 +1503,34 @@ function Plan({
           </View>
           {placesTab && (
             <>
+              <Text style={s.heading}>Day route · {selectedDate}</Text>
+              <View style={s.row}>
+                {dates.map((d) => (
+                  <Button
+                    key={d}
+                    label={d}
+                    quiet={selectedDate !== d}
+                    act={() => setRouteDay(d)}
+                  />
+                ))}
+              </View>
+              <View style={s.row}>
+                {(["walking", "cycling", "driving"] as const).map((m) => (
+                  <Button
+                    key={m}
+                    label={m}
+                    quiet={mode !== m}
+                    act={() => setMode(m)}
+                  />
+                ))}
+              </View>
+              <Text style={s.meta}>
+                {path.map((p) => p.title).join(" → ")}{" "}
+                {routeSummary(path, mode)}
+              </Text>
               <Atlas
+                key={selectedDate}
+                route={path}
                 places={places}
                 pick={
                   write
@@ -1274,7 +1568,14 @@ function Plan({
               {!!message && <Text style={s.text}>{message}</Text>}
             </>
           )}
-          {ordering ? null : tab === "Expenses" ? (
+          {ordering ? null : tab === "Notes & lists" ? (
+            <MobileNotebook
+              trip={id}
+              write={write}
+              store={store}
+              update={update}
+            />
+          ) : tab === "Expenses" ? (
             <ExpenseBook key={id} store={store} trip={t} update={update} />
           ) : write ? (
             <>
@@ -1508,7 +1809,7 @@ function Decision({
   const field = conflict.conflictingFields[0];
   const text =
     !serverState.deletedAt &&
-    ["title", "description", "notes", "note", "name"].includes(field) &&
+    ["title", "description", "notes", "note", "name", "body"].includes(field) &&
     typeof clientPatch[field] === "string";
   const member = (id: string) =>
     people.find((p) => p.id === id)?.displayName ??
@@ -1603,6 +1904,28 @@ function Journal({
   const { isConnected } = useNetworkState();
   const socket = useRef<Socket | null>(null);
   const [notice, notify] = useState("");
+  const [inbox, setInbox] = useState<Inbox>(),
+    [expandedInbox, expandInbox] = useState(false),
+    [inboxError, inboxFail] = useState(false);
+  async function notices(mark?: string, cursor?: string) {
+    try {
+      if (mark)
+        await auth.authenticated(
+          "notifications/" + mark,
+          mark === "read-all" ? {} : undefined,
+          mark === "read-all" ? "POST" : "PATCH",
+        );
+      const page = await auth.authenticated<Inbox>(
+        "notifications?limit=100" + (cursor ? "&cursor=" + cursor : ""),
+      );
+      setInbox((prev) =>
+        cursor && prev ? { ...page, data: [...prev.data, ...page.data] } : page,
+      );
+      inboxFail(false);
+    } catch {
+      inboxFail(true);
+    }
+  }
   async function privacy(action = "view") {
     if (lock.current) return;
     lock.current = true;
@@ -1678,6 +2001,7 @@ function Journal({
         },
         force,
       );
+      await notices();
       const token = await auth.token();
       if (!socket.current?.connected) {
         socket.current?.disconnect();
@@ -1689,6 +2013,7 @@ function Journal({
           reconnection: false,
         });
         socket.current = live;
+        live.on("notification.new", () => void notices());
         live.on("settlement.changed", (e) =>
           notify(
             e.status === "pending"
@@ -1986,6 +2311,66 @@ function Journal({
             </Text>
             <Button label="New trip" act={() => show("new")} />
           </View>
+          <Button
+            quiet
+            label={"Notifications · " + (inbox?.unreadCount ?? "–") + " unread"}
+            act={() => {
+              if (!expandedInbox && isConnected) void notices();
+              expandInbox(!expandedInbox);
+            }}
+          />
+          {expandedInbox && (
+            <View style={s.card}>
+              {inboxError && (
+                <Text accessibilityRole="alert" style={s.pending}>
+                  Could not load notifications. Reconnect and try again.
+                </Text>
+              )}
+              {!inbox && (
+                <Text style={s.meta}>
+                  {isConnected
+                    ? "Checking…"
+                    : "Reconnect to view notifications."}
+                </Text>
+              )}
+              {inbox && !inbox.data.length && (
+                <Text style={s.text}>No notifications yet.</Text>
+              )}
+              {!!inbox?.unreadCount && (
+                <Button
+                  disabled={!isConnected}
+                  label="Mark all as read"
+                  act={() => void notices("read-all")}
+                />
+              )}
+              {inbox?.data.map((n) => (
+                <View key={n.id} style={s.inset}>
+                  <Text style={s.text}>
+                    {n.type.replaceAll("_", " ")} ·{" "}
+                    {new Date(n.createdAt).toLocaleString()}
+                  </Text>
+                  {!n.readAt && (
+                    <Button
+                      quiet
+                      disabled={!isConnected}
+                      label="Mark as read"
+                      act={() => void notices(n.id)}
+                    />
+                  )}
+                </View>
+              ))}
+              {inbox?.page.nextCursor && (
+                <Button
+                  quiet
+                  disabled={!isConnected}
+                  label="Older notifications"
+                  act={() =>
+                    void notices(undefined, inbox.page.nextCursor ?? undefined)
+                  }
+                />
+              )}
+            </View>
+          )}
           <Text style={s.meta}>YOUR TRIPS · {trips.length}</Text>
           {!trips.length && (
             <>

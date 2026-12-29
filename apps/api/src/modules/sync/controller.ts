@@ -83,6 +83,7 @@ export class SyncController {
         op.entityId,
         op.patch?.itineraryItemId,
         op.patch?.savedPlaceId,
+        op.patch?.checklistId,
         op.patch?.beforeItemId,
         op.patch?.afterItemId,
       ]

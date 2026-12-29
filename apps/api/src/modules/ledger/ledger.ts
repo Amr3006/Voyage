@@ -1,3 +1,4 @@
+import { notify } from "../../platform/notify";
 import { checkLedgerRange } from "./settlements";
 import type { PoolClient } from "pg";
 import { v7 } from "uuid";
@@ -327,6 +328,7 @@ export async function writeExpense(
     "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id,metadata) VALUES($1,$2,$3,'expense',$4,$5)",
     [id, user, "expense." + operation, eid, { version }],
   );
+  if (operation === "create") await notify(db, id, user, "expense_added");
   if (operation === "delete") return { status: 204 };
   const value = await getExpense(db, id, eid);
   if (key)

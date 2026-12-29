@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { notify } from "../../platform/notify";
 import { z } from "zod";
 import { v7 } from "uuid";
 import { paymentActions } from "@voyage/permissions";
@@ -170,6 +171,16 @@ export async function writePayment(
     value.status === "confirmed" || value.status === "rejected"
       ? value.fromMemberId
       : value.toMemberId;
+  if (value.status === "confirmed" || value.status === "pending")
+    await notify(
+      db,
+      id,
+      user,
+      value.status === "confirmed"
+        ? "settlement_confirmed"
+        : "settlement_requested",
+      target,
+    );
   await record(db, id, user, "settlement", eid, false, false, {
     recipient: target,
     status: value.status,

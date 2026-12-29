@@ -16,21 +16,42 @@ const land = feature(
 );
 export function Atlas({
   places,
+  route = [],
   pick,
 }: {
   places: Place[];
+  route?: Place[];
   pick?: (lng: number, lat: number) => void;
 }) {
-  const first = places[0];
+  const first = route[0] ?? places[0];
   const style: StyleSpecification = {
     version: 8,
     sources: {
+      route: {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features:
+            route.length < 2
+              ? []
+              : [
+                  {
+                    type: "Feature",
+                    properties: {},
+                    geometry: {
+                      type: "LineString",
+                      coordinates: route.map((p) => [p.lng, p.lat]),
+                    },
+                  },
+                ],
+        },
+      },
       land: { type: "geojson", data: land },
       pins: {
         type: "geojson",
         data: {
           type: "FeatureCollection",
-          features: places.map((p) => ({
+          features: [...places, ...route].map((p) => ({
             type: "Feature",
             properties: {},
             geometry: { type: "Point", coordinates: [p.lng, p.lat] },
@@ -51,6 +72,16 @@ export function Atlas({
         paint: {
           "fill-color": c.background,
           "fill-outline-color": c.borderStrong,
+        },
+      },
+      {
+        id: "route",
+        type: "line",
+        source: "route",
+        paint: {
+          "line-color": c.primary,
+          "line-width": 4,
+          "line-dasharray": [2, 1],
         },
       },
       {

@@ -1,3 +1,5 @@
+import { notify } from "../../platform/notify";
+import { entry, isEntry } from "../planner/entries";
 import { payment, transition } from "../ledger/settlements";
 import type { PoolClient } from "pg";
 import { v7 } from "uuid";
@@ -155,6 +157,7 @@ export async function replay(
     )
       throw invalid();
     if (
+      !isEntry(entityType) &&
       entityType !== "settlement" &&
       entityType !== "expense" &&
       entityType !== "trip" &&
@@ -166,11 +169,13 @@ export async function replay(
       mergedFields: string[] = [];
     if (baseVersion && trip && entityType !== "settlement") {
       const isTrip = entityType === "trip";
-      const current = isTrip
-        ? trip
-        : entityType === "expense"
-          ? await getExpense(db, tripId, entityId, true)
-          : await getItem(db, tripId, entityId, true);
+      const current = isEntry(entityType)
+        ? await entry(db, tripId, entityType, entityId)
+        : isTrip
+          ? trip
+          : entityType === "expense"
+            ? await getExpense(db, tripId, entityId, true)
+            : await getItem(db, tripId, entityId, true);
       version = current.version;
       if (baseVersion > version) throw new Problem("VERSION_CONFLICT");
       if (
@@ -189,11 +194,13 @@ export async function replay(
         throw new Problem("VERSION_CONFLICT");
       const clocks = (
         await db.query(
-          isTrip
-            ? "SELECT field_clocks FROM trips WHERE id=$1"
-            : entityType === "expense"
-              ? "SELECT field_clocks FROM expenses WHERE id=$1 AND trip_id=$2"
-              : "SELECT field_clocks FROM itinerary_items WHERE id=$1 AND trip_id=$2",
+          isEntry(entityType)
+            ? "SELECT field_clocks FROM planning_entries WHERE id=$1 AND trip_id=$2"
+            : isTrip
+              ? "SELECT field_clocks FROM trips WHERE id=$1"
+              : entityType === "expense"
+                ? "SELECT field_clocks FROM expenses WHERE id=$1 AND trip_id=$2"
+                : "SELECT field_clocks FROM itinerary_items WHERE id=$1 AND trip_id=$2",
           isTrip ? [tripId] : [entityId, tripId],
         )
       ).rows[0].field_clocks;
@@ -206,6 +213,7 @@ export async function replay(
         decision.conflicts.push("deletedAt");
       if (decision.conflicts.length) {
         const conflictId = v7();
+        await notify(db, tripId, user, "conflict_detected");
         await db.query(
           "INSERT INTO sync_conflicts(id,trip_id,entity_type,entity_id,op_id,user_id,base_version,server_state,server_version,client_patch,conflicting_fields) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
           [
@@ -233,7 +241,17 @@ export async function replay(
     }
     const body = action === "create" ? { ...patch, id: entityId } : patch;
     const etag = '"' + version + '"';
-    if (root) {
+    if (isEntry(entityType)) {
+      await service.apply(db, user, {
+        action: "entry",
+        kind: entityType,
+        trip: tripId,
+        operation: action,
+        entity: entityId,
+        etag,
+        body,
+      });
+    } else if (root) {
       const created = await service.apply(db, user, { action: "create", body });
       if (created.replay) throw invalid();
     } else if (entityType === "settlement") {

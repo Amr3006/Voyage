@@ -1,3 +1,4 @@
+import { writeEntry, type EntryCommand, type Entry } from "../planner/entries";
 import {
   writePayment,
   type PaymentCommand,
@@ -175,6 +176,7 @@ async function createTrip(
 
 @Injectable()
 export class MutationService {
+  async apply(db: PoolClient, user: string, cmd: EntryCommand): Promise<Entry>;
   async apply(
     db: PoolClient,
     user: string,
@@ -190,8 +192,9 @@ export class MutationService {
   async apply(
     db: PoolClient,
     user: string,
-    cmd: Command | Plan | LedgerCommand | PaymentCommand,
-  ): Promise<Result | PlanResult | PaymentResult> {
+    cmd: EntryCommand | Command | Plan | LedgerCommand | PaymentCommand,
+  ): Promise<Entry | Result | PlanResult | PaymentResult> {
+    if (cmd.action === "entry") return writeEntry(db, user, cmd);
     if (cmd.action === "settlement") return writePayment(db, user, cmd);
     if (cmd.action === "expense") return writeExpense(db, user, cmd);
     if (cmd.action === "plan") return plan(db, user, cmd);
@@ -257,6 +260,7 @@ export class MutationService {
         }
       }
     } else if (cmd.action === "delete") {
+      await db.query("DELETE FROM notifications WHERE trip_id=$1", [id]);
       await db.query("UPDATE trips SET deleted_at=now() WHERE id=$1", [id]);
       await db.query(
         "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id) VALUES($1,$2,'trip.delete','trip',$1)",
@@ -297,6 +301,9 @@ export class Retention {
   }
   async purge() {
     await this.database.transaction(async (db) => {
+      await db.query(
+        "DELETE FROM notifications WHERE created_at<=now()-interval '180 days' OR read_at<=now()-interval '90 days'",
+      );
       await db.query(
         "DELETE FROM audit_events WHERE created_at <= now()-interval '12 months'",
       );
