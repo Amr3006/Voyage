@@ -1,3 +1,5 @@
+import { client, initial, hint, edits } from "../../../packages/ai/chat";
+import { fetch as nativeFetch } from "expo/fetch";
 import { requireOptionalNativeModule } from "expo";
 import { googleCredential, type GooglePicker } from "../src/google";
 import { settings, disclosure } from "../../../packages/ai";
@@ -1365,13 +1367,253 @@ function MobileNotebook({
     </View>
   );
 }
+function MobileChat({
+  trip,
+  write,
+  sync,
+}: {
+  trip: string;
+  write: boolean;
+  sync: () => void;
+}) {
+  const [state, set] = useState(initial),
+    [text, type] = useState("");
+  const chat = useRef<ReturnType<typeof client> | null>(null);
+  const { isConnected } = useNetworkState();
+  const latest = useRef(sync);
+  useEffect(() => {
+    latest.current = sync;
+  }, [sync]);
+  useEffect(() => {
+    if (!isConnected) return;
+    const session = client(
+      trip,
+      async (path, options) => {
+        const access = await auth.token();
+        const origin =
+          process.env.EXPO_PUBLIC_VOYAGE_API_ORIGIN ?? "http://127.0.0.1:3000";
+        return nativeFetch(origin + "/v1/" + path, {
+          ...options,
+          headers: { ...options.headers, Authorization: "Bearer " + access },
+        });
+      },
+      uuid,
+      set,
+      () => latest.current(),
+    );
+    chat.current = session;
+    void session.open();
+    return () => session.close();
+  }, [trip, isConnected]);
+  if (!isConnected)
+    return (
+      <Text style={s.meta}>
+        Reconnect to use the assistant. Messages and approvals are never queued.
+      </Text>
+    );
+  const { busy, proposal } = state;
+  return (
+    <View style={{ gap: 12 }}>
+      <Text style={s.heading} accessibilityRole="header">
+        Trip assistant
+      </Text>
+      <Text style={s.text}>
+        {hint} {write ? edits : "Read-only access."}
+      </Text>
+      <Button
+        quiet
+        disabled={busy}
+        label={busy ? "Working…" : "Refresh chat"}
+        act={() => void chat.current?.open(state.id)}
+      />
+      {!!state.notice && (
+        <Text accessibilityLiveRegion="polite" style={s.text}>
+          {state.notice}
+        </Text>
+      )}
+      {state.ready && (
+        <>
+          <View style={s.row}>
+            <Button
+              quiet
+              label="New chat"
+              disabled={busy}
+              act={() => void chat.current?.newChat()}
+            />
+            {state.id && (
+              <Button
+                quiet
+                label="Delete chat"
+                disabled={busy}
+                act={() =>
+                  Alert.alert(
+                    "Delete private chat?",
+                    "Its proposals will be removed. Approved edits will remain.",
+                    [
+                      { text: "Cancel", style: "cancel" },
+                      {
+                        text: "Delete",
+                        style: "destructive",
+                        onPress: () => void chat.current?.clear(),
+                      },
+                    ],
+                  )
+                }
+              />
+            )}
+          </View>
+          {state.threads.length > 1 &&
+            state.threads.map((t, i) => (
+              <Button
+                key={t.id}
+                quiet
+                selected={t.id === state.id}
+                label={
+                  "Chat " +
+                  (state.threads.length - i) +
+                  " · " +
+                  new Date(t.updatedAt).toLocaleString()
+                }
+                disabled={busy}
+                act={() => void chat.current?.open(t.id)}
+              />
+            ))}
+          {state.cursor && (
+            <Button
+              quiet
+              label="Earlier messages"
+              disabled={busy}
+              act={() => void chat.current?.older()}
+            />
+          )}
+          {state.messages.map((m) => (
+            <View style={s.inset} key={m.id}>
+              <Text style={s.label}>
+                {m.role === "user" ? "You" : "Voyage"}
+              </Text>
+              {m.content.map((part, i) =>
+                part.type === "text" ? (
+                  <Text key={i} accessibilityLiveRegion="polite" style={s.text}>
+                    {part.text}
+                  </Text>
+                ) : (
+                  <Button
+                    key={i}
+                    quiet
+                    label={"Source [" + i + "] · " + part.label}
+                    act={() =>
+                      Alert.alert(
+                        "Itinerary source",
+                        part.label + " · " + part.id,
+                      )
+                    }
+                  />
+                ),
+              )}
+              {m.proposalId && (
+                <Button
+                  quiet
+                  label="Review proposal"
+                  disabled={busy}
+                  act={() => void chat.current?.review(m.proposalId!)}
+                />
+              )}
+            </View>
+          ))}
+          {!!state.partial && (
+            <Text accessible={false} style={s.text}>
+              {state.partial}
+            </Text>
+          )}
+          {proposal && (
+            <View style={s.inset}>
+              <Text style={s.heading}>
+                Itinerary changes · {proposal.status.replaceAll("_", " ")}
+              </Text>
+              <Text style={s.meta}>
+                Expires {new Date(proposal.expiresAt).toLocaleString()}
+              </Text>
+              {proposal.operations.map((o) => {
+                const label =
+                  (o.command === "item.delete" ? "Deletion · " : "") +
+                  o.rationale +
+                  (o.command === "item.create"
+                    ? " " +
+                      [o.args.title, o.args.dayDate, o.args.startTime].join(" ")
+                    : "");
+                const checked = state.selected.includes(o.opId);
+                return proposal.status === "pending" && write ? (
+                  <Pressable
+                    key={o.opId}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={label}
+                    accessibilityState={{ checked, disabled: busy }}
+                    disabled={busy}
+                    style={{ minHeight: 48, paddingVertical: 12 }}
+                    onPress={() => chat.current?.toggle(o.opId)}
+                  >
+                    <Text style={s.label}>
+                      {checked ? "☑ " : "☐ "}
+                      {label}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <Text key={o.opId} style={s.text}>
+                    {label}
+                  </Text>
+                );
+              })}
+              {proposal.status === "pending" && (
+                <>
+                  <Text style={s.meta}>
+                    Only selected changes will apply. This decision closes the
+                    proposal.
+                  </Text>
+                  {write && (
+                    <Button
+                      label="Approve selected"
+                      disabled={busy || !state.selected.length}
+                      act={() => void chat.current?.decide(false)}
+                    />
+                  )}
+                  <Button
+                    quiet
+                    label="Reject proposal"
+                    disabled={busy}
+                    act={() => void chat.current?.decide(true)}
+                  />
+                </>
+              )}
+            </View>
+          )}
+          <Text style={s.meta}>
+            Private for up to 90 days. Leave out personal and payment details.
+          </Text>
+          {!busy && (
+            <Field label="Message assistant" value={text} change={type} />
+          )}
+          <Button
+            disabled={busy || !text.trim()}
+            label="Send message"
+            act={async () => {
+              if (await chat.current?.send(text.trim())) type("");
+            }}
+          />
+        </>
+      )}
+    </View>
+  );
+}
+
 function Plan({
+  sync,
   revision,
   store,
   id,
   back,
   update,
 }: {
+  sync: () => void;
   revision: number;
   store: Store;
   id: string;
@@ -1564,7 +1806,13 @@ function Plan({
             </Text>
           )}
           <View style={[s.row, { gap: 4 }]}>
-            {["Itinerary", "Places", "Expenses", "Notes & lists"].map((v) => (
+            {[
+              "Itinerary",
+              "Places",
+              "Expenses",
+              "Notes & lists",
+              "Assistant",
+            ].map((v) => (
               <Button
                 key={v}
                 label={v}
@@ -1648,7 +1896,16 @@ function Plan({
               {!!message && <Text style={s.text}>{message}</Text>}
             </>
           )}
-          {ordering ? null : tab === "Notes & lists" ? (
+          {ordering ? null : tab === "Assistant" ? (
+            store.status().count || store.conflicts().length ? (
+              <Text style={s.meta}>
+                Sync pending changes and resolve conflicts before using the
+                assistant.
+              </Text>
+            ) : (
+              <MobileChat trip={id} write={write} sync={sync} />
+            )
+          ) : tab === "Notes & lists" ? (
             <MobileNotebook
               trip={id}
               write={write}
@@ -1720,11 +1977,13 @@ function Plan({
                 {p.pending && <Text style={s.pending}>Pending</Text>}
               </View>
             ))}
-          {tab !== "Expenses" && !(placesTab ? places : items).length && (
-            <Text style={s.text}>
-              {placesTab ? "No saved places yet." : "No stops yet."}
-            </Text>
-          )}
+          {tab !== "Assistant" &&
+            tab !== "Expenses" &&
+            !(placesTab ? places : items).length && (
+              <Text style={s.text}>
+                {placesTab ? "No saved places yet." : "No stops yet."}
+              </Text>
+            )}
         </View>
       }
       renderItem={({ item: i, index }) =>
@@ -2423,6 +2682,8 @@ function Journal({
         <Wizard back={() => show("")} save={(v) => show(store.createTrip(v))} />
       ) : trips.some((t) => t.id === page) ? (
         <Plan
+          key={page}
+          sync={() => void discover(true)}
           revision={revision}
           store={store}
           id={page}

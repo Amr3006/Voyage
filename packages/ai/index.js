@@ -1,5 +1,5 @@
 exports.disclosure =
-  "Optional local AI checks use a simulated provider. This check uses synthetic data. Trip checks can share a note count only. No text, documents or identifiers leave Voyage. Turn AI off at any time without affecting planning.";
+  "Local simulation uses your questions and itinerary titles, dates and times. Private chats are stored for up to 90 days. You can delete them earlier. No external AI receives your data. Turn AI off at any time without affecting planning.";
 exports.settings = async function (send, action) {
   const prefs = "users/me/preferences";
   const { aiEnabled } = await send(

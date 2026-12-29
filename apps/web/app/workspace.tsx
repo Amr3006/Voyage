@@ -1,3 +1,4 @@
+import { Assistant } from "./assistant";
 import { Notebook, Notifications } from "./notebook";
 import { Ledger } from "./ledger";
 import { Planner } from "./planner";
@@ -152,9 +153,9 @@ export function Workspace({
   const [view, setView] = useState<View | null>(null);
   const [edit, setEdit] = useState<Trip | boolean>(false);
   const [hint, signal] = useState(0);
-  const [planning, setPlanning] = useState<boolean | "expenses" | "notes">(
-    false,
-  );
+  const [planning, setPlanning] = useState<
+    boolean | "expenses" | "notes" | "assistant"
+  >(false);
   const [grid, setGrid] = useState(false);
   const [revision, reload] = useState(0);
   const [undo, setUndo] = useState<Trip | null>(null);
@@ -557,8 +558,22 @@ export function Workspace({
               >
                 Notes &amp; lists
               </button>
+              <button
+                aria-pressed={planning === "assistant"}
+                onClick={() => setPlanning("assistant")}
+              >
+                Assistant
+              </button>
             </nav>
-            {planning === "notes" ? (
+            {planning === "assistant" ? (
+              <Assistant
+                key={trip.id}
+                trip={trip.id}
+                write={!trip.archivedAt && trip.myRole !== "viewer"}
+                token={token}
+                online={online}
+              />
+            ) : planning === "notes" ? (
               <Notebook
                 key={trip.id}
                 trip={trip}

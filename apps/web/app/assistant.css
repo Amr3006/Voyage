@@ -1,0 +1,94 @@
+.workspace .trip-tabs {
+  flex-wrap: wrap;
+}
+.assistant {
+  max-width: 48rem;
+  display: grid;
+  gap: 1rem;
+  line-height: 1.55;
+  grid-template-columns: minmax(0, 1fr);
+}
+.assistant header,
+.chat-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.assistant h2,
+.assistant p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.assistant p:empty {
+  display: none;
+}
+.assistant select,
+.assistant textarea {
+  max-width: 100%;
+  display: block;
+  margin-top: 6px;
+  border: 1px solid var(--borderStrong);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.assistant textarea {
+  width: 100%;
+  resize: vertical;
+}
+.assistant button,
+.assistant summary {
+  min-height: 44px;
+  padding: 10px;
+  cursor: pointer;
+}
+.assistant button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.assistant .primary {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+.assistant button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.assistant article,
+.assistant .proposal,
+.assistant form {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  padding: clamp(12px, 3vw, 24px);
+  border-radius: 12px;
+  background: var(--surface);
+  margin-block: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.assistant article:nth-child(odd) {
+  background: var(--surface2);
+}
+.assistant ul {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.assistant li label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+}
+.assistant input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--primary);
+}
