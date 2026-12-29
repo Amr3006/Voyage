@@ -120,10 +120,16 @@ export function expenseActions(
   }
   function change(tripId: string, id: string, restore = false) {
     atomic(() => {
-      writable(tripId);
+      const trip = writable(tripId);
       const e = read(tripId).find((row) => row.id === id);
       if (!e || e.pending || !e.version || !!e.deletedAt !== restore)
         throw Error("Wait for this expense to sync.");
+      if (
+        restore &&
+        e.baseAmount &&
+        e.baseAmount.currency !== trip.baseCurrency
+      )
+        throw Error("The trip currency has changed. Create a new expense.");
       if (!restore) put(tripId, { ...e, deletedAt: new Date().toISOString() });
       else if (e.amount) put(tripId, { ...e, deletedAt: null });
       db.run(

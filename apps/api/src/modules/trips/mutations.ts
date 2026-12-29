@@ -320,6 +320,12 @@ export class Retention {
         "DELETE FROM sync_conflicts WHERE resolved_at<=now()-interval '90 days'",
       );
       await db.query(
+        "DELETE FROM planning_entries WHERE deleted_at<=now()-interval '90 days'",
+      );
+      await db.query(
+        "DELETE FROM outbox_events WHERE event_type='notification.new' AND processed_at<=now()-interval '1 day'",
+      );
+      await db.query(
         "DELETE FROM expenses WHERE deleted_at<=now()-interval '90 days'",
       );
       await db.query(

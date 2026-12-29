@@ -34,6 +34,22 @@ function allocate(amount, weights, ids) {
   for (let i = 0; i < Number(left); i++) ranked[i].share++;
   return rows.map((r) => safe(r.share));
 }
+function quotePath(form) {
+  if (
+    !/^[A-Z]{3}$/.test(form.unit) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(form.expenseDate) ||
+    form.originalCurrency === form.unit
+  )
+    return "";
+  return (
+    "fx/rates?base=" +
+    form.unit +
+    "&quote=" +
+    form.originalCurrency +
+    "&date=" +
+    form.expenseDate
+  );
+}
 function exponent(currency) {
   return new Intl.NumberFormat("en", {
     style: "currency",
@@ -179,6 +195,7 @@ function inputsOf(expense) {
   }));
 }
 module.exports = {
+  quotePath,
   convert,
   allocate,
   split,

@@ -85,7 +85,7 @@ export type LedgerResult = {
 
 const projection = `SELECT e.id,e.trip_id AS "tripId",title,category,
 json_build_object('amountMinor',amount_minor,'currency',currency) AS amount,fx_rate::text AS "fxRate",
-json_build_object('amountMinor',base_amount_minor,'currency',(SELECT base_currency FROM trips WHERE id=e.trip_id)) AS "baseAmount",
+json_build_object('amountMinor',base_amount_minor,'currency',base_currency) AS "baseAmount",
 paid_by_member_id AS "paidByMemberId", expense_date::text AS "expenseDate",split_method AS "splitMethod",
 (SELECT json_agg(json_build_object('memberId',member_id,'shareMinor',share_minor,'baseShareMinor',base_share_minor,'weight',weight) ORDER BY member_id) FROM expense_splits WHERE expense_id=e.id) AS splits,
 notes,itinerary_item_id AS "itineraryItemId",version,created_by AS "createdBy",updated_at AS "updatedAt",deleted_at AS "deletedAt"
@@ -204,6 +204,8 @@ export async function writeExpense(
   const old = input ? undefined : await getExpense(db, id, eid, true);
   if (old) {
     if (operation === "restore") {
+      if (old.baseAmount.currency !== trip.baseCurrency)
+        throw new Problem("CURRENCY_UNSUPPORTED");
       if (
         !old.deletedAt ||
         Date.now() - new Date(old.deletedAt).getTime() > 30 * 86400000
@@ -237,6 +239,8 @@ export async function writeExpense(
         !input)
     )
       throw new Problem("CURRENCY_UNSUPPORTED");
+    if (e.amount.currency !== trip.baseCurrency && !e.fxRate)
+      throw new Problem("FX_RATE_REQUIRED");
     let parts: Split[], baseAmount;
     try {
       ({ splits: parts, baseAmount } = convert(e, trip.baseCurrency));

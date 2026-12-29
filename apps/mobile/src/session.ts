@@ -42,6 +42,12 @@ export async function request<T>(
       throw Error(
         "Transfer ownership of shared trips before deleting your account.",
       );
+    if (
+      res.status === 404 &&
+      method === "PATCH" &&
+      path.startsWith("notifications/")
+    )
+      return undefined as T;
     if (!res.ok) throw Error("Request failed");
     return res.status === 204 ? (undefined as T) : await res.json();
   } finally {

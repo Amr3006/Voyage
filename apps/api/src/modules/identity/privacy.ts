@@ -3,8 +3,14 @@ import { record } from "../../platform/changes";
 import { Problem } from "./security";
 
 async function owned(db: PoolClient, id: string) {
+  // Lock every joined trip before checking ownership. A transfer may have
+  // committed while we waited, so read the role in a fresh statement.
+  await db.query(
+    "SELECT t.id FROM trips t JOIN trip_members m ON m.trip_id=t.id WHERE m.user_id=$1 AND m.deleted_at IS NULL ORDER BY t.id FOR UPDATE OF t",
+    [id],
+  );
   const { rows } = await db.query(
-    "SELECT t.id FROM trips t JOIN trip_members m ON m.trip_id=t.id WHERE m.user_id=$1 AND m.role='owner' AND m.deleted_at IS NULL ORDER BY t.id FOR UPDATE OF t",
+    "SELECT trip_id AS id FROM trip_members WHERE user_id=$1 AND role='owner' AND deleted_at IS NULL",
     [id],
   );
   const ids = rows.map((row) => row.id);
@@ -31,7 +37,7 @@ export async function schedule(db: PoolClient, id: string) {
 
 export async function eraseDue(db: PoolClient) {
   const due = await db.query(
-    "SELECT id,email FROM users WHERE status='pending_deletion' AND deletion_requested_at<=now()-interval '14 days' ORDER BY id FOR UPDATE SKIP LOCKED",
+    "SELECT id,email FROM users WHERE status='pending_deletion' AND deletion_requested_at<=now()-interval '14 days' ORDER BY id FOR NO KEY UPDATE SKIP LOCKED",
   );
   for (const { id, email } of due.rows) {
     const { ids, blocked } = await owned(db, id);
@@ -45,6 +51,11 @@ export async function eraseDue(db: PoolClient) {
       [ids, id],
     );
     await db.query("DELETE FROM trips WHERE id=ANY($1::uuid[])", [ids]);
+    // An inviter may have a cached create response containing this email.
+    await db.query(
+      "DELETE FROM idempotency_keys WHERE path LIKE '/trips/%/invitations' AND lower(response_body->>'email')=lower($1::text)",
+      [email],
+    );
     await db.query(
       "DELETE FROM invitations WHERE email=$1 OR invited_by=$2 OR accepted_by=$2",
       [email, id],
@@ -63,6 +74,10 @@ export async function eraseDue(db: PoolClient) {
     );
     for (const member of active.rows)
       await record(db, member.trip_id, id, "member", member.id, true);
+    await db.query(
+      "DELETE FROM outbox_events WHERE aggregate_type='user' AND aggregate_id=$1",
+      [id],
+    );
     for (const table of [
       "auth_tokens",
       "notifications",

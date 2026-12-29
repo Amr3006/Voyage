@@ -8,7 +8,7 @@ export function exportQueue(db: Database, user: string) {
     sql`PRAGMA user_version`,
   );
   if (
-    ![1, 2, 3, 4, 5].includes(v) ||
+    ![1, 2, 3, 4, 5, 6].includes(v) ||
     !db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length
   )
     throw Error("Cannot verify local account");

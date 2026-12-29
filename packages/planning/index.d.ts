@@ -24,6 +24,8 @@ export type Entry = {
   items?: Entry[];
 };
 export type Notice = {
+  tripId?: string | null;
+  pending?: boolean;
   id: string;
   type: string;
   readAt: string | null;

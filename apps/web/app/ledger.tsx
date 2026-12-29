@@ -5,6 +5,8 @@ import { v7 } from "uuid";
 import {
   decimal,
   expenseForm,
+  quotePath,
+  type Quote,
   expensePatch,
   preview,
   categories,
@@ -120,6 +122,34 @@ export function Ledger({
   }
   const [historyLimit, setHistoryLimit] = useState(25);
   const history = data?.items.filter((e) => !e.deletedAt || write) ?? [];
+  const [suggestion, setSuggestion] = useState<{
+    path: string;
+    message: string;
+  }>();
+  const quote = editor ? quotePath(editor.form) : "";
+  const hint = quote && quote === suggestion?.path ? suggestion.message : "";
+  async function lookup() {
+    setSuggestion({ path: quote, message: "Checking local rates…" });
+    try {
+      const value = await api<Quote>(token, "/" + quote);
+      setSuggestion({
+        path: quote,
+        message:
+          "Suggested rate " +
+          value.rate +
+          " · " +
+          value.source +
+          " · " +
+          value.date +
+          ". Enter the rate to confirm.",
+      });
+    } catch {
+      setSuggestion({
+        path: quote,
+        message: "No suggestion available. Enter a manual rate.",
+      });
+    }
+  }
   const form = editor?.form,
     result =
       form &&
@@ -243,6 +273,20 @@ export function Ledger({
                 />
               </label>
             )}
+            {quote && (
+              <div>
+                <button type="button" disabled={!online} onClick={lookup}>
+                  Check local rate
+                </button>
+                <p role="status">{hint}</p>
+              </div>
+            )}
+            {form.unit !== currency && result?.parts && (
+              <p role="status">
+                Converted total ·{" "}
+                {money(result.parts.reduce((n, p) => n + p.baseShareMinor, 0))}
+              </p>
+            )}
             <label>
               Amount · {form.unit}
               <input
@@ -336,7 +380,7 @@ export function Ledger({
                       {form.splitMethod === "percent"
                         ? "%"
                         : form.splitMethod === "exact"
-                          ? currency
+                          ? form.unit
                           : "Shares"}
                       <input
                         aria-label={displayName + " " + form.splitMethod}

@@ -397,11 +397,13 @@ test("TC-RT-001.1 TC-RT-003.1 TC-MEM-003.1 TC-SET-003.3 two travellers share a t
     await click(page, "Record payment");
     await page.getByLabel("Payment amount").fill("1");
     await click(page, "Save payment");
-    const inbox=other.getByRole("button",{name:/Notifications · [1-9]/});
+    const inbox = other.getByRole("button", { name: /Notifications · [1-9]/ });
     await inbox.click();
     await expect(other.getByText(/settlement requested/)).toBeVisible();
-    await click(other,"Mark all as read");
-    await other.getByRole("button",{name:/Notifications · 0 unread/}).click();
+    await click(other, "Mark all as read");
+    await other
+      .getByRole("button", { name: /Notifications · 0 unread/ })
+      .click();
     await expect(
       other.getByRole("button", { name: "Confirm receipt" }),
     ).toBeVisible();
@@ -601,6 +603,15 @@ test("TC-TRP-003.3 TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-00
     await btn("Expenses").click();
     await btn("Add expense").click();
     await page.getByLabel("Expense title").fill("Taxi");
+    const unit = page.getByLabel("Expense currency");
+    const original = await unit.inputValue();
+    await unit.fill(original === "JPY" ? "USD" : "JPY");
+    await btn("Check local rate").click();
+    await expect(page.getByText(/No suggestion available/)).toBeVisible();
+    await page.getByLabel(/Confirm manual rate/).fill("0.00670000");
+    await page.getByLabel("Amount ·").fill("12000");
+    await expect(page.getByText(/Converted total/)).toBeVisible();
+    await unit.fill(original);
     await page.getByLabel("Amount ·").fill("12");
     const method = page.getByLabel("Split method");
     const splitValue = page.locator(".ledger fieldset input[inputmode]");

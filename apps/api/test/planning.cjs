@@ -39,7 +39,14 @@ module.exports = async ({
     { body: "new" },
     match(1),
   );
-  const push = async (actor, entityType, entityId, patch, baseVersion = 1) =>
+  const push = async (
+    actor,
+    entityType,
+    entityId,
+    patch,
+    baseVersion = 1,
+    action = "update",
+  ) =>
     (
       await request(actor, "sync/push", 200, "POST", {
         deviceId: v7(),
@@ -51,7 +58,7 @@ module.exports = async ({
             entityId,
             baseVersion,
             patch,
-            action: "update",
+            action,
             clientCreatedAt: new Date().toISOString(),
           },
         ],
@@ -64,6 +71,14 @@ module.exports = async ({
   assert.equal(
     (await push(owner, "note", note.id, { pinned: false })).status,
     "applied",
+  );
+  await request(
+    owner,
+    notes + "/" + note.id,
+    409,
+    "PATCH",
+    { body: "stale" },
+    match(1),
   );
   const list = await request(owner, lists, 201, "POST", {
     kind: "packing",
@@ -91,6 +106,39 @@ module.exports = async ({
   await request(owner, lists + "/" + list.id, 204, "DELETE", null, match(1));
   assert.equal((await request(viewer, lists, 200)).data.length, 0);
   await request(owner, notes + "/" + note.id, 204, "DELETE", null, match(3));
+  assert.equal(
+    (await push(owner, "note", note.id, { body: "offline" }, 3)).errorCode,
+    "ENTITY_DELETED",
+  );
+  assert.equal(
+    (await push(owner, "note", note.id, undefined, 4, "restore")).entityVersion,
+    5,
+  );
+  assert.equal(
+    (await push(owner, "note", note.id, { body: "recovered" }, 5)).status,
+    "applied",
+  );
+  await pool.query(
+    "INSERT INTO user_preferences(user_id,notification_prefs) VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE SET notification_prefs=excluded.notification_prefs",
+    [editor.user.id, { mutedTripIds: [id] }],
+  );
+  await request(
+    owner,
+    path + "/members/" + member,
+    200,
+    "PATCH",
+    { role: "viewer" },
+    match(1),
+  );
+  assert.equal(
+    (
+      await pool.query(
+        "SELECT 1 FROM notifications WHERE user_id=$1 AND trip_id=$2",
+        [editor.user.id, id],
+      )
+    ).rowCount,
+    0,
+  );
   const inbox = await request(owner, "notifications?unread=true", 200);
   const event = inbox.data.find(
     (e) => e.tripId === id && e.type === "conflict_detected",

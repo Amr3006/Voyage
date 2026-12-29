@@ -44,7 +44,9 @@ export const operation = z
         : !!o.patch && Object.keys(o.patch).length > 0) &&
       (o.action !== "move" || o.entityType === "itinerary_item") &&
       (o.action !== "restore" ||
-        ["expense", "itinerary_item"].includes(o.entityType)),
+        ["expense", "itinerary_item", "note", "checklist_item"].includes(
+          o.entityType,
+        )),
   )
   .superRefine((o, ctx) => {
     // Reject malformed commands before any operation in the batch commits.

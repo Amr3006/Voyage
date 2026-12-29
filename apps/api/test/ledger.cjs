@@ -11,6 +11,8 @@ module.exports = async function ledger({
   trip,
   match,
 }) {
+  // Isolate the synthetic IP window from the preceding multi-client sync journeys.
+  await pool.query("TRUNCATE identity_limits");
   const id = v7(),
     root = "trips/" + id,
     collection = root + "/expenses";
@@ -292,4 +294,30 @@ module.exports = async function ledger({
     ).baseAmount.amountMinor,
     8400,
   );
+  await request(owner, path + "/" + yen.id, 204, "DELETE", null, match(2));
+  await request(
+    owner,
+    "trips/" + fxTrip,
+    200,
+    "PATCH",
+    { baseCurrency: "EUR" },
+    match(1),
+  );
+  await request(
+    owner,
+    path + "/" + yen.id + "/restore",
+    422,
+    "POST",
+    undefined,
+    match(3),
+  );
+  await pool.query(
+    "INSERT INTO fx_rates VALUES('JPY','USD','2090-03-20',0.0067,'synthetic')",
+  );
+  const quote = await request(
+    owner,
+    "fx/rates?base=JPY&quote=USD&date=2090-03-20",
+    200,
+  );
+  assert.equal(quote.rate, "0.00670000");
 };

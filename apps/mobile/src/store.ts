@@ -1,4 +1,9 @@
-import type { Entry, EntryKind } from "../../../packages/planning";
+import type {
+  Entry,
+  EntryKind,
+  Inbox,
+  Notice,
+} from "../../../packages/planning";
 import { byPosition, projectedMove } from "./order.ts";
 import { paymentActions } from "@voyage/permissions";
 import type { Settlement, Decision } from "@voyage/money";
@@ -125,7 +130,7 @@ export function openStore(
     const [{ user_version: v }] = db.all<{ user_version: number }>(
       sql`PRAGMA user_version`,
     );
-    if (v > 5) throw Error("Newer local database");
+    if (v > 6) throw Error("Newer local database");
     if (!v) {
       for (const table of Object.values(tables))
         db.run(
@@ -183,6 +188,15 @@ export function openStore(
       db.run(sql`DELETE FROM sync_cursor`);
       db.run(sql`PRAGMA user_version=5`);
     }
+    if (v < 6) {
+      db.run(
+        sql`CREATE TABLE IF NOT EXISTS notification(id TEXT PRIMARY KEY,trip_id TEXT,type TEXT NOT NULL,created_at TEXT NOT NULL,read_at TEXT,pending INTEGER NOT NULL DEFAULT 0)`,
+      );
+      db.run(sql`PRAGMA user_version=6`);
+    }
+    db.run(
+      sql`DELETE FROM notification WHERE created_at<=${new Date(Date.now() - 180 * 86400000).toISOString()} OR read_at<=${new Date(Date.now() - 90 * 86400000).toISOString()}`,
+    );
     db.run(sql`UPDATE outbox SET status='queued' WHERE status='inflight'`);
     if (!db.all(sql`SELECT 1 FROM sync_state WHERE user_id=${user}`).length)
       throw Error("Account mismatch");
@@ -301,6 +315,38 @@ export function openStore(
     )[0];
   }
   return {
+    cachedNotices(): Inbox {
+      const data = db.all<Notice>(
+        sql`SELECT id,trip_id AS tripId,type,created_at AS createdAt,read_at AS readAt,pending FROM notification ORDER BY created_at DESC,id DESC`,
+      );
+      return {
+        data,
+        unreadCount: data.filter((n) => !n.readAt).length,
+        page: { nextCursor: null },
+      };
+    },
+    cacheNotices(data: Notice[], append = false) {
+      atomic(() => {
+        if (!append) db.run(sql`DELETE FROM notification WHERE pending=0`);
+        for (const n of data)
+          db.run(
+            sql`INSERT INTO notification(id,trip_id,type,created_at,read_at) VALUES(${n.id},${n.tripId ?? null},${n.type},${n.createdAt},${n.readAt}) ON CONFLICT(id) DO NOTHING`,
+          );
+      });
+    },
+    markNotice(id: string) {
+      db.run(
+        sql`UPDATE notification SET read_at=${new Date().toISOString()},pending=1 WHERE id=${id} AND read_at IS NULL`,
+      );
+    },
+    pendingNotices() {
+      return db.all<{ id: string }>(
+        sql`SELECT id FROM notification WHERE pending=1 ORDER BY created_at`,
+      );
+    },
+    confirmNotice(id: string) {
+      db.run(sql`UPDATE notification SET pending=0 WHERE id=${id}`);
+    },
     notebook(trip: string) {
       const sorted = (a: Entry, b: Entry) =>
         (a.position ?? a.id) < (b.position ?? b.id) ? -1 : 1;

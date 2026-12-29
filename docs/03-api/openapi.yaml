@@ -5035,6 +5035,9 @@ components:
           - $ref: '#/components/schemas/ItineraryItem'
           - $ref: '#/components/schemas/Expense'
           - $ref: '#/components/schemas/Settlement'
+          - $ref: '#/components/schemas/Note'
+          - $ref: '#/components/schemas/Checklist'
+          - $ref: '#/components/schemas/ChecklistItem'
           - type: object
             additionalProperties: false
             required: [blockedByOwnedTrips]
@@ -6410,7 +6413,7 @@ components:
       - lng
     RouteResult:
       type: object
-      description: Routing provider result (cached server-side by waypoint hash).
+      description: Encoded day route. The local adapter provides straight-line estimates, identified in attribution.
       properties:
         mode:
           type: string
@@ -7758,8 +7761,13 @@ components:
       - version
     ChecklistItemCreate:
       type: object
-      description: Add an item.
+      description: Add an item. Sync includes the parent and may coalesce an offline check before dispatch.
       properties:
+        checklistId:
+          type: string
+          format: uuid
+        isChecked:
+          type: boolean
         id:
           type: string
           format: uuid
@@ -7888,12 +7896,14 @@ components:
         - {"properties": {"entityType": {"const": "note"}, "action": {"const": "create"}, "patch": {"$ref": "#/components/schemas/NoteCreate", "minProperties": 1}}, "required": ["patch"]}
         - {"properties": {"entityType": {"const": "note"}, "action": {"const": "update"}, "patch": {"$ref": "#/components/schemas/NoteUpdate", "minProperties": 1}}, "required": ["patch"]}
         - {"properties": {"entityType": {"const": "note"}, "action": {"const": "delete"}}, "not": {"required": ["patch"]}}
+        - {"properties": {"entityType": {"const": "note"}, "action": {"const": "restore"}}, "not": {"required": ["patch"]}}
         - {"properties": {"entityType": {"const": "checklist"}, "action": {"const": "create"}, "patch": {"$ref": "#/components/schemas/ChecklistCreate", "minProperties": 1}}, "required": ["patch"]}
         - {"properties": {"entityType": {"const": "checklist"}, "action": {"const": "update"}, "patch": {"$ref": "#/components/schemas/ChecklistUpdate", "minProperties": 1}}, "required": ["patch"]}
         - {"properties": {"entityType": {"const": "checklist"}, "action": {"const": "delete"}}, "not": {"required": ["patch"]}}
         - {"properties": {"entityType": {"const": "checklist_item"}, "action": {"const": "create"}, "patch": {"$ref": "#/components/schemas/ChecklistItemCreate", "minProperties": 1}}, "required": ["patch"]}
         - {"properties": {"entityType": {"const": "checklist_item"}, "action": {"const": "update"}, "patch": {"$ref": "#/components/schemas/ChecklistItemUpdate", "minProperties": 1}}, "required": ["patch"]}
         - {"properties": {"entityType": {"const": "checklist_item"}, "action": {"const": "delete"}}, "not": {"required": ["patch"]}}
+        - {"properties": {"entityType": {"const": "checklist_item"}, "action": {"const": "restore"}}, "not": {"required": ["patch"]}}
       type: object
       description: One client mutation. opId is the idempotency key; baseVersion is the entity version the client
         last saw.

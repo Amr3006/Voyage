@@ -85,6 +85,7 @@ test(
         "007_settlements",
         "008_fx",
         "009_planning",
+        "010_expense_base",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
@@ -1258,6 +1259,32 @@ test(
               );
             await refresh();
             assert.equal(guest.store.expenses(id).length, 1);
+            const checklistId = store.saveEntry(id, "checklist", {
+              title: "Gear",
+              kind: "packing",
+            });
+            store.saveEntry(id, "checklist_item", {
+              checklistId,
+              text: "Boots",
+            });
+            store.saveEntry(id, "note", { title: "Route", body: "North" });
+            await sync();
+            await refresh();
+            for (const local of [store, guest.store]) {
+              const item = local.notebook(id).lists[0].items[0];
+              local.saveEntry(id, "checklist_item", { isChecked: true }, item);
+            }
+            await Promise.all([sync(), refresh()]);
+            await refresh();
+            await sync();
+            for (const local of [store, guest.store]) {
+              assert.equal(
+                local.notebook(id).lists[0].items[0].isChecked,
+                true,
+              );
+              assert.equal(local.conflicts().length, 0);
+              assert.equal(local.status().count, 0);
+            }
             guest.store.rename(id, stop, "No access");
             await pool.query(
               "UPDATE trip_members SET role='viewer' WHERE id=$1",
@@ -1280,6 +1307,9 @@ test(
               "conflict",
               "outbox",
               "sync_cursor",
+              "note",
+              "checklist",
+              "checklist_item",
             ])
               assert.equal(
                 guest.db

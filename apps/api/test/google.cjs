@@ -69,6 +69,19 @@ module.exports = async function googleChecks(t, call, account, pool, database) {
     idToken: input.idToken.split(".").slice(0, 2).join(".") + ".AAAA",
   });
   assert.equal((await call(path, 409, input)).code, "LINK_REQUIRED");
+  await call(
+    path + "/link",
+    403,
+    await credential({ email: "mismatch@example.test" }),
+    account.accessToken,
+  );
+  await assert.rejects(verify(await credential({ azp: "other" }), keys), {
+    code: "UNAUTHENTICATED",
+  });
+  await assert.rejects(
+    verify(await credential({ aud: ["fixture", "other"] }), keys),
+    { code: "UNAUTHENTICATED" },
+  );
   const linked = await call(path + "/link", 200, input, account.accessToken);
   assert.deepEqual(linked.linkedProviders, ["google"]);
   await call(
@@ -152,6 +165,31 @@ module.exports = async function googleChecks(t, call, account, pool, database) {
     "UPDATE users SET deletion_requested_at=now()-interval '15 days' WHERE id=$1",
     [session.user.id],
   );
+  const late = randomUUID();
+  await pool.query(
+    "INSERT INTO trip_members(id,trip_id,user_id,display_name,role) VALUES($1,$2,$3,'Late','editor')",
+    [late, solo, account.user.id],
+  );
+  await database.transaction(eraseDue);
+  assert.equal(
+    (
+      await pool.query("SELECT 1 FROM devices WHERE user_id=$1", [
+        session.user.id,
+      ])
+    ).rowCount,
+    1,
+  );
+  await pool.query("UPDATE trip_members SET deleted_at=now() WHERE id=$1", [
+    late,
+  ]);
+  await pool.query(
+    "INSERT INTO idempotency_keys(user_id,key,method,path,request_hash,response_status,response_body) VALUES($1,'invite-cache','POST',$2,'synthetic',201,$3)",
+    [
+      account.user.id,
+      "/trips/" + shared + "/invitations",
+      { email: session.user.email },
+    ],
+  );
   await call(deletion, 404, null, session.accessToken, {}, "DELETE");
   await database.transaction(eraseDue);
   assert.equal(
@@ -162,6 +200,14 @@ module.exports = async function googleChecks(t, call, account, pool, database) {
       )
     ).rowCount,
     3,
+  );
+  assert.equal(
+    (
+      await pool.query(
+        "SELECT 1 FROM idempotency_keys WHERE key='invite-cache'",
+      )
+    ).rowCount,
+    0,
   );
   await call("users/me", 401, null, session.accessToken);
   for (const table of [

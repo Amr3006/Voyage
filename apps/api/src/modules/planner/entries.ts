@@ -130,10 +130,26 @@ export async function writeEntry(
     ? (z.uuidv7().optional().parse(raw.id) ?? v7())
     : id.parse(c.entity);
   const old = create ? undefined : await entry(db, trip, kind, key);
-  if (old?.deletedAt) throw new Problem("NOT_FOUND");
+  if (old?.deletedAt && operation !== "restore") throw new Problem("NOT_FOUND");
+  if (operation === "restore") {
+    if (!old?.deletedAt || kind === "checklist") throw new Problem("NOT_FOUND");
+    if (c.etag !== '"' + old.version + '"')
+      throw new Problem("VERSION_CONFLICT");
+    const revived = await db.query(
+      "UPDATE planning_entries e SET deleted_at=NULL,updated_at=now(),version=version+1 WHERE trip_id=$1 AND id=$2 AND deleted_at>now()-interval '30 days' AND (parent_id IS NULL OR EXISTS(SELECT 1 FROM planning_entries p WHERE p.id=e.parent_id AND p.deleted_at IS NULL)) RETURNING id",
+      [trip, key],
+    );
+    if (!revived.rowCount) throw new Problem("NOT_FOUND");
+    await record(db, trip, user, kind, key);
+    return entry(db, trip, kind, key);
+  }
   if (old && !c.etag) throw new Problem("PRECONDITION_REQUIRED");
   if (old && c.etag !== '"' + old.version + '"')
-    throw new Problem("VERSION_CONFLICT", undefined, old);
+    throw new Problem(
+      "VERSION_CONFLICT",
+      undefined,
+      kind === "checklist" ? undefined : old,
+    );
   const parent =
     c.parent ??
     old?.checklistId ??

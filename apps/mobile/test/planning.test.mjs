@@ -85,3 +85,26 @@ test("TC-EXP-003.1 and 2 offline half-even, FX shares and stale base", () => {
   );
   db.close();
 });
+
+test("TC-NTF-001.1 cached reads survive refresh, clear on revocation and never cache payloads", () => {
+  const { store, db } = connect();
+  const notice = {
+    id: "event",
+    tripId: "trip",
+    type: "expense_added",
+    createdAt: new Date().toISOString(),
+    readAt: null,
+    payload: { secret: "not-for-cache" },
+  };
+  store.cacheNotices([notice]);
+  assert.equal(store.cachedNotices().unreadCount, 1);
+  assert.ok(!JSON.stringify(store.cachedNotices()).includes("not-for-cache"));
+  store.markNotice("event");
+  store.cacheNotices([notice]);
+  assert.equal(store.cachedNotices().unreadCount, 0);
+  assert.equal(store.pendingNotices()[0].id, "event");
+  store.apply({ tripId: "trip", revoked: true });
+  assert.equal(store.cachedNotices().data.length, 0);
+  assert.equal(store.pendingNotices().length, 0);
+  db.close();
+});

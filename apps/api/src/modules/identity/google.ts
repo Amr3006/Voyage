@@ -53,7 +53,10 @@ export async function google(raw: unknown, resolver: JWTVerifyGetKey = keys) {
     if (result.status >= 500 || result.status === 429)
       throw new Problem("SERVICE_UNAVAILABLE", 30);
     if (!result.ok) throw unauthorized();
-    token = (await result.json()).id_token;
+    const json = await result.json().catch(() => null);
+    if (typeof json?.id_token !== "string")
+      throw new Problem("SERVICE_UNAVAILABLE", 30);
+    token = json.id_token;
   } else token = input.idToken;
   try {
     const { payload } = await jwtVerify(token, resolver, {
@@ -78,7 +81,14 @@ export async function google(raw: unknown, resolver: JWTVerifyGetKey = keys) {
       platform: input.platform,
       device: input.platform === "web" ? undefined : input.deviceId,
     };
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof TypeError ||
+      (error instanceof Error &&
+        "code" in error &&
+        error.code === "ERR_JWKS_TIMEOUT")
+    )
+      throw new Problem("SERVICE_UNAVAILABLE", 30);
     throw unauthorized();
   }
 }

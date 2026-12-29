@@ -14,6 +14,8 @@ import {
   type Balance,
   type Transfer,
   expenseForm,
+  quotePath,
+  type Quote,
   preview,
   categories,
   methods,
@@ -724,6 +726,34 @@ function ExpenseBook({
       ),
     });
   }
+  const [suggestion, setSuggestion] = useState<{
+    path: string;
+    message: string;
+  }>();
+  const quote = editor ? quotePath(editor.form) : "";
+  const hint = quote && quote === suggestion?.path ? suggestion.message : "";
+  async function lookup() {
+    setSuggestion({ path: quote, message: "Checking local rates…" });
+    try {
+      const value = await auth.authenticated<Quote>(quote);
+      setSuggestion({
+        path: quote,
+        message:
+          "Suggested rate " +
+          value.rate +
+          " · " +
+          value.source +
+          " · " +
+          value.date +
+          ". Enter the rate to confirm.",
+      });
+    } catch {
+      setSuggestion({
+        path: quote,
+        message: "No suggestion available. Enter a manual rate.",
+      });
+    }
+  }
   const form = editor?.form,
     result =
       form &&
@@ -783,6 +813,20 @@ function ExpenseBook({
               value={form.rate}
               change={(rate) => change({ rate })}
             />
+          )}
+          {!!quote && (
+            <>
+              <Button quiet label="Check local rate" act={lookup} />
+              <Text style={s.meta} accessibilityLiveRegion="polite">
+                {hint}
+              </Text>
+            </>
+          )}
+          {form.unit !== currency && !!result?.parts && (
+            <Text style={s.money}>
+              Converted total ·{" "}
+              {money(result.parts.reduce((n, p) => n + p.baseShareMinor, 0))}
+            </Text>
           )}
           <Field
             label={"Amount · " + form.unit}
@@ -866,7 +910,7 @@ function ExpenseBook({
                       displayName +
                       " · " +
                       (form.splitMethod === "exact"
-                        ? currency
+                        ? form.unit
                         : form.splitMethod === "percent"
                           ? "%"
                           : "Shares")
@@ -1904,26 +1948,33 @@ function Journal({
   const { isConnected } = useNetworkState();
   const socket = useRef<Socket | null>(null);
   const [notice, notify] = useState("");
-  const [inbox, setInbox] = useState<Inbox>(),
+  const [inbox, setInbox] = useState<Inbox>(() => store.cachedNotices()),
     [expandedInbox, expandInbox] = useState(false),
     [inboxError, inboxFail] = useState(false);
+  const latestInbox = useRef(0);
   async function notices(mark?: string, cursor?: string) {
+    const ticket = ++latestInbox.current;
     try {
-      if (mark)
-        await auth.authenticated(
-          "notifications/" + mark,
-          mark === "read-all" ? {} : undefined,
-          mark === "read-all" ? "POST" : "PATCH",
-        );
+      if (mark && mark !== "read-all") {
+        store.markNotice(mark);
+        setInbox(store.cachedNotices());
+      }
+      if (!isConnected) return;
+      for (const { id } of store.pendingNotices()) {
+        await auth.authenticated("notifications/" + id, undefined, "PATCH");
+        store.confirmNotice(id);
+      }
+      if (mark === "read-all")
+        await auth.authenticated("notifications/" + mark, {}, "POST");
       const page = await auth.authenticated<Inbox>(
         "notifications?limit=100" + (cursor ? "&cursor=" + cursor : ""),
       );
-      setInbox((prev) =>
-        cursor && prev ? { ...page, data: [...prev.data, ...page.data] } : page,
-      );
+      if (ticket !== latestInbox.current) return;
+      store.cacheNotices(page.data, !!cursor);
+      setInbox(cursor ? { ...page, data: store.cachedNotices().data } : page);
       inboxFail(false);
     } catch {
-      inboxFail(true);
+      if (ticket === latestInbox.current) inboxFail(true);
     }
   }
   async function privacy(action = "view") {
@@ -1994,6 +2045,8 @@ function Journal({
         store,
         (removed) => {
           if (removed) {
+            latestInbox.current++;
+            setInbox(store.cachedNotices());
             show((current) => (current === removed ? "" : current));
             notify("This trip is no longer available.");
           }
@@ -2202,7 +2255,7 @@ function Journal({
                           : e.error_code === "EXPIRED"
                             ? "This edit is over 30 days old. Copy it before discarding."
                             : e.error_code === "ENTITY_DELETED"
-                              ? "This stop was deleted on another device."
+                              ? "This entry was deleted on another device."
                               : e.error_code === "FORBIDDEN"
                                 ? "You no longer have permission to edit."
                                 : "Could not save this change · " +
@@ -2326,6 +2379,11 @@ function Journal({
                   Could not load notifications. Reconnect and try again.
                 </Text>
               )}
+              {!isConnected && (
+                <Text style={s.meta}>
+                  Saved notifications · individual reads sync on reconnect.
+                </Text>
+              )}
               {!inbox && (
                 <Text style={s.meta}>
                   {isConnected
@@ -2349,10 +2407,10 @@ function Journal({
                     {n.type.replaceAll("_", " ")} ·{" "}
                     {new Date(n.createdAt).toLocaleString()}
                   </Text>
+                  {!!n.pending && <Text style={s.meta}>Read · pending</Text>}
                   {!n.readAt && (
                     <Button
                       quiet
-                      disabled={!isConnected}
                       label="Mark as read"
                       act={() => void notices(n.id)}
                     />

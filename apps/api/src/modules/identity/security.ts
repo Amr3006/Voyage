@@ -92,6 +92,7 @@ const catalogue = {
     "This payment is no longer pending or you cannot make that decision.",
   ],
   SPLIT_SUM_MISMATCH: [422, "Check split values and totals."],
+  FX_RATE_REQUIRED: [422, "Confirm an exchange rate for this currency."],
   CURRENCY_UNSUPPORTED: [422, "Check the expense and trip currencies."],
   PROVIDER_UNAVAILABLE: [503, "No local quote. Enter a manual rate."],
   BASE_CURRENCY_LOCKED: [

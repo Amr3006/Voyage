@@ -125,7 +125,7 @@ export function replica(
       "note",
       "checklist",
       "checklist_item",
-      ...(all ? ["outbox", "conflict"] : []),
+      ...(all ? ["outbox", "conflict", "notification"] : []),
     ])
       db.run(sql`DELETE FROM ${sql.raw(name)} WHERE trip_id=${id}`);
   }

@@ -92,6 +92,8 @@ export function expenseForm(
   date: string,
   old?: Expense,
 ): ExpenseForm;
+export function quotePath(form: ExpenseForm): string;
+export type Quote = { rate: string; source: string; date: string };
 export function preview(
   form: ExpenseForm,
   currency: string,
