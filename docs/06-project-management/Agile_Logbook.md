@@ -1,5 +1,11 @@
 # Agile Logbook
 
+## 2026-12-29 · Sprint 9 in progress
+
+The owner authorized S9 after repair and re-audit. Mobile enqueue and snapshot replay now rekey legacy and tied positions in the same transaction. All 32 host tests, mobile type checking and lint passed. Prior R2 release gates remain open.
+
+AUTH-003 and AUTH-005 use Google subject IDs, a nonce and browser PKCE. Matching an existing email prompts explicit linking. USR-004 uses the existing pending-deletion columns and hourly cleanup. AUD-001 extends the existing ledger audit table. No additional migration is needed. Live Google, native provider UI and device checks remain open.
+
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
 46d712b scheduled S8.6. fabb985 added session management, 557cb24 implemented the payee exception and 390328d delivered native reordering, mobile payment decisions and recovery checks. The R2 pilot remains on hold. Review [local evidence](../07-quality-assurance/QA_Audit_Log.md) and outstanding device and operational checks before S9.

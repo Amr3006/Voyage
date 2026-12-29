@@ -437,6 +437,25 @@ test(
             { role: "editor" },
             match(1),
           );
+          // TC-AUD-001.1–2. Failed writes and invitation retries add no records.
+          const audit = await pool.query(
+            "SELECT action,actor_user_id,entity_id,metadata FROM audit_events WHERE trip_id=$1 AND entity_id IN ($2,$3) ORDER BY created_at",
+            [a.id, invite.id, member.id],
+          );
+          assert.deepEqual(audit.rows, [
+            {
+              action: "invitation.create",
+              actor_user_id: owner.user.id,
+              entity_id: invite.id,
+              metadata: {},
+            },
+            {
+              action: "member.role",
+              actor_user_id: owner.user.id,
+              entity_id: member.id,
+              metadata: { role: "editor" },
+            },
+          ]);
           await request(owner, path + "/leave", 409, "POST");
           const transfer = path + "/transfer-ownership";
           await request(owner, transfer, 200, "POST", {

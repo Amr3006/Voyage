@@ -158,6 +158,10 @@ SELECT $1,$2,'email',$3,$4,$5,now()+$6*interval '1 day',$7,id FROM trip_members 
                 user,
               ],
             );
+            await db.query(
+              "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id) VALUES($1,$2,'invitation.create','invitation',$3)",
+              [id, user, invitation],
+            );
             return (await invitations(db, id)).find((i) => i.id === invitation);
           },
         );
@@ -359,6 +363,10 @@ SELECT $1,$2,'email',$3,$4,$5,now()+$6*interval '1 day',$7,id FROM trip_members 
             `UPDATE trip_members SET role=coalesce($2,role),deleted_at=CASE WHEN $2::text IS NULL THEN now() END,updated_at=now(),version=version+1,
 field_clocks=field_clocks||jsonb_build_object(CASE WHEN $2 IS NULL THEN 'deletedAt' ELSE 'role' END,version+1) WHERE id=$1`,
             [mid, next],
+          );
+          await db.query(
+            "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id,metadata) VALUES($1,$2,$3,'member',$4,$5)",
+            [id, user, "member." + action, mid, next ? { role: next } : {}],
           );
           await record(db, id, user, "member", mid, !next);
         }

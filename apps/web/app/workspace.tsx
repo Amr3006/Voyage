@@ -223,6 +223,7 @@ export function Workspace({
     }
   }
   const generation = useRef(0);
+  const deletedTrip = useRef<string | null>(null);
   async function open(id: string, live = false) {
     const request = ++generation.current;
     const [summary, members] = await Promise.all([
@@ -296,6 +297,7 @@ export function Workspace({
     void run(async () => {
       if (kind === "delete") {
         await api(token, path, "DELETE", undefined, trip.version);
+        deletedTrip.current = trip.id;
         back();
         setNotice("Trip deleted.");
         return;
@@ -330,7 +332,8 @@ export function Workspace({
     }
   });
   const revoked = useEffectEvent((id: string) => {
-    if (trip?.id === id) {
+    // A room eviction can arrive after DELETE succeeds but before React commits back().
+    if (trip?.id === id && deletedTrip.current !== id) {
       back();
       setNotice("You no longer have access to this trip.");
     }

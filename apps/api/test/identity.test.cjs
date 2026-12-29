@@ -90,7 +90,10 @@ test(
         );
         const data = raw ? JSON.parse(raw) : {};
         const route =
-          "/" + path.replace(/sessions\/.+/, "sessions/{sessionId}");
+          "/" +
+          path
+            .replace(/(oauth|identities)\/google/, "$1/{provider}")
+            .replace(/sessions\/.+/, "sessions/{sessionId}");
         const expected =
           spec.paths[route][method.toLowerCase()].responses[status];
         assert.ok(expected, route);
@@ -164,6 +167,7 @@ test(
       const verify = { token: messages.pop().token };
       assert.ok((await call("auth/verify-email", 200, verify)).emailVerified);
       await call("auth/verify-email", 422, verify);
+      await require("./google.cjs")(t, call, a, pool, app.get(Database));
       await me({ accessToken: a.accessToken + "bad" }, 401);
       const { createPrivateKey, createPublicKey } = require("node:crypto");
       const { SignJWT, decodeJwt } = require("jose");

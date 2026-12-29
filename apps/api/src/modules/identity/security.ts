@@ -108,6 +108,14 @@ const catalogue = {
   VALIDATION_FAILED: [422, "Check the submitted fields or request a new link."],
   INVALID_CREDENTIALS: [401, "Incorrect email or password."],
   UNAUTHENTICATED: [401, "Please sign in again."],
+  ACCOUNT_DELETION_BLOCKED: [
+    409,
+    "Transfer ownership of shared trips before deleting your account.",
+  ],
+  LINK_REQUIRED: [
+    409,
+    "Sign in with your existing account and link Google from Profile.",
+  ],
   EMAIL_TAKEN: [409, "This email is already registered."],
   RATE_LIMITED: [429, "Too many requests. Please try again later."],
   ENTITY_DELETED: [409, "This entry has been deleted."],

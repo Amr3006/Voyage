@@ -120,6 +120,8 @@ Release labels indicate the earliest available capability. Shared endpoints and 
 
 ## S9 — Google linking, privacy and audit (R3)
 
+In local review. Synthetic Google identity and redirect tests cover the web and API paths. Provider configuration and live device verification remain open. See the [QA log](../07-quality-assurance/QA_Audit_Log.md).
+
 | Story | Title | Size | Priority | Requirement |
 |---|---|---|---|---|
 | US-AUTH-003 | Google sign-in | M | Flagship | FR-AUTH-003 |

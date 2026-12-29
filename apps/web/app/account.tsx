@@ -1,4 +1,5 @@
 "use client";
+import { beginGoogle, finishGoogle } from "./google";
 import { useEffect, useState, type FormEvent } from "react";
 import { Invitation } from "./invitation";
 import { Atlas } from "./atlas";
@@ -65,9 +66,11 @@ async function refresh(): Promise<Session> {
     : run();
 }
 export default function Account({
+  googleId,
   realtime,
   webOrigin,
 }: {
+  googleId?: string;
   realtime: string;
   webOrigin: string;
 }) {
@@ -122,7 +125,32 @@ export default function Account({
           ? "verify"
           : null;
       const page = location.pathname.slice(1);
-      if (action) {
+      const query = new URLSearchParams(location.search);
+      if (query.has("state") && (query.has("code") || query.has("error"))) {
+        try {
+          const { account, body } = finishGoogle(query);
+          if (account) {
+            const current = await refresh();
+            if (current.user.id !== account)
+              throw Error("Sign in to the original account to link Google.");
+            current.user = await request(
+              "auth/oauth/google/link",
+              body,
+              current.accessToken,
+            );
+            setSession(current);
+            openProfile(true);
+          } else {
+            const next = await request("auth/oauth/google", body);
+            setSession(next);
+            setProfile(!!next.user.deletionScheduledFor);
+          }
+          go("profile");
+        } catch (e) {
+          go("login");
+          setError(e instanceof Error ? e.message : "Google sign-in failed.");
+        }
+      } else if (action) {
         setToken(link.get(action) || "");
         history.replaceState(null, "", "/");
         go(action);
@@ -130,8 +158,9 @@ export default function Account({
         go(page);
       } else
         try {
-          setSession(await refresh());
-          setProfile(page === "profile");
+          const current = await refresh();
+          setSession(current);
+          setProfile(page === "profile" || !!current.user.deletionScheduledFor);
           go("profile");
         } catch {
           go("login");
@@ -204,10 +233,12 @@ export default function Account({
     }
     void run(async () => {
       if (mode === "login" || mode === "register") {
-        setSession(
-          await request("auth/" + mode, { ...fields, platform: "web" }),
-        );
-        openProfile(false);
+        const current = await request("auth/" + mode, {
+          ...fields,
+          platform: "web",
+        });
+        setSession(current);
+        openProfile(!!current.user.deletionScheduledFor);
         go("profile");
       } else if (mode === "forgot") {
         await request("auth/password/forgot", fields);
@@ -279,18 +310,126 @@ export default function Account({
       <Profile
         account={session.user}
         security={
-          <Security
-            key={session.user.id}
-            token={session.accessToken}
-            busy={busy}
-            logout={() =>
-              run(async () => {
-                await request("auth/logout-all", {}, session.accessToken);
-                setSession(null);
-                change("login");
-              })
-            }
-          />
+          <>
+            <Security
+              key={session.user.id}
+              token={session.accessToken}
+              busy={busy}
+              logout={() =>
+                run(async () => {
+                  await request("auth/logout-all", {}, session.accessToken);
+                  setSession(null);
+                  change("login");
+                })
+              }
+            />
+            <div className="profile-section security">
+              <h2>Sign-in and privacy</h2>
+              {session.user.linkedProviders.includes("google") ? (
+                session.user.hasPassword ? (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        await request(
+                          "auth/identities/google",
+                          {},
+                          session.accessToken,
+                          "DELETE",
+                        );
+                        setSession({
+                          ...session,
+                          user: await request(
+                            "users/me",
+                            {},
+                            session.accessToken,
+                            "GET",
+                          ),
+                        });
+                      })
+                    }
+                  >
+                    Unlink Google
+                  </button>
+                ) : (
+                  <p>Google is your only sign-in method.</p>
+                )
+              ) : (
+                googleId &&
+                session.user.emailVerified && (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(() => beginGoogle(googleId, session.user.id))
+                    }
+                  >
+                    Link Google
+                  </button>
+                )
+              )}
+              {session.user.deletionScheduledFor ? (
+                <>
+                  <p role="status">
+                    Deletion scheduled for{" "}
+                    {new Date(
+                      session.user.deletionScheduledFor,
+                    ).toLocaleString()}
+                    .
+                  </p>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        const user = await request(
+                          "users/me/deletion",
+                          {},
+                          session.accessToken,
+                          "DELETE",
+                        );
+                        setSession({ ...session, user });
+                      })
+                    }
+                  >
+                    Cancel account deletion
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p>
+                    After 14 days, your account and solo trips will be erased.
+                    Shared contributions will appear under Former member.
+                  </p>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        if (
+                          !window.confirm(
+                            "Schedule account deletion in 14 days?",
+                          )
+                        )
+                          return;
+                        const result = await request(
+                          "users/me/deletion",
+                          {},
+                          session.accessToken,
+                        );
+                        setSession({
+                          ...session,
+                          user: {
+                            ...session.user,
+                            deletionScheduledFor: result.scheduledFor,
+                          },
+                        });
+                      })
+                    }
+                  >
+                    Delete account
+                  </button>
+                </>
+              )}
+            </div>
+          </>
         }
         busy={busy}
         notice={notice}
@@ -404,6 +543,15 @@ export default function Account({
               <span aria-hidden="true">→</span>
             </button>
           </form>
+          {googleId && mode === "login" && (
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => run(() => beginGoogle(googleId))}
+            >
+              Continue with Google
+            </button>
+          )}
           <div className="actions">
             {mode === "login" ? (
               <>

@@ -258,6 +258,10 @@ export class MutationService {
       }
     } else if (cmd.action === "delete") {
       await db.query("UPDATE trips SET deleted_at=now() WHERE id=$1", [id]);
+      await db.query(
+        "INSERT INTO audit_events(trip_id,actor_user_id,action,entity_type,entity_id) VALUES($1,$2,'trip.delete','trip',$1)",
+        [id, user],
+      );
     } else {
       const archive = cmd.action === "archive";
       if (archive === !!trip.archivedAt) return { trip, status: 200 };
@@ -293,6 +297,9 @@ export class Retention {
   }
   async purge() {
     await this.database.transaction(async (db) => {
+      await db.query(
+        "DELETE FROM audit_events WHERE created_at <= now()-interval '12 months'",
+      );
       await db.query(`WITH removed AS (DELETE FROM change_log WHERE created_at <= now()-interval '90 days' RETURNING trip_id,seq)
  UPDATE trips t SET compacted_through_seq=greatest(t.compacted_through_seq,r.seq)
  FROM (SELECT trip_id,max(seq) seq FROM removed GROUP BY trip_id) r WHERE t.id=r.trip_id`);

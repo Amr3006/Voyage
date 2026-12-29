@@ -1,5 +1,11 @@
 # Sprint Planning
 
+## 2026-12-29 · Sprint 9 in progress
+
+The owner authorized S9 after repair and re-audit. Mobile enqueue and snapshot replay now rekey legacy and tied positions in the same transaction. All 32 host tests, mobile type checking and lint passed. Prior R2 release gates remain open.
+
+S9 covers AUD-001 transactional audit history, AUTH-003 Google exchange, AUTH-005 explicit linking and USR-004 account deletion. Use local synthetic identities and disposable databases. Verify redaction, denial paths, cancellation and retention.
+
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
 Local implementation in review. No increase to the 48 stories. Original story assignments stay in the matrix. Acceptance checks for the sprint follow.

@@ -1,3 +1,5 @@
+import type { google } from "./google";
+import { schedule, eraseDue } from "./privacy";
 import { record } from "../../platform/changes";
 import { setTimeout as delay } from "node:timers/promises";
 import { Injectable } from "@nestjs/common";
@@ -22,7 +24,8 @@ import {
 } from "./security";
 
 const fields = `id,email,email_verified_at IS NOT NULL AS "emailVerified",display_name AS "displayName",
- avatar_url AS "avatarUrl",locale,timezone,'[]'::json AS "linkedProviders",
+ avatar_url AS "avatarUrl",locale,timezone,ARRAY(SELECT provider FROM auth_identities WHERE user_id=users.id) AS "linkedProviders",
+ deletion_requested_at+interval '14 days' AS "deletionScheduledFor",
  password_hash IS NOT NULL AS "hasPassword",created_at AS "createdAt"`;
 async function user(db: PoolClient, id: string) {
   const {
@@ -30,7 +33,7 @@ async function user(db: PoolClient, id: string) {
   } = await db.query(
     "SELECT " +
       fields +
-      " FROM users WHERE id=$1 AND status='active' FOR UPDATE",
+      " FROM users WHERE id=$1 AND status IN ('active','pending_deletion') FOR UPDATE",
     [id],
   );
   if (!row) throw unauthorized();
@@ -69,9 +72,100 @@ async function issue(
   };
 }
 
+async function startSession(
+  db: PoolClient,
+  id: string,
+  device: string,
+  platform: string,
+  creating: boolean,
+) {
+  const saved = await db.query(
+    `INSERT INTO devices(id,user_id,platform,last_seen_at) VALUES($1,$2,$3,now())
+ ON CONFLICT(id) DO UPDATE SET last_seen_at=now() WHERE devices.user_id=$2 AND devices.platform=$3`,
+    [device, id, platform],
+  );
+  if (!saved.rowCount) throw invalid();
+  return (await issue(db, id, device, v7(), creating)).body;
+}
+
 @Injectable()
 export class Sessions {
   constructor(readonly database: Database) {}
+  private timer?: NodeJS.Timeout;
+  onModuleInit() {
+    if (!process.env.DATABASE_URL) return;
+    this.timer = setInterval(
+      () =>
+        this.database
+          .transaction(eraseDue)
+          .catch(() => console.error("Account retention unavailable")),
+      3600000,
+    );
+    this.timer.unref();
+  }
+  onModuleDestroy() {
+    clearInterval(this.timer);
+  }
+  deletion(header?: string, cancel = false) {
+    return this.authorized(header, async (db, id) => {
+      if (!cancel) return schedule(db, id);
+      const updated = await db.query(
+        "UPDATE users SET status='active',deletion_requested_at=NULL WHERE id=$1 AND status='pending_deletion'",
+        [id],
+      );
+      if (!updated.rowCount) throw new Problem("NOT_FOUND");
+      return user(db, id);
+    });
+  }
+  unlink(header?: string) {
+    return this.authorized(header, async (db, id) => {
+      if (!(await user(db, id)).hasPassword) throw new Problem("FORBIDDEN");
+      await db.query(
+        "DELETE FROM auth_identities WHERE provider='google' AND user_id=$1",
+        [id],
+      );
+    });
+  }
+  async provider(
+    identity: Awaited<ReturnType<typeof google>>,
+    link?: { header?: string },
+  ) {
+    const { subject, email, platform, device } = identity;
+    async function attach(db: PoolClient, id: string) {
+      const added = await db.query(
+        "INSERT INTO auth_identities(user_id,provider,provider_user_id,email) VALUES($1,'google',$2,$3) ON CONFLICT DO NOTHING",
+        [id, subject, email],
+      );
+      if (!added.rowCount) throw new Problem("EMAIL_TAKEN");
+    }
+    if (link)
+      return this.authorized(link.header, async (db, id) => {
+        const account = await user(db, id);
+        if (!account.emailVerified || account.email.toLowerCase() !== email)
+          throw new Problem("FORBIDDEN");
+        await attach(db, id);
+        return user(db, id);
+      });
+    return this.database.transaction(async (db) => {
+      await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        "google:" + subject,
+      ]);
+      const existing = await db.query(
+        "SELECT user_id FROM auth_identities WHERE provider='google' AND provider_user_id=$1 FOR UPDATE",
+        [subject],
+      );
+      const id = existing.rows[0]?.user_id ?? v7();
+      if (!existing.rowCount) {
+        const created = await db.query(
+          "INSERT INTO users(id,email,email_verified_at,display_name) VALUES($1,$2,now(),'Traveller') ON CONFLICT(email) DO NOTHING",
+          [id, email],
+        );
+        if (!created.rowCount) throw new Problem("LINK_REQUIRED");
+        await attach(db, id);
+      }
+      return startSession(db, id, device ?? v7(), platform, !existing.rowCount);
+    });
+  }
   async authenticate(input: z.infer<typeof login> | z.infer<typeof register>) {
     const result = await this.database.transaction(async (db) => {
       const { email, password, platform } = input;
@@ -114,7 +208,7 @@ export class Sessions {
         );
         if (
           !(await checkPassword(account?.password_hash, password)) ||
-          account?.status !== "active"
+          !["active", "pending_deletion"].includes(account?.status)
         ) {
           await db.query(
             `INSERT INTO identity_limits VALUES($1,1,now()+interval '15 minutes')
@@ -126,13 +220,7 @@ export class Sessions {
         id = account.id;
         await db.query("DELETE FROM identity_limits WHERE bucket=$1", [bucket]);
       }
-      const saved = await db.query(
-        `INSERT INTO devices(id,user_id,platform,last_seen_at) VALUES($1,$2,$3,now())
- ON CONFLICT(id) DO UPDATE SET last_seen_at=now() WHERE devices.user_id=$2 AND devices.platform=$3`,
-        [device, id, platform],
-      );
-      if (!saved.rowCount) throw invalid();
-      return (await issue(db, id, device, v7(), creating)).body;
+      return startSession(db, id, device, platform, creating);
     });
     if ("failedAttempts" in result) {
       // Back off after releasing the connection and account lock.
@@ -276,7 +364,7 @@ export class Sessions {
       const {
         rows: [account],
       } = await db.query(
-        "SELECT id FROM users WHERE email=$1 AND status='active' FOR UPDATE",
+        "SELECT id FROM users WHERE email=$1 AND status IN ('active','pending_deletion') FOR UPDATE",
         [email],
       );
       if (account) await queue(db, account.id, "password_reset");

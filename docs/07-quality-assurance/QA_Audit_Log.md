@@ -286,3 +286,14 @@ The existing restart and snapshot tests use valid fractional keys and pass. Veri
 ### Repair and re-audit
 
 Mobile uses the server's destination-day rekeying rule for invalid, tied or overlong intermediate keys. The host regression verifies one queued move, correct ordering and cursor advancement across replacement snapshots for legacy and tied keys. All 32 mobile host tests, mobile type checking and lint passed. S9 development authorized. Physical device checks remain open.
+
+
+## 2026-12-29 · Sprint 9 local review following 67f5c40
+
+Disposable PostgreSQL 18 on loopback with migrations 001–007. The API build and 24 tests passed with 97.87% compiled line coverage. The Next production build, lint and boundaries, three web unit tests, documentation checks, OpenAPI and 150 JSON examples passed.
+
+- AUTH-003 and AUTH-005 used ephemeral signing keys and local JWKS. Verified issuer, audience, expiry, signature, nonce, unverified email rejection, matching by subject, explicit linking, unlinking and last-method protection. A mocked token endpoint checked the verifier and redirect allow-list. The browser test intercepts the redirect and simulates the session response. Live provider and native sign-in UI remain open.
+- USR-004 verifies a shared owner is blocked, retries retain the deadline, cancellation works, and a backdated account is processed by the same erasure function as the hourly job. Solo trips, credentials and devices were removed. Shared memberships retained their IDs and became Former member. A disabled anonymous user row preserves historical author foreign keys. The test advances database dates. Physical device caches, backups and a real 14-day wait remain unverified.
+- AUD-001 validates transactional actor and target IDs, metadata limited to the new role, and no extra record on invitation retry or failed role change. The retention job removes records after 12 months. Export and AI approval events depend on those future features.
+- Initial failures included an obsolete ledger audit count, the missing blocked-trip shape in Problem.current and a test IP quota exhausted by the additional deletion request. Scoped the assertion to include the removal event, documented the envelope and moved the blocking check to the identity fixture. The first browser run passed eight of nine. A room eviction overwrote the trip deletion success notice, so the client now ignores that late hint for the deleted ID.
+- Rebuilt the app and reran all nine Chromium journeys on a fresh database. All passed including account deletion scheduling, cancellation after reload and simulated Google redirect. The local SMTP fixture still logged a mail queue warning. All three uncached type checks passed. Disposable services stopped.

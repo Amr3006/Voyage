@@ -1,6 +1,6 @@
 # MVP closure audit · 29 December 2026 · S8.6
 
-**Decision — hold R2 pilot acceptance and release.** Local development and synthetic demonstrations can continue. S8.5 remains in review. S9 has no authorization here. S8.6 implemented the two missing workflows. Native sign-off and the release gates below remain open. Public use also depends on privacy and account deletion work outside this scope.
+**Decision — hold R2 pilot acceptance and release.** Local development and synthetic demonstrations can continue. S8.5 remains in review. The owner subsequently authorized S9 development after the mobile repair and re-audit. S8.6 implemented the two missing workflows. Native sign-off and the release gates below remain open. Public use also depends on privacy and account deletion work outside this scope.
 
 ## How to read the results
 

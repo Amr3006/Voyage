@@ -144,6 +144,8 @@ Access: **public** · Success: **200** · Release: R3
 
 ID token signature, iss, aud, exp and nonce are verified against provider JWKS. Never auto-links to an existing password account by email alone (see FR-AUTH-005).
 
+S9 implements Google. Web requests carry `platform: web`, code, PKCE verifier, nonce and the exact configured web origin followed by a slash. Native requests use the ID token, nonce and device ID. Explicit linking requires matching verified addresses.
+
 **Parameters**
 
 | Name | Type | Notes |
@@ -155,11 +157,7 @@ ID token signature, iss, aud, exp and nonce are verified against provider JWKS. 
 ```json
 {
   "idToken": "eyJhbGciOiJSUzI1NiJ9...",
-  "nonce": "3f1a9c",
-  "code": "4/0AbCD",
-  "codeVerifier": "dBjftJeZ4CVP",
-  "redirectUri": "https://app.voyage.app/auth/callback/google",
-  "fullName": "Amr",
+  "nonce": "example-random-nonce-12345",
   "deviceId": "018f3c2a-0000-7000-8000-000000000181",
   "platform": "ios"
 }
@@ -194,6 +192,7 @@ ID token signature, iss, aud, exp and nonce are verified against provider JWKS. 
 
 | Code | HTTP | When |
 |---|---|---|
+| `LINK_REQUIRED` | 409 | Sign in to the existing account and explicitly link Google. |
 | `VALIDATION_FAILED` | 422 | Request body, query or path failed schema or business-rule validation; see errors[]. |
 | `UNAUTHENTICATED` | 401 | Missing, invalid or expired credentials. |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; honour Retry-After. |
@@ -213,11 +212,7 @@ Fails with EMAIL_TAKEN if the provider identity already belongs to another accou
 ```json
 {
   "idToken": "eyJhbGciOiJSUzI1NiJ9...",
-  "nonce": "3f1a9c",
-  "code": "4/0AbCD",
-  "codeVerifier": "dBjftJeZ4CVP",
-  "redirectUri": "https://app.voyage.app/auth/callback/google",
-  "fullName": "Amr",
+  "nonce": "example-random-nonce-12345",
   "deviceId": "018f3c2a-0000-7000-8000-000000000181",
   "platform": "ios"
 }

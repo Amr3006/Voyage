@@ -6,6 +6,10 @@ Run `npm run dev` from the repository root after [one-time setup](docs/08-delive
 
 Under **Your profile → Security**, select **View active sessions**. Revoke a different session or sign out everywhere. Revocation blocks subsequent authorized requests. Reload a second browser to verify sign-out.
 
+**Sprint 9 local review.** Under **Your profile → Sign-in and privacy**, schedule deletion or cancel during the 14-day grace period. Transfer shared trips first. The hourly worker checks ownership again, erases solo trips and credentials, and retains anonymized references for shared records.
+
+Google is optional. For a configured web client, set `GOOGLE_WEB_CLIENT_ID` on both servers and `GOOGLE_WEB_CLIENT_SECRET` on the API. Register the exact web origin with a trailing slash as the redirect URI. A verified password account can link Google from Profile. The API also accepts native credentials with the corresponding `GOOGLE_IOS_CLIENT_ID` or `GOOGLE_ANDROID_CLIENT_ID`. Local tests use synthetic identities.
+
 On mobile, open **Itinerary → Reorder stops**. Hold **Move** and drag onto another visible stop, or tap **Move** to use the buttons or enter a trip date. Clear the date to return a stop to Ideas. Changes queue offline. Viewers may confirm or reject pending payments addressed to them in an active trip. They cannot create or cancel payments.
 
 The sections below describe the wider product roadmap. The current implementation covers email accounts, trip management, email invitations, ownership transfers and live collaboration in an open trip. See the [two-browser demo](docs/08-delivery/Setup_Guide.md#local-collaboration-demo).

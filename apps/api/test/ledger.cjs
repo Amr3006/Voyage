@@ -153,7 +153,11 @@ module.exports = async function ledger({
     "SELECT action FROM audit_events WHERE trip_id=$1",
     [id],
   );
-  assert.equal(audit.rowCount, 7);
+  assert.equal(
+    audit.rows.filter((row) => row.action === "member.remove").length,
+    1,
+  );
+  assert.equal(audit.rowCount, 8);
   // A former payer cannot receive new charges. Explicit reassignment is required.
   await request(owner, url, 422, "PATCH", { notes: "Former payer" }, match(7));
   const reassigned = await request(

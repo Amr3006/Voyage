@@ -120,6 +120,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+        '409':
+          description: LINK_REQUIRED. Sign in and explicitly link the existing account.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -5019,13 +5025,22 @@ components:
       description: RFC 9457 problem+json error envelope used for every non-2xx response.
       properties:
         current:
-          description: Current entity when a conditional mutation conflicts.
+          description: Current entity for a version conflict or owned trips blocking deletion.
           oneOf:
           - $ref: '#/components/schemas/Trip'
           - $ref: '#/components/schemas/Member'
           - $ref: '#/components/schemas/ItineraryItem'
           - $ref: '#/components/schemas/Expense'
           - $ref: '#/components/schemas/Settlement'
+          - type: object
+            additionalProperties: false
+            required: [blockedByOwnedTrips]
+            properties:
+              blockedByOwnedTrips:
+                type: array
+                items:
+                  type: string
+                  format: uuid
         type:
           type: string
           description: URI reference identifying the problem type
@@ -5115,6 +5130,9 @@ components:
       type: object
       description: Authenticated user profile.
       properties:
+        deletionScheduledFor:
+          type: [string, 'null']
+          format: date-time
         id:
           type: string
           format: uuid

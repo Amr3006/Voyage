@@ -1,3 +1,4 @@
+import { google } from "./google";
 import {
   ArgumentsHost,
   Body,
@@ -173,6 +174,41 @@ function refreshInput(req: Request, logout = false) {
 @UseGuards(Limits)
 class IdentityController {
   constructor(private sessions: Sessions) {}
+  @Post("auth/oauth/google")
+  @HttpCode(200)
+  async exchangeGoogle(
+    @Body() raw: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const identity = await google(raw);
+    return respond(
+      res,
+      identity.platform === "web",
+      await this.sessions.provider(identity),
+    );
+  }
+  @Post("auth/oauth/google/link")
+  @HttpCode(200)
+  async linkGoogle(
+    @Body() raw: unknown,
+    @Headers("authorization") header?: string,
+  ) {
+    return this.sessions.provider(await google(raw), { header });
+  }
+  @Delete("auth/identities/google")
+  @HttpCode(204)
+  unlinkGoogle(@Headers("authorization") header?: string) {
+    return this.sessions.unlink(header);
+  }
+  @Post("users/me/deletion")
+  @HttpCode(202)
+  requestDeletion(@Headers("authorization") header?: string) {
+    return this.sessions.deletion(header);
+  }
+  @Delete("users/me/deletion")
+  cancelDeletion(@Headers("authorization") header?: string) {
+    return this.sessions.deletion(header, true);
+  }
   @Post("auth/register")
   async register(
     @Body() raw: unknown,

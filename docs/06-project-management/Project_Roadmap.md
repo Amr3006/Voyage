@@ -1,5 +1,9 @@
 # Project Roadmap
 
+## Sprint 9 · 2026-12-29
+
+Local R3 development started after the S8.6 repair. R2 pilot acceptance remains open.
+
 ## Sprint 8.6 — MVP completion and hardening · 2026-12-29
 
 The R2 pilot gate now follows S8.6. Review the [remaining acceptance checks](../07-quality-assurance/MVP_Closure.md) before starting S9. The R1/R2 scope remains 48 stories.

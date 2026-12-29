@@ -5,6 +5,9 @@ import { Postcard } from "./postcard";
 import "./profile.css";
 
 export type Traveller = {
+  linkedProviders: string[];
+  hasPassword: boolean;
+  deletionScheduledFor?: string | null;
   id: string;
   displayName: string;
   email: string;

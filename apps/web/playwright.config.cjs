@@ -33,6 +33,7 @@ module.exports = defineConfig({
       command: "pnpm exec next start -p 3311",
       url: origin,
       env: {
+        GOOGLE_WEB_CLIENT_ID: "browser-fixture",
         REALTIME_ORIGIN: "http://127.0.0.1:3310",
         WEB_ORIGIN: origin,
         API_ORIGIN: "http://127.0.0.1:3310",
