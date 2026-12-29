@@ -290,3 +290,7 @@ S9 review 2c29ef8 retains native provider and external release gaps. The initial
 ## 2026-12-29 · Sprint 11 implementation plan
 
 After the f48f815 audit and checklist repair, implement AI-001 consent and disclosure on both clients, AI-011 atomic daily limits, global disable and bounded fake failover, then AI-012 strict read-only validation, minimised context and content-free audit. Exercise an authenticated local diagnostic with synthetic fixtures, including concurrent quota use, hostile content and provider failure. Run the full offline regression suite against disposable databases. No assistant, proposals or generation this sprint. Keep earlier pilot and provider gates open.
+
+## 2026-12-29 · Sprint 12 local plan
+
+Build AI-003 scoped itinerary questions, citations, private history and SSE. Build AI-004 deterministic local edit parsing and strict proposal diffs. Build AI-005 selected approval through MutationService with fresh permission and version checks, 24-hour expiry, rejection and safe retries. Align conversation creation with UC-20 and the permission matrix so viewers can ask questions. Keep edits editor-only. Verify API, web and mobile, hostile input, role changes, concurrency, retention, offline absence and existing regressions on disposable local fixtures. Keep AI off by default. Carry forward unresolved release gates. Generation remains S13.
