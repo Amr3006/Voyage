@@ -1,6 +1,6 @@
 import { Payments } from "./payments";
 import type { Settlement } from "@voyage/money";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { v7 } from "uuid";
 import {
   decimal,
@@ -120,6 +120,7 @@ export function Ledger({
       ),
     });
   }
+  const reveal = useRef<string | undefined>(undefined);
   const [historyLimit, setHistoryLimit] = useState(25);
   const history = data?.items.filter((e) => !e.deletedAt || write) ?? [];
   const [suggestion, setSuggestion] = useState<{
@@ -463,7 +464,17 @@ export function Ledger({
           <div>
             {!data.items.some((e) => !e.deletedAt) && <p>No expenses yet.</p>}
             {history.slice(0, historyLimit).map((e) => (
-              <article key={e.id} className="charge" tabIndex={-1}>
+              <article
+                key={e.id}
+                ref={(node) => {
+                  if (node && reveal.current === e.id) {
+                    reveal.current = undefined;
+                    node.focus();
+                  }
+                }}
+                className="charge"
+                tabIndex={-1}
+              >
                 <header>
                   <strong>{e.title}</strong>
                   <b>
@@ -514,14 +525,9 @@ export function Ledger({
             ))}
             {history.length > historyLimit && (
               <button
-                onClick={(event) => {
-                  const list = event.currentTarget.parentElement;
+                onClick={() => {
+                  reveal.current = history[historyLimit]?.id;
                   setHistoryLimit(historyLimit + 25);
-                  requestAnimationFrame(() =>
-                    list
-                      ?.querySelectorAll<HTMLElement>(".charge")
-                      [historyLimit]?.focus(),
-                  );
                 }}
               >
                 Show more expenses

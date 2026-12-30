@@ -86,6 +86,13 @@ test("TC-AI-003.2 TC-AI-004.3 TC-AI-005.1 private streaming and selective review
   await page.getByLabel(/Dates ·/).fill("2090-05-04");
   await page.getByLabel("Pace").selectOption("relaxed");
   await page.getByLabel("Alpine garden").check();
+  const report = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(report.violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
   await click("Generate draft");
   await expect(page.getByText(/Itinerary changes · pending/)).toBeVisible();
   await expect(boxes).toHaveCount(1);

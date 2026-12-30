@@ -642,12 +642,13 @@ test("TC-TRP-003.3 TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-00
     await btn("Overview").click();
     // Exercise progressive disclosure without writing additional expenses.
     const expenseRoute = "**/expenses?limit=100*";
+    const expenseIds = Array.from({ length: 51 }, () => randomUUID());
     await page.route(expenseRoute, async (route) => {
       const response = await route.fetch();
       const body = await response.json();
-      body.data = Array.from({ length: 26 }, (_, index) => ({
+      body.data = expenseIds.map((id, index) => ({
         ...body.data[0],
-        id: randomUUID(),
+        id,
         title: "Journey " + (index + 1),
       }));
       await route.fulfill({ response, json: body });
@@ -655,7 +656,10 @@ test("TC-TRP-003.3 TC-ITN-001.3 TC-ITN-002.3 TC-ITN-003.3 TC-ITN-003.4 TC-ITN-00
     await btn("Expenses").click();
     await expect(page.locator(".charge")).toHaveCount(25);
     await btn("Show more expenses").click();
-    await expect(page.locator(".charge")).toHaveCount(26);
+    await expect(page.locator(".charge")).toHaveCount(50);
+    await expect(page.locator(".charge").nth(25)).toBeFocused();
+    await btn("Show more expenses").click();
+    await expect(page.locator(".charge")).toHaveCount(51);
     await expect(page.locator(".charge").last()).toBeFocused();
     await page.unroute(expenseRoute);
     await btn("Day planner").click();
