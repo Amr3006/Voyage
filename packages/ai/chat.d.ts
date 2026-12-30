@@ -5,7 +5,19 @@ type Operation = {
   rationale: string;
   args: { title?: string; dayDate?: string; startTime?: string };
 };
+export type Draft = {
+  prompt: string;
+  dates: string;
+  pace: string;
+  budgetLevel: string;
+  mode: string;
+  places: string[];
+};
+export const defaults: Draft,
+  options: Record<"pace" | "budgetLevel" | "mode", string[]>,
+  planHint: string;
 export type State = {
+  places?: { id: string; name: string }[];
   id?: string;
   ready: boolean;
   paused: string;
@@ -42,6 +54,8 @@ export function client(
   older: Task;
   newChat: Task;
   clear: Task;
+  plan: Task;
+  generate(draft: Draft): Promise<boolean>;
   review(id: string): Promise<boolean>;
   toggle(id: string): void;
   send(content: string): Promise<boolean>;

@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { v7 } from "uuid";
-import { client, initial, hint, edits } from "../../../packages/ai/chat";
+import {
+  client,
+  initial,
+  hint,
+  edits,
+  defaults,
+  options,
+  planHint,
+} from "../../../packages/ai/chat";
 import "./assistant.css";
 
 export function Assistant({
@@ -16,6 +24,18 @@ export function Assistant({
 }) {
   const [state, set] = useState(initial),
     [text, type] = useState("");
+  const [draft, patch] = useState(defaults);
+  function togglePlace(id: string) {
+    patch({
+      ...draft,
+      places: draft.places.includes(id)
+        ? draft.places.filter((x) => x !== id)
+        : [...draft.places, id],
+    });
+  }
+  async function generate() {
+    if (await chat.current?.generate(draft)) patch(defaults);
+  }
   const chat = useRef<ReturnType<typeof client> | null>(null);
   useEffect(() => {
     if (!online) return;
@@ -184,6 +204,118 @@ export function Assistant({
               )}
             </section>
           )}
+          {write &&
+            !state.paused &&
+            (state.places ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void generate();
+                }}
+              >
+                <h3>Plan with AI</h3>
+                <p>{planHint}</p>
+                <label>
+                  Itinerary prompt
+                  <textarea
+                    maxLength={2000}
+                    required
+                    disabled={busy}
+                    value={draft.prompt}
+                    onChange={(e) =>
+                      patch({ ...draft, prompt: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  Dates · YYYY-MM-DD, comma separated or blank for all
+                  <textarea
+                    rows={1}
+                    disabled={busy}
+                    value={draft.dates}
+                    onChange={(e) => patch({ ...draft, dates: e.target.value })}
+                  />
+                </label>
+                <div className="chat-actions">
+                  {(["pace", "budgetLevel", "mode"] as const).map((key) => (
+                    <label key={key}>
+                      {
+                        {
+                          pace: "Pace",
+                          budgetLevel: "Budget level",
+                          mode: "Mode",
+                        }[key]
+                      }
+                      <select
+                        disabled={busy}
+                        value={draft[key]}
+                        onChange={(e) =>
+                          patch({ ...draft, [key]: e.target.value })
+                        }
+                      >
+                        {options[key].map((x) => (
+                          <option value={x} key={x}>
+                            {x === "fill_empty"
+                              ? "Fill empty days"
+                              : x[0].toUpperCase() + x.slice(1)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                {state.places.length > 0 && (
+                  <>
+                    <strong>Must include · up to six saved places</strong>
+                    <ul>
+                      {state.places.map((p) => (
+                        <li key={p.id}>
+                          <label>
+                            <input
+                              type="checkbox"
+                              disabled={
+                                busy ||
+                                (!draft.places.includes(p.id) &&
+                                  draft.places.length >= 6)
+                              }
+                              checked={draft.places.includes(p.id)}
+                              onChange={() => togglePlace(p.id)}
+                            />
+                            {p.name}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <p>
+                  Leave out personal and payment details. Review before adding
+                  any stops.
+                </p>
+                <div className="chat-actions">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      patch(defaults);
+                      void chat.current?.open(state.id);
+                    }}
+                  >
+                    Cancel draft
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={busy || !draft.prompt.trim()}
+                  >
+                    Generate draft
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button disabled={busy} onClick={() => void chat.current?.plan()}>
+                Plan with AI
+              </button>
+            ))}
           {state.paused ? (
             <p role="status">{state.paused}</p>
           ) : (

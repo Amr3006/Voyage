@@ -1,4 +1,20 @@
+exports.defaults = {
+  prompt: "",
+  dates: "",
+  pace: "balanced",
+  budgetLevel: "moderate",
+  mode: "fill_empty",
+  places: [],
+};
+exports.options = {
+  pace: ["relaxed", "balanced", "fast"],
+  budgetLevel: ["low", "moderate", "high"],
+  mode: ["fill_empty", "append"],
+};
+exports.planHint =
+  "Draft up to six one-hour stops using saved places and themes like art, nature or food. Relaxed, balanced and fast allow one, two or three stops per day including existing plans. Prices and availability are unverified.";
 exports.initial = {
+  places: undefined,
   paused: "",
   proposal: undefined,
   id: undefined,
@@ -48,7 +64,8 @@ exports.client = function (trip, transport, uuid, publish, changed) {
   let state = exports.initial,
     active = true,
     attempt,
-    decision;
+    decision,
+    generation;
   const stop = new AbortController();
   function update(patch) {
     if (active) {
@@ -138,7 +155,24 @@ exports.client = function (trip, transport, uuid, publish, changed) {
     update({ ready: true });
   }
   async function review(id) {
-    update({ proposal: await request("ai/proposals/" + id), selected: [] });
+    const path = "ai/proposals/" + id;
+    let proposal = await request(path);
+    for (let i = 0; i < 10 && proposal.status === "generating"; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      proposal = await request(path);
+    }
+    update({
+      proposal,
+      selected: [],
+      notice:
+        proposal.status === "failed"
+          ? "Draft failed (" +
+            proposal.summary +
+            "). Try again or plan manually."
+          : proposal.status === "generating"
+            ? "Still preparing. Choose Review proposal to check again."
+            : "",
+    });
   }
   return {
     close() {
@@ -154,6 +188,59 @@ exports.client = function (trip, transport, uuid, publish, changed) {
         update({ ...exports.initial, busy: true });
         await load();
       }),
+    plan: () =>
+      run(async () => {
+        const places = [];
+        let cursor;
+        do {
+          const result = await request(
+            "trips/" +
+              trip +
+              "/places?limit=100" +
+              (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+          );
+          places.push(...result.data.map(({ id, name }) => ({ id, name })));
+          cursor = result.page.nextCursor;
+        } while (cursor);
+        update({ places });
+      }),
+    generate: ({ prompt, dates, pace, budgetLevel, mode, places }) =>
+      !state.ready || state.paused
+        ? Promise.resolve(false)
+        : run(async () => {
+            const body = {
+              prompt: prompt.trim(),
+              mode,
+              dayDates: dates.trim()
+                ? dates.split(",").map((x) => x.trim())
+                : undefined,
+              constraints: {
+                pace,
+                budgetLevel,
+                mustIncludeSavedPlaceIds: places,
+              },
+            };
+            const signature = JSON.stringify(body);
+            if (generation?.signature !== signature)
+              generation = { signature, key: uuid() };
+            let proposal;
+            try {
+              proposal = await request(
+                "trips/" + trip + "/ai/generate-itinerary",
+                "POST",
+                body,
+                generation.key,
+              );
+            } catch (e) {
+              if (e.status === 422)
+                e.notice =
+                  "Check trip dates, prompt and required places. Try Append or choose days with room.";
+              throw e;
+            }
+            await load(proposal.conversationId);
+            await review(proposal.id);
+            generation = undefined;
+          }),
     review: (id) => run(() => review(id)),
     toggle(id) {
       if (!state.busy)

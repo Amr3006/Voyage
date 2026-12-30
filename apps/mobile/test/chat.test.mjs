@@ -64,3 +64,45 @@ test("TC-AI-001.2 outage and quota disable sending but preserve history", async 
     assert.deepEqual(paths, ["ai/status", "trips/t/ai/conversations"]);
   }
 });
+test("TC-AI-002.2 lost submission reuses key, recovers private thread and never auto-applies", async () => {
+  let state,
+    keys = [],
+    polls = 0;
+  const c = chat.client(
+    "trip",
+    async (path, init) => {
+      if (path.endsWith("generate-itinerary")) {
+        keys.push(init.headers["Idempotency-Key"]);
+        if (keys.length === 1) throw Error();
+        return Response.json({ conversationId: "new", id: "proposal" });
+      }
+      assert.equal(init.method, "GET");
+      if (path === "ai/status")
+        return Response.json({
+          providerHealthy: true,
+          quotaRemainingTokens: 999,
+        });
+      if (path === "ai/proposals/proposal")
+        return Response.json({
+          status: ++polls === 1 ? "generating" : "pending",
+        });
+      if (path.includes("messages") || path.includes("places"))
+        return Response.json({ data: [], page: {} });
+      return Response.json({ data: [{ id: "old" }, { id: "new" }] });
+    },
+    () => String(keys.length),
+    (s) => (state = s),
+    () => assert.fail(),
+  );
+  await c.open();
+  await c.plan();
+  const draft = { ...chat.defaults, prompt: "Walk" };
+  assert.equal(await c.generate(draft), false);
+  assert.equal(await c.generate(draft), true);
+  assert.deepEqual(keys, ["0", "0"]);
+  assert.equal(state.id, "new");
+  assert.equal(state.proposal.status, "pending");
+  assert.deepEqual(state.selected, []);
+  c.close();
+  assert.equal(await c.generate(draft), false);
+});

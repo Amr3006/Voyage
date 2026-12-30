@@ -75,4 +75,29 @@ test("TC-AI-003.2 TC-AI-004.3 TC-AI-005.1 private streaming and selective review
   );
   await expect(page.getByText(/Itinerary changes ·/)).toHaveCount(0);
   await expect(page.getByRole("log").getByText("Voyage")).toHaveCount(0);
+  // TC-AI-002.2 through the authenticated proxy and private worker.
+  const garden = await call("trips/" + id + "/places", {
+    name: "Alpine garden",
+    lat: 42,
+    lng: 8,
+  });
+  await click("Plan with AI");
+  await page.getByLabel("Itinerary prompt").fill("A nature walk");
+  await page.getByLabel(/Dates ·/).fill("2090-05-04");
+  await page.getByLabel("Pace").selectOption("relaxed");
+  await page.getByLabel("Alpine garden").check();
+  await click("Generate draft");
+  await expect(page.getByText(/Itinerary changes · pending/)).toBeVisible();
+  await expect(boxes).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+  await boxes.first().check();
+  await click("Approve selected");
+  await expect(page.getByText(/Itinerary changes · applied/)).toBeVisible();
+  expect(
+    (await call(items, undefined, "GET")).data.filter(
+      (x) => x.savedPlaceId === garden.id,
+    ),
+  ).toHaveLength(1);
 });

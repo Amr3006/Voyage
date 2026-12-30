@@ -1,4 +1,12 @@
-import { client, initial, hint, edits } from "../../../packages/ai/chat";
+import {
+  client,
+  initial,
+  hint,
+  edits,
+  defaults,
+  options,
+  planHint,
+} from "../../../packages/ai/chat";
 import { fetch as nativeFetch } from "expo/fetch";
 import { requireOptionalNativeModule } from "expo";
 import { googleCredential, type GooglePicker } from "../src/google";
@@ -1378,6 +1386,18 @@ function MobileChat({
 }) {
   const [state, set] = useState(initial),
     [text, type] = useState("");
+  const [draft, patch] = useState(defaults);
+  function togglePlace(id: string) {
+    patch({
+      ...draft,
+      places: draft.places.includes(id)
+        ? draft.places.filter((x) => x !== id)
+        : [...draft.places, id],
+    });
+  }
+  async function generate() {
+    if (await chat.current?.generate(draft)) patch(defaults);
+  }
   const chat = useRef<ReturnType<typeof client> | null>(null);
   const { isConnected } = useNetworkState();
   const latest = useRef(sync);
@@ -1589,6 +1609,99 @@ function MobileChat({
           <Text style={s.meta}>
             Private for up to 90 days. Leave out personal and payment details.
           </Text>
+          {write &&
+            !state.paused &&
+            (state.places ? (
+              <View style={s.inset}>
+                <Text accessibilityRole="header" style={s.heading}>
+                  Plan with AI
+                </Text>
+                <Text style={s.text}>{planHint}</Text>
+                <Field
+                  label="Itinerary prompt"
+                  value={draft.prompt}
+                  change={(prompt) => patch({ ...draft, prompt })}
+                />
+                <Field
+                  label="Dates · YYYY-MM-DD, comma separated or blank for all"
+                  value={draft.dates}
+                  change={(dates) => patch({ ...draft, dates })}
+                />
+                {(["pace", "budgetLevel", "mode"] as const).map((key) => (
+                  <View key={key}>
+                    <Text style={s.label}>
+                      {
+                        {
+                          pace: "Pace",
+                          budgetLevel: "Budget level",
+                          mode: "Mode",
+                        }[key]
+                      }
+                    </Text>
+                    <View style={s.row}>
+                      {options[key].map((x) => (
+                        <Button
+                          key={x}
+                          selected={draft[key] === x}
+                          quiet={draft[key] !== x}
+                          disabled={busy}
+                          label={
+                            x === "fill_empty"
+                              ? "Fill empty days"
+                              : x[0].toUpperCase() + x.slice(1)
+                          }
+                          act={() => patch({ ...draft, [key]: x })}
+                        />
+                      ))}
+                    </View>
+                  </View>
+                ))}
+                {state.places.length > 0 && (
+                  <Text style={s.label}>
+                    Must include · up to six saved places
+                  </Text>
+                )}
+                {state.places.map((p) => (
+                  <Button
+                    key={p.id}
+                    label={p.name}
+                    selected={draft.places.includes(p.id)}
+                    quiet={!draft.places.includes(p.id)}
+                    disabled={
+                      busy ||
+                      (!draft.places.includes(p.id) && draft.places.length >= 6)
+                    }
+                    act={() => togglePlace(p.id)}
+                  />
+                ))}
+                <Text style={s.meta}>
+                  Leave out personal and payment details. Review before adding
+                  any stops.
+                </Text>
+                <Button
+                  disabled={
+                    busy || !draft.prompt.trim() || draft.prompt.length > 2000
+                  }
+                  label="Generate draft"
+                  act={generate}
+                />
+                <Button
+                  quiet
+                  disabled={busy}
+                  label="Cancel draft"
+                  act={() => {
+                    patch(defaults);
+                    void chat.current?.open(state.id);
+                  }}
+                />
+              </View>
+            ) : (
+              <Button
+                disabled={busy}
+                label="Plan with AI"
+                act={() => void chat.current?.plan()}
+              />
+            ))}
           {state.paused ? (
             <Text style={s.meta}>{state.paused}</Text>
           ) : (
