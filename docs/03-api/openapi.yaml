@@ -8563,6 +8563,8 @@ components:
         prompt:
           type: string
           description: 1-2000 chars
+          minLength: 1
+          maxLength: 2000
         dayDates:
           type: array
           items:
@@ -8577,7 +8579,16 @@ components:
           - replace_ideas
           description: default fill_empty; never deletes scheduled items
         constraints:
-          description: pace, budget level, must-include saved places
+          type: object
+          additionalProperties: false
+          properties:
+            pace: {type: string, enum: [relaxed, balanced, fast]}
+            budgetLevel: {type: string, enum: [low, moderate, high]}
+            mustIncludeSavedPlaceIds:
+              type: array
+              uniqueItems: true
+              maxItems: 6
+              items: {type: string, format: uuid}
       additionalProperties: false
       required:
       - prompt

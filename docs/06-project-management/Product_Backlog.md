@@ -1,5 +1,11 @@
 # Product Backlog
 
+## 2026-12-30 · Sprint 13 plan
+
+Following the S12 audit c35033b, deliver AI-002 (UC-19) on disposable local fixtures. First extend the contract and PostgreSQL for private, retryable generation. Validate prompt, selected days, pace, mode and saved places. Use bounded local adapters, recheck access and grounding, notify only the requester and route selected creates through existing approval. Then add shared recovery and Alpine White web and mobile controls. No offline AI queue or financial writes.
+
+Acceptance requires TC-AI-002.1–3, including malformed output and repair, role changes, stale references, quota, non-mutation before review, 30 generation cases and the R3 safety, assistant and edit suites. Audit and rerun regressions. Keep live and human gates open. No hardening or R4+ work.
+
 ## 2026-12-30 · Sprint 12 local review
 
 AI-003, AI-004 and AI-005 passed their principal scenarios with local fixtures. Planning e0f6f1d preceded the API and database in ae4ddd0, web and mobile in 4a1289d and audit fixes in 9c0232e. Viewers can ask questions. Only active editors and owners can propose or approve changes on writable trips. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for the test scope. S13 is ready for planning and has not started. Pilot and public release gates remain open.

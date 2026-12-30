@@ -104,7 +104,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-OFF-009 | Access revocation propagates | M/R2 | UC-15 | US-OFF-009 | `syncPull` | sync | TC-OFF-009.1, TC-OFF-009.2, TC-OFF-009.3 | S6 | Partial |
 | FR-OFF-010 | Web read cache | I/R4+ | UC-15 | US-OFF-010 | — | sync | TC-OFF-010.1 | — | Not started |
 | FR-AI-001 | AI opt-in and graceful absence | A/R3 | UC-19 | US-AI-001 | `getAiStatus`, `updateMyPreferences`, `getMyPreferences`, `checkAiSafety` | ai | TC-AI-001.1, TC-AI-001.2, TC-AI-001.3 | S11 | Local pass |
-| FR-AI-002 | AI itinerary generation | A/R3 | UC-19 | US-AI-002 | `generateItinerary`, `getProposal` | ai | TC-AI-002.1, TC-AI-002.2, TC-AI-002.3 | S13 | Not started |
+| FR-AI-002 | AI itinerary generation | A/R3 | UC-19 | US-AI-002 | `generateItinerary`, `getProposal` | ai | TC-AI-002.1, TC-AI-002.2, TC-AI-002.3 | S13 | In progress |
 | FR-AI-003 | Trip-aware assistant | A/R3 | UC-20 | US-AI-003 | `createConversation`, `sendAiMessage`, `listConversationMessages`, `listConversations`, `deleteConversation` | ai | TC-AI-003.1, TC-AI-003.2, TC-AI-003.3 | S12 | Local pass |
 | FR-AI-004 | Natural-language editing | A/R3 | UC-21 | US-AI-004 | `sendAiMessage`, `getProposal` | ai | TC-AI-004.1, TC-AI-004.2, TC-AI-004.3 | S12 | Local pass |
 | FR-AI-005 | Proposal approval and staleness | A/R3 | UC-21 | US-AI-005 | `approveProposal`, `rejectProposal`, `listProposals` | ai | TC-AI-005.1, TC-AI-005.2, TC-AI-005.3 | S12 | Local pass |

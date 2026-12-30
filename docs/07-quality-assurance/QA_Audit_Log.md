@@ -1,5 +1,9 @@
 # QA Audit Log
 
+## 2026-12-30 · Independent S12 audit
+
+At 143cc37 an editor downgraded to viewer could replay a stored edit SSE response (200 instead of 403). Approval still enforced current permissions. A request for day 1 and day 2 silently cited day 1 alone. Both new tests failed before c35033b. After repair all 35 API tests passed on isolated PG18 through 012 with 97.81% measured lines, including history, stale, subset, concurrent decisions, role and removal cases.
+
 > **Living document.** Phase 1 covers design artefacts. Later entries record implementation checks. Append the date, revision, environment, command, expected result, observed result, evidence and follow-up for each new run. Retain failures alongside subsequent runs.
 
 ## 1. Phase 1 — evidence inherited from 19–20 December 2026
