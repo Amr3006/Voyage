@@ -19,6 +19,7 @@ import { Problem, invalid, digest } from "../identity/security";
 import { read } from "../trips/store";
 import { filters, decodeCursor, encodeCursor } from "../trips/validation";
 import { MutationService } from "../trips/mutations";
+import { enqueue, input } from "./generation";
 import { gate } from "./controller";
 import { applySelected, runFixture, type Operation } from "./assistant";
 const id = z.uuid().toLowerCase();
@@ -26,7 +27,7 @@ const conversation =
   'id,trip_id AS "tripId",created_at AS "createdAt",updated_at AS "updatedAt"';
 const status =
   "CASE WHEN p.status='pending' AND p.expires_at<=clock_timestamp() THEN 'expired' ELSE p.status END";
-const proposal = `SELECT p.id,c.trip_id AS "tripId",'assistant' AS source,${status} AS status,'Itinerary changes' AS summary,p.operations,p.created_at AS "createdAt",p.expires_at AS "expiresAt" FROM ai_proposals p JOIN ai_conversations c ON p.conversation_id=c.id WHERE c.user_id=$1`;
+const proposal = `SELECT p.id,c.trip_id AS "tripId",p.source,p.conversation_id AS "conversationId",${status} AS status,coalesce(p.failure,'Itinerary changes') AS summary,p.operations,p.created_at AS "createdAt",p.expires_at AS "expiresAt" FROM ai_proposals p JOIN ai_conversations c ON p.conversation_id=c.id WHERE c.user_id=$1`;
 const messages = "ai/conversations/:cid/messages",
   proposals = "ai/proposals/:pid",
   chats = "trips/:trip/ai/conversations";
@@ -95,6 +96,24 @@ export class Chat {
     return this.sessions.authorized(r.headers.authorization, async (db, user) =>
       work(db, user, await gate(db, user)),
     );
+  }
+  @Post("trips/:trip/ai/generate-itinerary") @HttpCode(202) generate(
+    @Req() r: Request,
+  ) {
+    return this.access(r, async (db, user, q) => {
+      const trip = await scope(db, user, r, true);
+      const key = z
+        .string()
+        .min(8)
+        .max(128)
+        .optional()
+        .parse(r.get("Idempotency-Key"));
+      return one(
+        db,
+        user,
+        await enqueue(db, user, trip, input.parse(r.body), key, q),
+      );
+    });
   }
   @Post(chats) create(@Req() r: Request) {
     return this.access(r, async (db, user) => {
@@ -294,6 +313,8 @@ export class Chat {
       const p = page(user, r);
       const filter = z
         .enum([
+          "generating",
+          "failed",
           "pending",
           "expired",
           "applied",

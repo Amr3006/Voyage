@@ -1,3 +1,4 @@
+import { GenerationWorker } from "./modules/ai/generation";
 import { Chat } from "./modules/ai/chat";
 import { AiController } from "./modules/ai/controller";
 import { SyncController } from "./modules/sync/controller";
@@ -108,6 +109,6 @@ class MetaController {
     HealthController,
     MetaController,
   ],
-  providers: [Gateway],
+  providers: [Gateway, GenerationWorker],
 })
 export class AppModule {}

@@ -39,7 +39,15 @@ export const operation = z.discriminatedUnion("command", [
     command: z.literal("item.create"),
     entityId: z.null(),
     baseVersion: z.null(),
-    args: z.strictObject({ title, dayDate: date, startTime: time.optional() }),
+    dayHash: z.string().optional(),
+    placeVersion: z.int().positive().optional(),
+    args: z.strictObject({
+      title,
+      dayDate: date,
+      startTime: time.optional(),
+      savedPlaceId: z.uuid().optional(),
+      durationMinutes: z.literal(60).optional(),
+    }),
   }),
 ]);
 export type Operation = z.infer<typeof operation>;
@@ -409,6 +417,11 @@ export async function runFixture(
     throw new Problem("AI_QUOTA_EXCEEDED");
   return replay(data);
 }
+export function fingerprint(rows: { id: string; version: number }[]) {
+  return digest(
+    JSON.stringify(rows.map((r) => [r.id, r.version]).sort()),
+  ).toString("hex");
+}
 export async function applySelected(
   db: PoolClient,
   user: string,
@@ -417,12 +430,25 @@ export async function applySelected(
   ops: Operation[],
 ) {
   const results = [];
+  const baseline = await stops(db, trip.id);
   for (const raw of ops) {
     const op = operation.parse(raw);
     const items = await stops(db, trip.id);
     const old = items.find((i) => i.id === op.entityId);
     const day = "dayDate" in op.args ? op.args.dayDate : null;
     if (
+      (op.command === "item.create" &&
+        (items.length >= 2000 ||
+          (op.dayHash &&
+            fingerprint(baseline.filter((i) => i.day === day)) !==
+              op.dayHash) ||
+          (op.args.savedPlaceId &&
+            !(
+              await db.query(
+                "SELECT 1 FROM saved_places WHERE trip_id=$1 AND id=$2 AND version=$3 AND deleted_at IS NULL",
+                [trip.id, op.args.savedPlaceId, op.placeVersion],
+              )
+            ).rowCount))) ||
       (op.entityId && old?.version !== op.baseVersion) ||
       (day && (day < trip.startDate || day > trip.endDate))
     ) {

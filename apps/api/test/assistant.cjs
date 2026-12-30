@@ -214,6 +214,102 @@ module.exports = async ({
     await request(editor, url, 403);
     await request(editor, url, 403, "POST", { content: "Show Ideas" });
     await pool.query("UPDATE ai_control SET stopped=false");
+    // TC-AI-002.2 private generation, prompt isolation, replay and stale dependencies.
+    const endpoint = base + "/ai/generate-itinerary";
+    const place = await request(editor, base + "/places", 201, "POST", {
+      name: "Garden",
+      lat: 12,
+      lng: 25,
+    });
+    const input = {
+      prompt: "Nature walk secret@example.test",
+      dayDates: ["2090-03-20"],
+      constraints: { mustIncludeSavedPlaceIds: [place.id] },
+    };
+    await request(viewer, endpoint, 403, "POST", input);
+    await request(editor, endpoint, 422, "POST", {
+      ...input,
+      dayDates: ["2020-01-01"],
+    });
+    await request(editor, endpoint, 422, "POST", {
+      ...input,
+      constraints: { mustIncludeSavedPlaceIds: [v7()] },
+    });
+    process.env.AI_DAILY_TOKENS = "0";
+    await request(editor, endpoint, 429, "POST", input);
+    delete process.env.AI_DAILY_TOKENS;
+    const header = { "Idempotency-Key": v7() };
+    const start = () => request(editor, endpoint, 202, "POST", input, header);
+    const pending = await start();
+    assert.equal(pending.status, "generating");
+    assert.equal((await start()).id, pending.id);
+    await request(
+      editor,
+      endpoint,
+      422,
+      "POST",
+      { ...input, prompt: "Different" },
+      header,
+    );
+    const route = "ai/proposals/" + pending.id;
+    await request(viewer, route, 404);
+    async function ready(path) {
+      for (let i = 0; i < 60; i++) {
+        const p = await request(editor, path, 200);
+        if (p.status !== "generating") {
+          assert.equal(p.status, "pending", p.summary);
+          return p;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      assert.fail("worker timeout");
+    }
+    const generated = await ready(route);
+    assert.equal(generated.operations.length, 2);
+    assert.doesNotMatch(JSON.stringify(generated), /secret@example/);
+    const firstOp = generated.operations[0];
+    assert.equal(firstOp.args.savedPlaceId, place.id);
+    const hints = (
+      await pool.query(
+        "SELECT user_id FROM notifications WHERE trip_id=$1 AND type='ai_proposal_ready'",
+        [id],
+      )
+    ).rows;
+    assert.deepEqual(hints, [{ user_id: editor.user.id }]);
+    await request(editor, items + "/" + firstOp.opId, 404);
+    const duplicate = await request(editor, endpoint, 202, "POST", input);
+    const duplicatePath = "ai/proposals/" + duplicate.id;
+    const another = await ready(duplicatePath);
+    const accept = (path, ops) =>
+      request(editor, path + "/approve", 200, "POST", {
+        approvedOpIds: ops.map((o) => o.opId),
+      });
+    assert.equal(
+      (await accept(route, [firstOp])).proposal.status,
+      "partially_applied",
+    );
+    assert.equal(
+      (await request(editor, items + "/" + firstOp.opId, 200)).savedPlaceId,
+      place.id,
+    );
+    assert.equal(
+      (await accept(duplicatePath, another.operations)).proposal.status,
+      "stale",
+    );
+    const other = await request(editor, endpoint, 202, "POST", {
+      ...input,
+      dayDates: ["2090-03-24"],
+    });
+    const otherPath = "ai/proposals/" + other.id;
+    const draftOps = (await ready(otherPath)).operations;
+    await pool.query("UPDATE saved_places SET version=version+1 WHERE id=$1", [
+      place.id,
+    ]);
+    const mixed = await accept(otherPath, draftOps);
+    assert.deepEqual(
+      mixed.results.map((x) => x.status),
+      ["skipped", "applied"],
+    );
     await pool.query(
       "UPDATE trip_members SET deleted_at=now() WHERE trip_id=$1 AND user_id=$2",
       [id, viewer.user.id],

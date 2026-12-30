@@ -87,7 +87,7 @@ test(
         "009_planning",
         "010_expense_base",
         "011_ai",
-        "012_assistant",
+        "012_assistant","013_generation",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");

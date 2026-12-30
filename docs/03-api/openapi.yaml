@@ -8437,6 +8437,8 @@ components:
           type: string
           format: uuid
           description: Stable id used for partial approval
+        dayHash: {type: string}
+        placeVersion: {type: integer, minimum: 1}
         command:
           type: string
           enum:
@@ -8481,6 +8483,7 @@ components:
       type: object
       description: A set of AI-suggested changes awaiting human approval.
       properties:
+        conversationId: {type: string, format: uuid}
         id:
           type: string
           format: uuid

@@ -93,7 +93,7 @@ export class AiController {
           providerHealthy: healthy("primary") || healthy("secondary"),
           quotaRemainingTokens: quota.remaining,
           quotaResetsAt: quota.reset,
-          capabilities: ["assistant","edit"],
+          capabilities: ["assistant","edit","generate"],
         };
       },
     );

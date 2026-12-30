@@ -178,13 +178,20 @@ export class Gateway {
       if (hints.rowCount) {
         const ids = hints.rows.map((h) => h.id);
         const events = await db.query(
-          `SELECT n.id,n.type,n.trip_id AS "tripId",n.created_at AS "createdAt",n.user_id,r.family_id FROM notifications n JOIN refresh_tokens r ON r.user_id=n.user_id AND r.revoked_at IS NULL AND r.rotated_at IS NULL AND r.expires_at>now() WHERE n.event_id=ANY($1::bigint[])`,
+          `SELECT n.payload->>'proposalId' AS pid,n.id,n.type,n.trip_id AS "tripId",n.created_at AS "createdAt",n.user_id,r.family_id FROM notifications n JOIN refresh_tokens r ON r.user_id=n.user_id AND r.revoked_at IS NULL AND r.rotated_at IS NULL AND r.expires_at>now() WHERE n.event_id=ANY($1::bigint[])`,
           [ids],
         );
-        for (const { user_id, family_id, ...hint } of events.rows)
+        for (const { user_id, family_id, pid, ...hint } of events.rows)
           for (const socket of ns.sockets.values())
-            if (socket.data.user === user_id && socket.data.sid === family_id)
+            if (socket.data.user === user_id && socket.data.sid === family_id) {
               socket.emit("notification.new", hint);
+              if (pid && hint.type === "ai_proposal_ready")
+                socket.emit("ai.proposal.ready", {
+                  tripId: hint.tripId,
+                  proposalId: pid,
+                  status: "pending",
+                });
+            }
         await db.query(
           "UPDATE outbox_events SET processed_at=now() WHERE id=ANY($1::bigint[])",
           [ids],
