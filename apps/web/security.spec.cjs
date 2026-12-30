@@ -25,6 +25,7 @@ test("TC-AUTH-008.4 isolate remote revocation and sign out everywhere", async ({
     await click(page, "Your profile");
     await page.setViewportSize({ width: 320, height: 800 });
     await click(page, "View AI preferences");
+    await expect(page.getByText(/saved place names/)).toBeVisible();
     await click(page, "Turn AI on");
     await click(page, "Run local check");
     await expect(page.getByText(/Check passed using/)).toBeVisible();

@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import ai from "../../../packages/ai/index.js";
 test("TC-AI-001.2 account controls never queue AI requests or call providers while off", async () => {
+  assert.match(ai.disclosure, /saved place names/);
+  assert.match(ai.disclosure, /private until you approve/);
   let enabled = false,
     healthy = true,
     quota = 128;
