@@ -70,5 +70,9 @@ test("TC-AI-003.2 TC-AI-004.3 TC-AI-005.1 private streaming and selective review
   ).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await click("Delete chat");
+  await expect(page.getByRole("button", { name: "Delete chat" })).toHaveCount(
+    0,
+  );
+  await expect(page.getByText(/Itinerary changes ·/)).toHaveCount(0);
   await expect(page.getByRole("log").getByText("Voyage")).toHaveCount(0);
 });

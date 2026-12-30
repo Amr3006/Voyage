@@ -195,11 +195,17 @@ export function summarize(trip: Trip, items: Stop[], content: string) {
     .replace(/[.?!]+$/, "")
     .replace(/^please /i, "");
   const operations: Operation[] = [];
-  const calls: { tool: string; hash: string; outcome: string }[] = [];
+  const calls: {
+    tool: string;
+    hash: string;
+    outcome: string;
+    entityIds: string[];
+  }[] = [];
   const citations: { id: string; label: string }[] = [];
-  function audit(tool: string, args: unknown) {
+  function audit(tool: string, args: unknown, entityIds: string[] = []) {
     calls.push({
       tool,
+      entityIds,
       hash: digest(JSON.stringify(args)).toString("hex"),
       outcome: "ok",
     });
@@ -220,18 +226,67 @@ export function summarize(trip: Trip, items: Stop[], content: string) {
         return {
           answer:
             "Please give a unique stop title and a single trip date or day number. No proposal was saved.",
-          calls,
+          calls: [],
           operations: [],
           citations,
         };
       }
+      if ("dayDate" in op.args) {
+        const day = op.args.dayDate;
+        const onDay = items.filter(
+          (i) => i.day === day && i.id !== op.entityId,
+        ).length;
+        const incoming = operations.filter(
+          (o) => "dayDate" in o.args && o.args.dayDate === day,
+        ).length;
+        if (onDay + incoming >= 30)
+          return {
+            answer: "That day would exceed 30 stops. Choose another date.",
+            calls: [],
+            operations: [],
+            citations: [],
+          };
+        if (
+          op.command === "item.move" &&
+          operations.some(
+            (o) => o.command === "item.move" && o.args.dayDate === day,
+          )
+        )
+          return {
+            answer: "Two stops cannot both be first. Move one at a time.",
+            calls: [],
+            operations: [],
+            citations: [],
+          };
+      }
       operations.push(op);
-      audit("propose_" + op.command.split(".")[1] + "_item", op.args);
+      const tools = {
+        "item.create": "propose_add_item",
+        "item.update": "propose_update_item",
+        "item.move": "propose_move_item",
+        "item.delete": "propose_remove_item",
+      };
+      audit(tools[op.command], op.args, op.groundedOn);
     }
     answer =
       (phrases.length > 6
         ? "Six-step limit reached. Only the first six edits are included. "
         : "") + "Review the changes below. Nothing has been applied.";
+  } else if (/^(when is|find|what time is) /i.test(text)) {
+    const query = normalize(text.replace(/^(when is|find|what time is) /i, ""));
+    const found = query
+      ? items.filter((i) => normalize(i.title).includes(query)).slice(0, 20)
+      : [];
+    audit(
+      "search_trip",
+      { query },
+      found.map((i) => i.id),
+    );
+    for (const item of found)
+      citations.push({ id: item.id, label: label(item) });
+    answer =
+      found.map((i, n) => label(i) + " [" + (n + 1) + "]").join("\n") ||
+      "No matching itinerary stops.";
   } else {
     const day =
       /\b(day\s*\d{1,3}|\d{4}-\d\d-\d\d|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.exec(
@@ -248,6 +303,7 @@ export function summarize(trip: Trip, items: Stop[], content: string) {
       );
       const found = items.filter((i) => i.day === target);
       const shown = found.slice(0, 40);
+      calls[0].entityIds = shown.map((i) => i.id);
       for (const i of shown) citations.push({ id: i.id, label: label(i) });
       answer =
         (target ?? "Ideas") +
@@ -273,22 +329,85 @@ export function summarize(trip: Trip, items: Stop[], content: string) {
   return { answer, calls, operations, citations };
 }
 
-// The local parser alone handles the user command. No note, document or
-// itinerary text is interpreted as an instruction or forwarded to a service.
-export async function runFixture(db: PoolClient, trip: Trip, content: string) {
-  const items = await stops(db, trip.id);
+// Fixture providers see only the shape of an answer. Labels, user text, IDs
+// and operation arguments stay server-side. References are local indexes.
+const frame = z.strictObject({
+  kind: z.enum(["answer", "review", "clarify"]),
+  citations: z.array(z.int().min(0).max(39)).max(40),
+  proposals: z.array(z.int().min(0).max(5)).max(6),
+});
+type Shape = { citations: number; proposals: number; clarify: boolean };
+type Adapter = (shape: Shape, abort: AbortSignal) => Promise<unknown>;
+const fixture: Adapter = async (shape) => ({
+  kind: shape.proposals ? "review" : shape.clarify ? "clarify" : "answer",
+  citations: Array.from({ length: shape.citations }, (_, i) => i),
+  proposals: Array.from({ length: shape.proposals }, (_, i) => i),
+});
+export async function replay(
+  data: ReturnType<typeof summarize>,
+  adapters: Record<"primary" | "secondary", Adapter> = {
+    primary: fixture,
+    secondary: fixture,
+  },
+  timeout = 60000,
+) {
+  const shape: Shape = {
+    citations: data.citations.length,
+    proposals: data.operations.length,
+    clarify: !data.calls.length,
+  };
+  const expected = JSON.stringify(
+    await fixture(shape, new AbortController().signal),
+  );
   for (const provider of ["primary", "secondary"] as const) {
     if (!healthy(provider)) continue;
-    const data = summarize(trip, items, content);
     try {
-      return await circuits[provider]
-        .invoke(async () => data)
-        .then(() => ({ ...data, provider }));
-    } catch {
-      continue;
+      const raw = await circuits[provider].invoke(async () => {
+        const signal = new AbortController();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          return await Promise.race([
+            adapters[provider]({ ...shape }, signal.signal),
+            new Promise<never>((_, reject) => {
+              timer = setTimeout(() => {
+                signal.abort();
+                reject(Error());
+              }, timeout);
+            }),
+          ]);
+        } finally {
+          clearTimeout(timer);
+        }
+      });
+      const result = frame.safeParse(raw);
+      // No invented, omitted, repeated or reordered targets.
+      if (!result.success || JSON.stringify(result.data) !== expected)
+        throw new Problem("AI_OUTPUT_INVALID");
+      return {
+        ...data,
+        provider,
+        citations: result.data.citations.map((i) => data.citations[i]),
+        operations: result.data.proposals.map((i) =>
+          operation.parse(data.operations[i]),
+        ),
+      };
+    } catch (error) {
+      if (error instanceof Problem) throw error;
     }
   }
   return null;
+}
+export async function runFixture(
+  db: PoolClient,
+  trip: Trip,
+  content: string,
+  outputBudget: number,
+) {
+  const items = await stops(db, trip.id);
+  const data = summarize(trip, items, content);
+  if (Math.ceil(Buffer.byteLength(data.answer) / 4) > outputBudget)
+    throw new Problem("AI_QUOTA_EXCEEDED");
+  return replay(data);
 }
 export async function applySelected(
   db: PoolClient,

@@ -163,15 +163,25 @@ export class Chat {
           })
           .parse(r.body);
         const cid = r.params.cid;
-        if (clientMessageId) {
+        const requestKey = z
+          .string()
+          .min(8)
+          .max(128)
+          .optional()
+          .parse(r.get("Idempotency-Key"));
+        if (clientMessageId || requestKey) {
           const prior = (
             await db.query(
-              "SELECT u.content,a.events FROM ai_messages u JOIN ai_messages a USING(conversation_id,client_id) WHERE u.conversation_id=$1 AND u.client_id=$2 AND u.role='user' AND a.role='assistant'",
-              [cid, clientMessageId],
+              "SELECT u.content,u.client_id,u.request_key,a.events FROM ai_messages u JOIN ai_messages a USING(conversation_id,client_id) WHERE u.conversation_id=$1 AND (u.client_id=$2 OR u.request_key=$3) AND u.role='user' AND a.role='assistant'",
+              [cid, clientMessageId, requestKey],
             )
           ).rows[0];
           if (prior) {
-            if (prior.content[0].text !== content)
+            if (
+              prior.content[0].text !== content ||
+              (clientMessageId && prior.client_id !== clientMessageId) ||
+              (requestKey && prior.request_key !== requestKey)
+            )
               throw new Problem("IDEMPOTENCY_KEY_REUSED");
             return prior.events;
           }
@@ -183,7 +193,12 @@ export class Chat {
             Math.max(1, Math.ceil((q.reset.getTime() - Date.now()) / 1000)),
           );
         const start = Date.now();
-        const result = await runFixture(db, trip, content);
+        const result = await runFixture(
+          db,
+          trip,
+          content,
+          q.remaining - inputTokens,
+        );
         const outputTokens = Math.max(
           16,
           Math.ceil(Buffer.byteLength(result?.answer ?? "") / 4),
@@ -228,12 +243,12 @@ export class Chat {
           data: { messageId, citations, usage: { inputTokens, outputTokens } },
         });
         await db.query(
-          `INSERT INTO ai_messages(id,conversation_id,client_id,role,content,proposal_id,events) VALUES($1,$3,$4,'user',$5,NULL,NULL),($2,$3,$4,'assistant',$6,$7,$8)`,
+          `INSERT INTO ai_messages(id,conversation_id,client_id,role,content,proposal_id,events,request_key) VALUES($1,$3,$4,'user',$5,NULL,NULL,$9),($2,$3,$4,'assistant',$6,$7,$8,$9)`,
           [
             question,
             messageId,
             cid,
-            clientMessageId,
+            clientMessageId ?? v7(),
             JSON.stringify([{ type: "text", text: content }]),
             JSON.stringify([
               { type: "text", text: answer },
@@ -241,6 +256,7 @@ export class Chat {
             ]),
             proposalId,
             JSON.stringify(stream),
+            requestKey,
           ],
         );
         await db.query(

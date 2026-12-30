@@ -8,6 +8,7 @@ type Operation = {
 export type State = {
   id?: string;
   ready: boolean;
+  paused: string;
   busy: boolean;
   notice: string;
   partial: string;

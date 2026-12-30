@@ -1589,11 +1589,15 @@ function MobileChat({
           <Text style={s.meta}>
             Private for up to 90 days. Leave out personal and payment details.
           </Text>
-          {!busy && (
-            <Field label="Message assistant" value={text} change={type} />
+          {state.paused ? (
+            <Text style={s.meta}>{state.paused}</Text>
+          ) : (
+            !busy && (
+              <Field label="Message assistant" value={text} change={type} />
+            )
           )}
           <Button
-            disabled={busy || !text.trim()}
+            disabled={busy || !!state.paused || !text.trim()}
             label="Send message"
             act={async () => {
               if (await chat.current?.send(text.trim())) type("");

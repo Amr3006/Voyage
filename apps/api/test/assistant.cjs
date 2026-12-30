@@ -53,14 +53,19 @@ module.exports = async ({
       actor = editor,
       path = url,
       clientMessageId = v7(),
+      header,
     ) {
       const r = await fetch(origin + "/v1/" + path, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: "Bearer " + actor.accessToken,
+          ...(header ? { "Idempotency-Key": header } : {}),
         },
-        body: JSON.stringify({ content, clientMessageId }),
+        body: JSON.stringify({
+          content,
+          clientMessageId: clientMessageId ?? undefined,
+        }),
       });
       assert.equal(r.status, 200);
       assert.match(r.headers.get("content-type"), /event-stream/);
@@ -69,6 +74,16 @@ module.exports = async ({
         .split("\n\n")
         .map((row) => JSON.parse(row.split("data: ")[1]));
     }
+    const retryHeader = v7();
+    const ask = () => send("Ideas", viewer, view, null, retryHeader);
+    assert.deepEqual(await ask(), await ask());
+    process.env.AI_PRIMARY_DOWN = "true";
+    process.env.AI_SECONDARY_DOWN = "true";
+    assert.equal(
+      (await request(editor, url, 503, "POST", { content: "Show Ideas" })).code,
+      "AI_UNAVAILABLE",
+    );
+    delete process.env.AI_SECONDARY_DOWN;
     const answer = await send("What is on day 3?", viewer, view);
     assert.deepEqual(
       answer.at(-1).citations.map((c) => c.id),
@@ -143,6 +158,29 @@ module.exports = async ({
       ).proposal.status,
       "partially_applied",
     );
+    const [stale, changes] = await draft("Remove Pier");
+    await request(
+      owner,
+      items + "/" + lake.id,
+      200,
+      "PATCH",
+      { notes: "new" },
+      match(2),
+    );
+    const skipped = await request(editor, stale + "/approve", 200, "POST", {
+      approvedOpIds: changes,
+    });
+    assert.equal(skipped.proposal.status, "stale");
+    assert.equal(skipped.results[0].status, "skipped");
+    const [empty] = await draft("Remove Pier");
+    assert.equal(
+      (
+        await request(editor, empty + "/approve", 200, "POST", {
+          approvedOpIds: [],
+        })
+      ).proposal.status,
+      "rejected",
+    );
     const [expired, old] = await draft("Remove Pier");
     await pool.query("UPDATE ai_proposals SET expires_at=now() WHERE id=$1", [
       expired.split("/").pop(),
@@ -170,6 +208,24 @@ module.exports = async ({
       editor,
       url + "?limit=2&cursor=" + history.page.nextCursor,
       200,
+    );
+    await pool.query("UPDATE ai_control SET stopped=true");
+    await request(editor, url, 403);
+    await request(editor, url, 403, "POST", { content: "Show Ideas" });
+    await pool.query("UPDATE ai_control SET stopped=false");
+    await pool.query(
+      "UPDATE trip_members SET deleted_at=now() WHERE trip_id=$1 AND user_id=$2",
+      [id, viewer.user.id],
+    );
+    await request(viewer, view, 404);
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT 1 FROM ai_conversations WHERE user_id=$1 AND trip_id=$2",
+          [viewer.user.id, id],
+        )
+      ).rowCount,
+      0,
     );
     await request(editor, url.split("/messages")[0], 204, "DELETE");
     await request(editor, path, 404);

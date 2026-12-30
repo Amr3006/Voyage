@@ -1,4 +1,8 @@
 exports.initial = {
+  paused: "",
+  proposal: undefined,
+  id: undefined,
+  cursor: undefined,
   busy: false,
   ready: false,
   messages: [],
@@ -43,7 +47,8 @@ exports.stream = stream;
 exports.client = function (trip, transport, uuid, publish, changed) {
   let state = exports.initial,
     active = true,
-    attempt;
+    attempt,
+    decision;
   const stop = new AbortController();
   function update(patch) {
     if (active) {
@@ -53,6 +58,7 @@ exports.client = function (trip, transport, uuid, publish, changed) {
   }
   const base = "trips/" + trip + "/ai/conversations";
   async function request(path, method = "GET", body, key) {
+    if (!active) throw Error();
     const res = await transport(path, {
       method,
       signal: stop.signal,
@@ -85,6 +91,10 @@ exports.client = function (trip, transport, uuid, publish, changed) {
       await work();
       return true;
     } catch (e) {
+      if (e.status === 429 || e.status === 503)
+        update({ paused: "Refresh chat before sending another message." });
+      if ([409, 410].includes(e.status))
+        update({ proposal: undefined, selected: [] });
       if ([401, 403, 404].includes(e.status)) update(exports.initial);
       update({
         notice:
@@ -108,11 +118,20 @@ exports.client = function (trip, transport, uuid, publish, changed) {
     });
   }
   async function load(id) {
+    const { providerHealthy, quotaRemainingTokens } =
+      await request("ai/status");
+    const paused = !providerHealthy
+      ? "Local providers are unavailable. Refresh to retry."
+      : quotaRemainingTokens < 65
+        ? "Daily limit reached. Refresh after midnight UTC."
+        : "";
     const { data } = await request(base);
+    if (!data.some((t) => t.id === id)) id = undefined;
     update({
       ...exports.initial,
       busy: true,
       threads: data,
+      paused,
       id: id || data[0]?.id,
     });
     if (state.id) await history();
@@ -132,6 +151,7 @@ exports.client = function (trip, transport, uuid, publish, changed) {
     clear: () =>
       run(async () => {
         await request("ai/conversations/" + state.id, "DELETE");
+        update({ ...exports.initial, busy: true });
         await load();
       }),
     review: (id) => run(() => review(id)),
@@ -144,33 +164,38 @@ exports.client = function (trip, transport, uuid, publish, changed) {
         });
     },
     send: (content) =>
-      run(async () => {
-        if (!state.id) {
-          const thread = await request(base, "POST", {});
-          update({ id: thread.id, threads: [thread, ...state.threads] });
-        }
-        if (attempt?.id !== state.id || attempt.content !== content)
-          attempt = { id: state.id, content, key: uuid() };
-        const pid = await request(
-          "ai/conversations/" + state.id + "/messages",
-          "POST",
-          { content, clientMessageId: attempt.key },
-        );
-        await history();
-        update({ proposal: undefined, selected: [] });
-        if (pid) await review(pid);
-        attempt = undefined;
-      }),
+      state.paused
+        ? Promise.resolve(false)
+        : run(async () => {
+            if (!state.id) {
+              const thread = await request(base, "POST", {});
+              update({ id: thread.id, threads: [thread, ...state.threads] });
+            }
+            if (attempt?.id !== state.id || attempt.content !== content)
+              attempt = { id: state.id, content, key: uuid() };
+            const pid = await request(
+              "ai/conversations/" + state.id + "/messages",
+              "POST",
+              { content, clientMessageId: attempt.key },
+            );
+            await history();
+            update({ proposal: undefined, selected: [] });
+            if (pid) await review(pid);
+            attempt = undefined;
+          }),
     decide: (reject) =>
       run(async () => {
         const p = state.proposal;
         if (!p || (!reject && !state.selected.length)) return;
         const path = "ai/proposals/" + p.id;
+        const signature = JSON.stringify([p.id, reject, state.selected]);
+        if (decision?.signature !== signature)
+          decision = { signature, key: uuid() };
         const result = await request(
           path + (reject ? "/reject" : "/approve"),
           "POST",
           reject ? {} : { approvedOpIds: state.selected },
-          reject ? undefined : uuid(),
+          decision.key,
         );
         const proposal = reject ? result : result.proposal;
         const summary = reject

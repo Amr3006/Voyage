@@ -184,30 +184,35 @@ export function Assistant({
               )}
             </section>
           )}
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (text.trim() && (await chat.current?.send(text.trim())))
-                type("");
-            }}
-          >
-            <label>
-              Message assistant
-              <textarea
-                rows={3}
-                maxLength={4000}
-                disabled={busy}
-                value={text}
-                onChange={(e) => type(e.target.value)}
-              />
-            </label>
-            <p>
-              Private for up to 90 days. Leave out personal and payment details.
-            </p>
-            <button className="primary" disabled={busy || !text.trim()}>
-              Send message
-            </button>
-          </form>
+          {state.paused ? (
+            <p role="status">{state.paused}</p>
+          ) : (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (text.trim() && (await chat.current?.send(text.trim())))
+                  type("");
+              }}
+            >
+              <label>
+                Message assistant
+                <textarea
+                  rows={3}
+                  maxLength={4000}
+                  disabled={busy}
+                  value={text}
+                  onChange={(e) => type(e.target.value)}
+                />
+              </label>
+              <p>
+                Private for up to 90 days. Leave out personal and payment
+                details.
+              </p>
+              <button className="primary" disabled={busy || !text.trim()}>
+                Send message
+              </button>
+            </form>
+          )}
         </>
       )}
     </section>

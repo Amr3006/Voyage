@@ -23,11 +23,13 @@ CREATE TABLE ai_messages (
  id uuid PRIMARY KEY,
  conversation_id uuid NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE,
  client_id uuid,
+ request_key text,
  role text NOT NULL CHECK(role IN ('user','assistant')),
  content jsonb NOT NULL,
  proposal_id uuid REFERENCES ai_proposals(id) ON DELETE SET NULL,
  events jsonb,
  created_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(conversation_id,request_key,role),
  UNIQUE(conversation_id,client_id,role)
 );
 CREATE INDEX ai_history_order ON ai_messages(conversation_id,id);
