@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { digest } from "../identity/security";
+import { digest, Problem } from "../identity/security";
 
 // The diagnostic needs cardinality only. Never forward even a substring of free text.
 export function context(source: { notes: readonly unknown[] }) {
@@ -35,11 +35,19 @@ export class Circuit {
         this.until = 0;
       }
       return result;
-    } catch {
+    } catch (error) {
       const now = Date.now();
       this.failures = this.failures.filter((t) => now - t < 60000);
       this.failures.push(now);
       if (probe || this.failures.length >= 5) this.until = now + 30000;
+      // Preserve only the bounded public classification, never provider details.
+      if (
+        error instanceof Problem &&
+        ["AI_UNAVAILABLE", "AI_QUOTA_EXCEEDED", "AI_OUTPUT_INVALID"].includes(
+          error.code,
+        )
+      )
+        throw new Problem(error.code);
       throw Error();
     } finally {
       if (probe) this.probing = false;

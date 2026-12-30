@@ -61,3 +61,21 @@ test("TC-AI-011.2 Gemini quota, blocked output and outage never leak raw diagnos
     );
   }
 });
+test("TC-AI-011.2 circuit preserves safe quota code and strips arbitrary provider errors", async () => {
+  const { Circuit } = require("../dist/modules/ai/safety");
+  const circuit = new Circuit();
+  const quota = geminiFixture(
+    "fixture",
+    async () => new Response("", { status: 429 }),
+  );
+  await assert.rejects(
+    circuit.invoke(() => quota(2)),
+    { code: "AI_QUOTA_EXCEEDED" },
+  );
+  await assert.rejects(
+    circuit.invoke(async () => {
+      throw Error("sensitive");
+    }),
+    (e) => !e.message.includes("sensitive"),
+  );
+});
