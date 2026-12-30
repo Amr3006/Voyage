@@ -1,5 +1,9 @@
 # Agile Logbook
 
+## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
+
+The owner prioritised CV and portfolio value and requested a free-only publication option. Prepared the [Sprint 14 plan](Portfolio_Hardening.md) and [64-story register](../07-quality-assurance/Portfolio_Review.md) from 721ceeb. Retained production requirements and previous findings. No implementation, device testing, provider setup or publication performed in this planning step.
+
 ## 2026-12-30 · Sprint 13 local review
 
 AI-002 passed its principal local fixture scenario. S12 audit c35033b preceded plan 458c1d7, API and migration 57a9c6c, clients 56d51b0, queue and privacy fixes 6eefdf3, focus correction b23bc0e, evaluation bec4368 and consent clarification cf9f4bf. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) and [fixture baseline](../../evals/results/s13.md). The earlier plans and reviews below are historical. R3 release gates remain open.

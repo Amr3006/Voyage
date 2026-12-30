@@ -1,5 +1,9 @@
 # Sprint Planning
 
+## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
+
+The [Sprint 14 plan](Portfolio_Hardening.md) defines a $0 local portfolio milestone. Execution has not started. Begin with clean setup and the [64-story register](../07-quality-assurance/Portfolio_Review.md), then repair and retest critical paths before collecting portfolio assets. Keep the existing two-task work limit. This cross-sprint review preserves the original assignments and release definition of done.
+
 ## 2026-12-30 · Sprint 13 local review
 
 AI-002 passed its principal local fixture scenario. S12 audit c35033b preceded plan 458c1d7, API and migration 57a9c6c, clients 56d51b0, queue and privacy fixes 6eefdf3, focus correction b23bc0e, evaluation bec4368 and consent clarification cf9f4bf. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) and [fixture baseline](../../evals/results/s13.md). The earlier plans and reviews below are historical. R3 release gates remain open.

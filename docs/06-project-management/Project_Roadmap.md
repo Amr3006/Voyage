@@ -1,5 +1,9 @@
 # Project Roadmap
 
+## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
+
+After S13, prepare a reproducible local demonstration and evidence-backed case study. The [Sprint 14 plan](Portfolio_Hardening.md) is ready. A public launch is optional and must have no recurring or usage costs. R3 release gates stay open and R4+ remains unscheduled.
+
 ## 2026-12-30 · Sprint 13 local review
 
 AI-002 completes the last scheduled R3 implementation slice with local fixtures. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the evaluation and evidence limits. R3 acceptance remains open. A final hardening sprint is proposed in [Sprint Planning](Sprint_Planning.md). Neither that sprint nor R4+ has started.

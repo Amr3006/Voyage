@@ -1,5 +1,7 @@
 # Voyage — local travel planner
 
+**Sprint 14 is planned.** The [portfolio hardening plan](docs/06-project-management/Portfolio_Hardening.md) and [review register](docs/07-quality-assurance/Portfolio_Review.md) describe the $0 local demo and evidence needed for the case study. Implementation has not started.
+
 ## Sprint 13 · Plan with AI
 
 Use only a disposable PostgreSQL database with migrations 001–013 for the local demo. AI defaults off. With the server flag and personal consent enabled, open an editable trip and choose **Assistant → Plan with AI** on web or a synced, connected phone. Try “Nature walk and local food”, choose a pace and select any required saved places. Leave dates blank for the trip or enter comma-separated trip dates such as `2028-02-28, 2028-02-29`. **Fill empty days** skips occupied days. **Append** looks for room alongside existing stops.

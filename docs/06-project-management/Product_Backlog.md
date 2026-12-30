@@ -1,5 +1,19 @@
 # Product Backlog
 
+## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
+
+Use the [Sprint 14 plan](Portfolio_Hardening.md) for task criteria and the [64-story register](../07-quality-assurance/Portfolio_Review.md) for evidence. This checklist schedules the portfolio work. Keep the original follow-ups below open until their own criteria pass.
+
+- [ ] A1–A2 · Reproduce setup and classify the existing 64 R1–R3 stories, including partial MVP evidence.
+- [ ] B1 · Verify authorization, private history, retention and access revocation across all local channels.
+- [ ] B2 · Test offline recovery, sync convergence, ledger accuracy and restore integrity.
+- [ ] B3 · Repeat the deterministic AI safety and quality gates.
+- [ ] C1–C2 · Verify accessible critical journeys, local reliability and performance. Identify device evidence gaps.
+- [ ] E1–E2 · Create the local demonstration, recording, case study, diagrams, CV evidence and interview notes.
+- [ ] G1 · Rerun regressions and record the portfolio verdict and residual risks.
+
+**Optional and unscheduled.** D covers local inference feasibility and F covers an interactive showcase. Neither requires a purchase. Keep paid infrastructure, real provider registration, production operations and distribution outside this milestone.
+
 ## 2026-12-30 · Sprint 13 local review
 
 AI-002 passed its principal local fixture scenario. S12 audit c35033b preceded plan 458c1d7, API and migration 57a9c6c, clients 56d51b0, queue and privacy fixes 6eefdf3, focus correction b23bc0e, evaluation bec4368 and consent clarification cf9f4bf. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) and [fixture baseline](../../evals/results/s13.md). The earlier plans and reviews below are historical. R3 release gates remain open.
@@ -32,7 +46,7 @@ AI-001, AI-011 and AI-012 passed the local fixture scenarios. Planning 1762b92 p
 
 ### Earlier follow-ups
 
-These tasks retain their parent stories and release gates. No sprint has been assigned to the follow-ups. The S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
+These tasks retain their parent stories and release gates. Sprint 14 covers only the local checks identified above. Remaining release work is unscheduled. The S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
 
 ### Sprint 12 follow-ups
 

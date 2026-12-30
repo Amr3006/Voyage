@@ -1,5 +1,9 @@
 # QA Audit Log
 
+## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
+
+Planning only. The [portfolio register](Portfolio_Review.md) records the pre-sprint baseline. All Sprint 14 results are pending. Use the [plan](../06-project-management/Portfolio_Hardening.md) for the portfolio decision and keep the S13 results below as historical evidence.
+
 ## 2026-12-30 · Independent Sprint 13 audit
 
 Started at 143cc37 with only the unrelated untracked delete helper. Following the S12 repairs below, plan 458c1d7 preceded API 57a9c6c, clients 56d51b0, worker/privacy audit 6eefdf3, ledger focus b23bc0e and evaluation bec4368. All tests used synthetic data. No external AI provider, remote Git, deployment, Neon or development database was used.
