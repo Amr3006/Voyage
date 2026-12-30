@@ -1,5 +1,17 @@
 # Local development
 
+## Sprint 14D · Planned Gemini test setup
+
+Gemini is optional. The current application uses local fixtures. No key is needed for normal development, automated tests or the portfolio walkthrough.
+
+1. When the live adapter is ready for testing, Codex checks that `apps/api/.env` is Git-ignored and untracked. Create it with owner-only permissions if absent. Add the following entry only if missing, preserving all existing values.
+   ```dotenv
+   GEMINI_API_KEY=
+   ```
+2. Codex tells the owner the file is ready. The owner pastes a Google AI Studio key for a free-tier project with billing disabled after the equals sign, saves locally and replies “ready”. Never paste the key into chat or include it in logs, screenshots, commits or shared configuration.
+3. The future test runner must read only this variable into the API process. Never load the root .env or pass the key to web, mobile or build processes. A key alone must never enable AI. Require explicit live test selection, server enablement and account consent with an accurate external processing disclosure.
+4. Verify the selected model is free before testing. Send only sanitized synthetic inputs to Gemini. Enforce quotas, timeouts and proposal approval. On missing credentials, outage or exhausted quota, report the live check as skipped or failed and offer the labelled local simulation. Never enable billing. Restore default-off settings after testing.
+
 ## S13 local verification
 
 For tests, isolate PostgreSQL and use numbered migrations 001 through 013 in order for each browser database. Do not run the unnumbered role script. The API suite creates and migrates its own temporary schemas in a separate disposable database. Set TEST_DATABASE_URL explicitly. Build the API before its tests. AI remains disabled until server and account opt in. See the [local walkthrough](../../README.md) and [evaluation](../../evals/results/s13.md).

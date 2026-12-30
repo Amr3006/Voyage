@@ -1,5 +1,9 @@
 # Agile Logbook
 
+## 2026-12-30 · Provider preference
+
+The owner selected Gemini for optional free-tier testing. Codex will prepare the ignored API environment file when needed and the owner will enter the key locally. Only sanitized synthetic fixtures may leave the machine for this test. Implementation and live testing remain pending.
+
 ## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
 
 The owner prioritised CV and portfolio value and requested a free-only publication option. Prepared the [Sprint 14 plan](Portfolio_Hardening.md) and [64-story register](../07-quality-assurance/Portfolio_Review.md) from 721ceeb. Retained production requirements and previous findings. No implementation, device testing, provider setup or publication performed in this planning step.

@@ -8,7 +8,7 @@ The goal is a reviewer who can understand Voyage in two minutes, run a synthetic
 
 - Review the 48 MVP and 16 flagship stories in their original sprints. Preserve acceptance criteria and production gates. Keep all 48 R4+ stories unscheduled.
 - Start from the S13 evidence at 721ceeb. Recheck Git status, preserve unrelated changes and leave tools/delete_after_developement.py untouched. Limit work in progress to two tasks. Commit each verified milestone locally.
-- Use synthetic accounts and isolated loopback services. Confirm the disposable database target before any migration. Start with numbered SQL 001–013 and SQLite v6. Exclude the role script, persistent development data, real credentials, Neon, external data transfer, push and deployment.
+- Use synthetic accounts and isolated loopback services. Confirm the disposable database target before any migration. Start with numbered SQL 001–013 and SQLite v6. Exclude the role script, persistent development data, Neon, push and deployment. Only the optional D test may use a provider credential and transmit sanitized synthetic inputs to Gemini.
 - Preserve Alpine White, offline-first operation and exact integer money. Keep AI off by default and deterministic providers available without downloads. Disabled features must explain how to continue manually.
 
 ## Execution order and acceptance
@@ -37,7 +37,7 @@ Use a fictional Ligurian coast trip with an owner, an editor and a viewer. Start
 
 ## Optional work outside the completion gate
 
-**D · Local inference feasibility.** Inventory existing memory, disk and locally available licensed models. Only attempt a benchmark with a suitable local runtime and separate authorization. Compare latency, memory, safety and grounding with fixtures. Keep inference optional. Missing assets, unsuitable hardware or licensing uncertainty end the experiment without blocking the portfolio.
+**D · Gemini free-tier testing.** Use Gemini as the preferred live test adapter behind the existing provider interface. Follow the [key setup procedure](../08-delivery/Setup_Guide.md) only when the adapter needs a live test. Keep billing disabled. Verify consent and redaction, quota and outage handling, grounding and approval on synthetic examples. Record live and simulated results separately. Keep the deterministic fallback available. Local model experiments are deferred.
 
 **F · Interactive showcase.** Prepare an optional local preview using resettable synthetic data, isolated from real accounts and credentials, only if separately selected. A future public version needs a privacy review, explicit publication approval and verified zero-cost terms with no automatic charges. If those conditions cannot be met, retain the local showcase.
 
@@ -49,4 +49,4 @@ Production approval still requires the original global and story criteria. Prese
 
 ## Owner involvement
 
-No account, payment, API key or device is needed to begin. Optional iPhone verification requires the owner to unlock and trust the device and perform the guided checks. Use synthetic data only. Public links, model downloads, publication and use of personal branding can wait until explicitly requested. Never put credentials into the handoff.
+No account, payment, API key or device is needed to begin. For optional Gemini testing, wait for Codex to prepare `apps/api/.env`, then fill in `GEMINI_API_KEY` locally. Optional iPhone verification requires the owner to unlock and trust the device and perform the guided checks. Use synthetic data only. Public links, model downloads, publication and use of personal branding can wait until explicitly requested. Never put credentials into the handoff.

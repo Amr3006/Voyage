@@ -1,5 +1,7 @@
 # Voyage — local travel planner
 
+Optional [Gemini testing](docs/08-delivery/Setup_Guide.md) is planned for Sprint 14D. The local demo and automated tests require no API key.
+
 **Sprint 14 is planned.** The [portfolio hardening plan](docs/06-project-management/Portfolio_Hardening.md) and [review register](docs/07-quality-assurance/Portfolio_Review.md) describe the $0 local demo and evidence needed for the case study. Implementation has not started.
 
 ## Sprint 13 · Plan with AI

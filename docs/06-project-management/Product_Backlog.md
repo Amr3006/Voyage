@@ -11,8 +11,9 @@ Use the [Sprint 14 plan](Portfolio_Hardening.md) for task criteria and the [64-s
 - [ ] C1–C2 · Verify accessible critical journeys, local reliability and performance. Identify device evidence gaps.
 - [ ] E1–E2 · Create the local demonstration, recording, case study, diagrams, CV evidence and interview notes.
 - [ ] G1 · Rerun regressions and record the portfolio verdict and residual risks.
+- [ ] D · Optional Gemini free-tier adapter and sanitized synthetic test. Codex prepares the ignored API key file only when needed. Follow the [setup procedure](../08-delivery/Setup_Guide.md) and keep mocks as the default test path.
 
-**Optional and unscheduled.** D covers local inference feasibility and F covers an interactive showcase. Neither requires a purchase. Keep paid infrastructure, real provider registration, production operations and distribution outside this milestone.
+**Optional and unscheduled.** Local model experiments are deferred. F covers an interactive showcase. Neither requires a purchase. Keep paid infrastructure, real provider registration, production operations and distribution outside this milestone.
 
 ## 2026-12-30 · Sprint 13 local review
 
