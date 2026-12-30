@@ -1,8 +1,24 @@
 # Voyage — local travel planner
 
-Optional [Gemini testing](docs/08-delivery/Setup_Guide.md) is planned for Sprint 14D. The local demo and automated tests require no API key.
+**Plan together, keep editing offline and settle a shared bill down to the cent.** Voyage pairs a Next.js workspace with an Expo companion, a NestJS API and PostgreSQL.
 
-**Sprint 14 is planned.** The [portfolio hardening plan](docs/06-project-management/Portfolio_Hardening.md) and [review register](docs/07-quality-assurance/Portfolio_Review.md) describe the $0 local demo and evidence needed for the case study. Implementation has not started.
+[Watch the 66-second demo](docs/portfolio/walkthrough.webm) · [Run the walkthrough and read the transcript](docs/portfolio/README.md) · [Architecture and case study](docs/portfolio/Case_Study.md) · [CV and interview notes](docs/portfolio/Interview.md)
+
+![A ferry stop linked to Vernazza harbour in the day planner](docs/portfolio/coast.png)
+
+### Reproduce the local demonstration
+
+Use Node 24+, pnpm 12.30.1, cached dependencies, PostgreSQL 18 tools on PATH and installed Playwright Chromium. Run in a clean checkout. See the [walkthrough](docs/portfolio/README.md) for browser paths and isolation.
+
+```sh
+pnpm install --offline --frozen-lockfile
+NEXT_TELEMETRY_DISABLED=1 TURBO_TELEMETRY_DISABLED=1 pnpm build
+bash tools/portfolio.sh demo
+```
+
+Run the last command again to reset. The demo creates synthetic accounts on loopback, checks a restored backup and discards its temporary cluster. No hosting, payment or API key is needed. AI starts off and the walkthrough explicitly opts into a simulation. The [optional Gemini probe](docs/08-delivery/Setup_Guide.md) is isolated from normal app traffic.
+
+The [Sprint 14 register](docs/07-quality-assurance/Portfolio_Review.md) covers all 64 R1–R3 stories. Check the [dated QA log](docs/07-quality-assurance/QA_Audit_Log.md) for the exact local scope and release limitations.
 
 ## Sprint 13 · Plan with AI
 

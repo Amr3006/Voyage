@@ -1,5 +1,7 @@
 # Documentation Index
 
+[Portfolio walkthrough](portfolio/README.md) · [Case study and diagrams](portfolio/Case_Study.md) · [CV and interview notes](portfolio/Interview.md) · [64-story register](07-quality-assurance/Portfolio_Review.md)
+
 > [MVP closure review · S0–8.6](07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
 
 > Map of the Voyage engineering blueprint. Start with [the product vision](01-requirements/Product_Vision.md). All documents are proposals until approved; verified facts are labelled as such in each document and in [QA_Audit_Log](07-quality-assurance/QA_Audit_Log.md).
