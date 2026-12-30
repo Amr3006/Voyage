@@ -102,3 +102,30 @@ test("TC-A11Y-001.3 long names, trip reflow and offline controls", async ({
   await context.setOffline(false);
   await expect(button("Add expense")).toBeEnabled();
 });
+
+test("TC-A11Y-001.3 doubled text and keyboard navigation on sign-in", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/login");
+  await page.getByLabel("Email address").waitFor();
+  await page.evaluate(() => {
+    const sizes = [...document.querySelectorAll("main *")].map((el) => [
+      el,
+      parseFloat(getComputedStyle(el).fontSize),
+    ]);
+    for (const [el, size] of sizes) el.style.fontSize = 2 * size + "px";
+  });
+  const email = page.getByLabel("Email address");
+  await email.focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Forgot password?" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Password", { exact: true })).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+});

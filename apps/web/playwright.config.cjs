@@ -31,7 +31,7 @@ module.exports = defineConfig({
       },
     },
     {
-      command: "node_modules/.bin/next start -p 3311",
+      command: "node_modules/.bin/next start -H 127.0.0.1 -p 3311",
       url: origin,
       env: {
         GOOGLE_WEB_CLIENT_ID: "browser-fixture",
