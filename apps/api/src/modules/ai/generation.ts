@@ -141,12 +141,16 @@ const draft = z.strictObject({
     .max(6),
 });
 type Provider = (count: number) => unknown;
-const fixture: Provider = (count) => ({
-  visits: Array.from({ length: count }, (_, slot) => ({
-    slot,
-    durationMinutes: 60,
-  })),
-});
+// Recorded synthetic response template, generation-v1.
+const visits = [
+  { slot: 0, durationMinutes: 60 },
+  { slot: 1, durationMinutes: 60 },
+  { slot: 2, durationMinutes: 60 },
+  { slot: 3, durationMinutes: 60 },
+  { slot: 4, durationMinutes: 60 },
+  { slot: 5, durationMinutes: 60 },
+];
+const fixture: Provider = (count) => ({ visits: visits.slice(0, count) });
 // Provider references are indexes into a private, pre-validated schedule.
 export function generate(slots: Slots, provider: Provider = fixture) {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -272,8 +276,17 @@ export class GenerationWorker {
           if (!job) return;
           const { id, user_id: user, trip_id: trip } = job;
           const start = Date.now();
-          let provider;
+          let provider: keyof typeof circuits | null = null;
           try {
+            if (
+              !(
+                await db.query(
+                  "SELECT 1 FROM users WHERE id=$1 AND status='active' FOR NO KEY UPDATE",
+                  [user],
+                )
+              ).rowCount
+            )
+              throw new Problem("FORBIDDEN");
             await gate(db, user);
             const t = await read(db, user, trip, "planner.write", true);
             if (t.archivedAt) throw new Problem("TRIP_ARCHIVED");
@@ -285,15 +298,41 @@ export class GenerationWorker {
             ).rows[0];
             if (!row) return;
             if (row.expired) throw new Problem("PROPOSAL_EXPIRED");
+            // A queued job may survive a restart or a concurrent trip edit.
+            const days = (
+              await db.query(
+                "SELECT id,version,day_date::text AS day FROM itinerary_items WHERE trip_id=$1 AND deleted_at IS NULL",
+                [trip],
+              )
+            ).rows;
+            const slots: Slots = row.job;
+            if (days.length + slots.length > 2000)
+              throw new Problem("PROPOSAL_STALE");
+            for (const slot of slots) {
+              if (
+                slot.dayDate < t.startDate ||
+                slot.dayDate > t.endDate ||
+                fingerprint(days.filter((d) => d.day === slot.dayDate)) !==
+                  slot.dayHash ||
+                (slot.savedPlaceId &&
+                  !(
+                    await db.query(
+                      "SELECT 1 FROM saved_places WHERE trip_id=$1 AND id=$2 AND version=$3 AND deleted_at IS NULL",
+                      [trip, slot.savedPlaceId, slot.placeVersion],
+                    )
+                  ).rowCount)
+              )
+                throw new Problem("PROPOSAL_STALE");
+            }
             provider = healthy("primary")
               ? "primary"
               : healthy("secondary")
                 ? "secondary"
                 : null;
             if (!provider) throw new Problem("AI_UNAVAILABLE");
-            const ops = await circuits[
-              provider as keyof typeof circuits
-            ].invoke(async () => generate(row.job));
+            const ops = await circuits[provider].invoke(async () =>
+              generate(slots),
+            );
             await db.query(
               "UPDATE ai_proposals SET status='pending',operations=$2,job=NULL WHERE id=$1",
               [id, JSON.stringify(ops)],

@@ -12,3 +12,14 @@ ALTER TABLE ai_proposals
    ELSE jsonb_array_length(operations) BETWEEN 1 AND 6 END),
  ADD CHECK((status='generating')=(job IS NOT NULL));
 CREATE INDEX ai_generation_queue ON ai_proposals(id) WHERE status='generating';
+
+-- A private conversation deletion must also erase its inbox references.
+CREATE INDEX ai_notice_proposal ON notifications ((payload->>'proposalId'))
+ WHERE type='ai_proposal_ready';
+CREATE FUNCTION clear_generation_notice() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ DELETE FROM notifications WHERE type='ai_proposal_ready' AND payload->>'proposalId'=OLD.id::text;
+ RETURN OLD;
+END $$;
+CREATE TRIGGER clear_generation_notice AFTER DELETE ON ai_proposals
+ FOR EACH ROW WHEN (OLD.source='generator') EXECUTE FUNCTION clear_generation_notice();

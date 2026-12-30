@@ -87,7 +87,8 @@ test(
         "009_planning",
         "010_expense_base",
         "011_ai",
-        "012_assistant","013_generation",
+        "012_assistant",
+        "013_generation",
       ])
         await pool.query(readFileSync("sql/" + file + ".sql", "utf8"));
       await app.listen(0, "127.0.0.1");
@@ -1372,6 +1373,9 @@ test(
       );
       await t.test("TC-AI-003.1–3 TC-AI-004.1–3 TC-AI-005.1–3 assistant", () =>
         require("./assistant.cjs")({
+          worker: app.get(
+            require("../dist/modules/ai/generation").GenerationWorker,
+          ),
           origin,
           request,
           owner,

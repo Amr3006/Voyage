@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { v7 } = require("uuid");
 module.exports = async ({
+  worker,
   origin,
   request,
   owner,
@@ -10,6 +11,7 @@ module.exports = async ({
   trip,
   match,
 }) => {
+  let socket;
   const before = { ...process.env };
   try {
     process.env.AI_ENABLED = "true";
@@ -238,6 +240,28 @@ module.exports = async ({
     process.env.AI_DAILY_TOKENS = "0";
     await request(editor, endpoint, 429, "POST", input);
     delete process.env.AI_DAILY_TOKENS;
+    worker.onModuleDestroy();
+    const delayed = await request(editor, endpoint, 202, "POST", input);
+    const queued = await request(editor, endpoint, 202, "POST", input);
+    await request(editor, endpoint, 429, "POST", input);
+    await pool.query("UPDATE saved_places SET version=version+1 WHERE id=$1", [
+      place.id,
+    ]);
+    worker.onModuleInit();
+    for (const job of [delayed, queued]) {
+      const failed = await ready("ai/proposals/" + job.id, "failed");
+      assert.equal(failed.summary, "PROPOSAL_STALE");
+      assert.deepEqual(failed.operations, []);
+    }
+    const { once } = require("node:events");
+    socket = require("socket.io-client").io(origin + "/realtime", {
+      auth: { token: editor.accessToken, deviceId: v7() },
+      transports: ["websocket"],
+      reconnection: false,
+    });
+    await once(socket, "connect", { signal: AbortSignal.timeout(3000) });
+    const events = [];
+    socket.on("ai.proposal.ready", (payload) => events.push(payload));
     const header = { "Idempotency-Key": v7() };
     const start = () => request(editor, endpoint, 202, "POST", input, header);
     const pending = await start();
@@ -253,11 +277,11 @@ module.exports = async ({
     );
     const route = "ai/proposals/" + pending.id;
     await request(viewer, route, 404);
-    async function ready(path) {
+    async function ready(path, status = "pending") {
       for (let i = 0; i < 60; i++) {
         const p = await request(editor, path, 200);
         if (p.status !== "generating") {
-          assert.equal(p.status, "pending", p.summary);
+          assert.equal(p.status, status, p.summary);
           return p;
         }
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -267,6 +291,11 @@ module.exports = async ({
     const generated = await ready(route);
     assert.equal(generated.operations.length, 2);
     assert.doesNotMatch(JSON.stringify(generated), /secret@example/);
+    for (let i = 0; i < 60 && !events.length; i++)
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.deepEqual(events, [
+      { tripId: id, proposalId: pending.id, status: "pending" },
+    ]);
     const firstOp = generated.operations[0];
     assert.equal(firstOp.args.savedPlaceId, place.id);
     const hints = (
@@ -296,6 +325,22 @@ module.exports = async ({
       (await accept(duplicatePath, another.operations)).proposal.status,
       "stale",
     );
+    await request(
+      editor,
+      "ai/conversations/" + pending.conversationId,
+      204,
+      "DELETE",
+    );
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT 1 FROM notifications WHERE payload->>'proposalId'=$1",
+          [pending.id],
+        )
+      ).rowCount,
+      0,
+    );
+    await request(editor, items + "/" + firstOp.opId, 200);
     const other = await request(editor, endpoint, 202, "POST", {
       ...input,
       dayDates: ["2090-03-24"],
@@ -328,6 +373,7 @@ module.exports = async ({
     await request(editor, path, 404);
     await request(editor, url, 404);
   } finally {
+    socket?.close();
     for (const key of Object.keys(process.env))
       if (key.startsWith("AI_")) delete process.env[key];
     Object.assign(process.env, before);

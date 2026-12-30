@@ -145,7 +145,11 @@ export function propose(
   switch (match[1].toLowerCase()) {
     case "move": {
       const slot = destination(trip, match[3]);
-      if (!slot || (slot.startTime && item.end && !item.start)) return;
+      if (
+        !slot ||
+        (slot.startTime && item.end && (!item.start || !item.duration))
+      )
+        return;
       if (
         slot.startTime &&
         item.duration &&
@@ -229,6 +233,14 @@ export function summarize(trip: Trip, items: Stop[], content: string) {
       const op = propose(trip, items, phrase);
       if (
         !op ||
+        (op.command === "item.create" &&
+          operations.some(
+            (o) =>
+              o.command === "item.create" &&
+              o.args.dayDate === op.args.dayDate &&
+              o.args.startTime === op.args.startTime &&
+              normalize(o.args.title) === normalize(op.args.title),
+          )) ||
         (op.entityId && operations.some((o) => o.entityId === op.entityId))
       ) {
         return {

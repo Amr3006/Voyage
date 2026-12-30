@@ -101,6 +101,7 @@ test("TC-AI-004.2 strict tools, omitted dates, unknown targets, prompt boundarie
     "Remove unknown",
     "Add Cafe on day 2; remove unknown",
     "Transfer money",
+    "Add Cafe on day 1; add cafe on day 1",
   ]) {
     assert.equal(summarize(trip, items, prompt).operations.length, 0);
   }
