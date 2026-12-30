@@ -1,6 +1,6 @@
 # Sprint 14 · Portfolio hardening and finalization
 
-**Ready for execution · 2026-12-30 · Implementation has not started**
+**Reviewed locally · 2026-12-30.** See [results](../07-quality-assurance/QA_Audit_Log.md) and the [portfolio](../portfolio/README.md). Live Gemini remains optional. This is the original execution plan.
 
 The goal is a reviewer who can understand Voyage in two minutes, run a synthetic trip locally and verify the technical claims. The budget is **$0** using existing hardware. The default deliverable is a local application and a shareable portfolio package. Hosting is unnecessary.
 

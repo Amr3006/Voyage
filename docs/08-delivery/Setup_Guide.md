@@ -1,6 +1,6 @@
 # Local development
 
-## Sprint 14D · Planned Gemini test setup
+## Sprint 14D · Optional Gemini test setup
 
 Gemini is optional. The current application uses local fixtures. No key is needed for normal development, automated tests or the portfolio walkthrough.
 
@@ -9,8 +9,12 @@ Gemini is optional. The current application uses local fixtures. No key is neede
    GEMINI_API_KEY=
    ```
 2. Codex tells the owner the file is ready. The owner pastes a Google AI Studio key for a free-tier project with billing disabled after the equals sign, saves locally and replies “ready”. Never paste the key into chat or include it in logs, screenshots, commits or shared configuration.
-3. The future test runner must read only this variable into the API process. Never load the root .env or pass the key to web, mobile or build processes. A key alone must never enable AI. Require explicit live test selection, server enablement and account consent with an accurate external processing disclosure.
+3. The isolated test reads only the key entry into the API test process. Never load the root .env or pass the key to web, mobile or build processes. A key alone must never enable AI. Require explicit live test selection, server enablement and account consent with an accurate external processing disclosure.
 4. Verify the selected model is free before testing. Send only sanitized synthetic inputs to Gemini. Enforce quotas, timeouts and proposal approval. On missing credentials, outage or exhausted quota, report the live check as skipped or failed and offer the labelled local simulation. Never enable billing. Restore default-off settings after testing.
+
+**External processing disclosure.** Running the following explicit probe sends Google a fixed instruction to return two synthetic slot indexes and durations. Google processes that fixture under its applicable terms. No trip fields, prompts, notes, locations, user IDs or chat history are sent. A key alone has no effect. The synthetic editor opts in, the server checks consent and quota and the test verifies private grounding, selective approval and stale rejection. The normal product UI remains a simulation.
+
+After [local setup](../portfolio/README.md), use `bash tools/portfolio.sh gemini` only with owner confirmation, billing disabled and verified free access to the configured gemini-2.5-flash-lite model. Skip if availability or cost is uncertain. The test permits one external request with a 15-second timeout. A failure is a failed live check. Use `bash tools/portfolio.sh api` for the separately labelled simulation. No public service uses this credential.
 
 ## S13 local verification
 

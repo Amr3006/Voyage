@@ -1,5 +1,7 @@
 # Performance Testing
 
+**Sprint 14 · 30 December 2026.** The [local probe results](QA_Audit_Log.md) cover 500-stop SQLite reads, 300 browser pins, 5,000-expense balances and realtime hints. Device, container and sustained-load targets below remain open.
+
 > See [local measurements](QA_Audit_Log.md) for limited probes. Reference budgets remain open. Budgets below are targets from [Non_Functional_Requirements.md](../01-requirements/Non_Functional_Requirements.md). Results will be added only from real runs, with environment details.
 
 ## 1. Targets under test

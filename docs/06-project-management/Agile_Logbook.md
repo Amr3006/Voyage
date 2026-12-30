@@ -1,5 +1,11 @@
 # Agile Logbook
 
+## 2026-12-30 · Sprint 14 local portfolio review
+
+The [walkthrough](../portfolio/README.md), [case study](../portfolio/Case_Study.md) and [evidence register](../07-quality-assurance/Portfolio_Review.md) cover 41 verified and 23 limited local demonstrations. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for scope, failures and repairs. Production and pilot approvals remain open. The Gemini adapter has synthetic transport coverage only. No live result, publication, deployment or R4+ scheduling.
+
+Started from 57a1fcd. Audited the original criteria, corrected scheduling and shutdown races, isolated browser quotas and reproduced offline Android recovery. Kept Alpine White and SQLite v6. Captured the captioned demo and documented its limitations. The earlier entries record the decisions at the time.
+
 ## 2026-12-30 · Provider preference
 
 The owner selected Gemini for optional free-tier testing. Codex will prepare the ignored API environment file when needed and the owner will enter the key locally. Only sanitized synthetic fixtures may leave the machine for this test. Implementation and live testing remain pending.

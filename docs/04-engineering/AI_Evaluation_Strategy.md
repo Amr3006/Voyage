@@ -1,5 +1,7 @@
 # AI Evaluation Strategy
 
+> Sprint 14 · [Repeat evaluation](../07-quality-assurance/QA_Audit_Log.md) matched the [S13 fixtures](../../evals/results/s13.md). Gemini transport uses synthetic replies in automation. No live score or human rating is claimed.
+
 ### S13 fixture baseline
 
 See the [local report](../../evals/results/s13.md). The versioned synthetic prompt set lives in evals/generation-v1.jsonl. Run the API test suite after compilation against a disposable PostgreSQL database. The test runner checks each case against schema, selected days, expected capacity, pace, grounding and overlap predicates. Assistant, edit, injection and privacy cases remain in their respective test files. Keep the independent human and live gates below open.

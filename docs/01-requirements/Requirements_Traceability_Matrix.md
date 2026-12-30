@@ -1,5 +1,7 @@
 # Requirements Traceability Matrix
 
+> Sprint 14 · [Portfolio verification](../07-quality-assurance/Portfolio_Review.md) is an additional assessment. The checker compares all 64 R1–R3 assignments, release statuses and story criteria. The original release matrix remains authoritative.
+
 > S9–13 review · Local pass covers the exercised synthetic scenarios. Partial indicates outstanding implementation or verification. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the scope, including route estimates and native sign-in limits.
 
 S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) for the dated evidence and limits of every R1 and R2 result.

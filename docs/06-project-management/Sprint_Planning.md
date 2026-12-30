@@ -1,10 +1,8 @@
 # Sprint Planning
 
-**S14D update · 2026-12-30.** Optional Gemini free-tier testing replaces the local model experiment. Follow the [backend key handoff](../08-delivery/Setup_Guide.md) at test time. No credentials are required to begin the sprint.
+## 2026-12-30 · Sprint 14 local portfolio review
 
-## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
-
-The [Sprint 14 plan](Portfolio_Hardening.md) defines a $0 local portfolio milestone. Execution has not started. Begin with clean setup and the [64-story register](../07-quality-assurance/Portfolio_Review.md), then repair and retest critical paths before collecting portfolio assets. Keep the existing two-task work limit. This cross-sprint review preserves the original assignments and release definition of done.
+The [walkthrough](../portfolio/README.md), [case study](../portfolio/Case_Study.md) and [evidence register](../07-quality-assurance/Portfolio_Review.md) cover 41 verified and 23 limited local demonstrations. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for scope, failures and repairs. Production and pilot approvals remain open. The Gemini adapter has synthetic transport coverage only. No live result, publication, deployment or R4+ scheduling.
 
 ## 2026-12-30 · Sprint 13 local review
 

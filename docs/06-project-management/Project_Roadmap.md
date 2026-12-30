@@ -1,8 +1,8 @@
 # Project Roadmap
 
-## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
+## 2026-12-30 · Sprint 14 local portfolio review
 
-After S13, prepare a reproducible local demonstration and evidence-backed case study. The [Sprint 14 plan](Portfolio_Hardening.md) is ready. A public launch is optional and must have no recurring or usage costs. R3 release gates stay open and R4+ remains unscheduled.
+The [walkthrough](../portfolio/README.md), [case study](../portfolio/Case_Study.md) and [evidence register](../07-quality-assurance/Portfolio_Review.md) cover 41 verified and 23 limited local demonstrations. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for scope, failures and repairs. Production and pilot approvals remain open. The Gemini adapter has synthetic transport coverage only. No live result, publication, deployment or R4+ scheduling.
 
 ## 2026-12-30 · Sprint 13 local review
 

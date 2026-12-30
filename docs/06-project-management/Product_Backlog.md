@@ -1,17 +1,27 @@
 # Product Backlog
 
-## 2026-12-30 · Sprint 14 prepared · Portfolio hardening
+## 2026-12-30 · Sprint 14 local review · Portfolio hardening
 
-Use the [Sprint 14 plan](Portfolio_Hardening.md) for task criteria and the [64-story register](../07-quality-assurance/Portfolio_Review.md) for evidence. This checklist schedules the portfolio work. Keep the original follow-ups below open until their own criteria pass.
+Use the [Sprint 14 plan](Portfolio_Hardening.md) for task criteria and the [64-story register](../07-quality-assurance/Portfolio_Review.md) for evidence. Checked tasks cover the local scope in the [dated QA log](../07-quality-assurance/QA_Audit_Log.md). Keep the original follow-ups below open until their own criteria pass.
 
-- [ ] A1–A2 · Reproduce setup and classify the existing 64 R1–R3 stories, including partial MVP evidence.
-- [ ] B1 · Verify authorization, private history, retention and access revocation across all local channels.
-- [ ] B2 · Test offline recovery, sync convergence, ledger accuracy and restore integrity.
-- [ ] B3 · Repeat the deterministic AI safety and quality gates.
-- [ ] C1–C2 · Verify accessible critical journeys, local reliability and performance. Identify device evidence gaps.
-- [ ] E1–E2 · Create the local demonstration, recording, case study, diagrams, CV evidence and interview notes.
-- [ ] G1 · Rerun regressions and record the portfolio verdict and residual risks.
-- [ ] D · Optional Gemini free-tier adapter and sanitized synthetic test. Codex prepares the ignored API key file only when needed. Follow the [setup procedure](../08-delivery/Setup_Guide.md) and keep mocks as the default test path.
+- [x] A1–A2 · Reproduce setup and classify the existing 64 R1–R3 stories, including partial MVP evidence.
+- [x] B1 · Verify authorization, private history, retention and access revocation across all local channels.
+- [x] B2 · Test offline recovery, sync convergence, ledger accuracy and restore integrity.
+- [x] B3 · Repeat the deterministic AI safety and quality gates.
+- [x] C1–C2 · Verify accessible critical journeys, local reliability and performance. Identify device evidence gaps.
+- [x] E1–E2 · Create the local demonstration, recording, case study, diagrams, CV evidence and interview notes.
+- [x] G1 · Rerun regressions and record the portfolio verdict and residual risks.
+- [x] D · Implemented one-shot Gemini evaluation and tested with mocked transport. Deterministic providers remain available without a key.
+- [ ] D · Live test only after local readiness confirmation and a current free-tier and billing check. See [setup](../08-delivery/Setup_Guide.md).
+
+### Findings · 30 December · [QA evidence](../07-quality-assurance/QA_Audit_Log.md)
+
+- [x] High · AI-002 / ITN-004 · Append to a day with an 08:45–10:00 PostgreSQL time range. A conflicting 09:00 draft now starts at noon. b01a30e
+- [x] Medium · AUTH-001 / INV-001 · Delay SMTP completion during shutdown. The worker drains before pool closure. 952b454
+- [x] Medium · OPS-001 / AUTH-002 · Run the additional journey in a shared browser IP window. Separate test databases avoid quota interference without weakening throttling. d590638
+- [x] Medium · AI-011 · Simulate HTTP 429 inside the circuit. Preserve a safe error classification and discard raw provider details. d45e1b6
+- [x] Medium · A11Y-001 · Doubled-text keyboard test assumed identical button tab stops. Verified form-field navigation and Enter activation separately on all three engines. 4d92578
+- [ ] Local review limits · Keep the [23 limited rows](../07-quality-assurance/Portfolio_Review.md) linked to the original follow-ups below. Repeat the emulator journey with a standalone build and verify real device storage and accessibility.
 
 **Optional and unscheduled.** Local model experiments are deferred. F covers an interactive showcase. Neither requires a purchase. Keep paid infrastructure, real provider registration, production operations and distribution outside this milestone.
 

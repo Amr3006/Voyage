@@ -1,5 +1,9 @@
 # AI Architecture
 
+### Sprint 14D · External synthetic evaluation only
+
+The [opt-in test runner](../08-delivery/Setup_Guide.md) injects a one-use Gemini transport into the isolated API worker for a two-slot fixture. It runs after gate, scope and dependency checks. The only body is a fixed schema exercise, with no interpolated trip content. A 15-second abort and 96 output-token cap bound this probe. The worker validates the same ordered indexes and durations and requires human selection through the normal approval route. The test simulates the approver. A bad answer cannot trigger a second network request. Quota, outage and invalid-output codes survive the circuit without raw diagnostics. This test holds the worker transaction while awaiting the bounded reply. Public use would require a separate reservation and revalidation design. App traffic remains local and deterministic.
+
 ### Sprint 13 · Local itinerary drafts
 
 The API checks consent, the global switch, membership and write access under locks. It validates requested dates, available capacity, required saved places and pace. It reserves 48 plus one unit per four prompt bytes rounded up and 96 output units once per admitted job. Two generating jobs per trip are allowed. A local worker polls PostgreSQL every 250 ms while enabled. It rechecks account, permissions, consent, dates, day fingerprints and place versions before publication. Jobs survive process restart. A changed dependency fails closed.
