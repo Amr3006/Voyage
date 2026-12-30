@@ -1,5 +1,7 @@
 # QA Audit Log
 
+Track outstanding work in [Open audit follow-ups](../06-project-management/Product_Backlog.md#open-audit-follow-ups). Dated entries preserve the evidence available at each review.
+
 ## 2026-12-30 · Sprint 14 · Local portfolio verdict
 
 **Ready for the bounded [local walkthrough](../portfolio/README.md).** The [register](Portfolio_Review.md) classifies all 64 R1–R3 stories, 41 verified and 23 limited. All 16 previously partial MVP stories were re-examined. The original release assessments stand. The 177 linked cases are catalogue definitions. They are not 177 separately executed tests. No pilot or production approval.

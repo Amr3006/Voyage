@@ -58,8 +58,4 @@ bash tools/portfolio.sh demo
 | [Shared packages](packages) | Permissions, money calculations and sync contracts |
 | [Architecture](docs/portfolio/Case_Study.md) | System diagram, lost-reply sequence and schema overview |
 
-## Verification
-
-The [local audit](docs/07-quality-assurance/QA_Audit_Log.md) passed 90 API, mobile and web tests, 12 journeys in each of three browser engines and 42,000 financial cases. The [story review](docs/07-quality-assurance/Portfolio_Review.md) verified 41 of 64 scenarios and documented limits for the other 23.
-
 [Feature guide](docs/08-delivery/Feature_Guide.md) · [OpenAPI](docs/03-api/openapi.yaml) · [Design and image credits](docs/05-design/Design_References.md) · [Documentation](docs/INDEX.md)

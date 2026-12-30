@@ -1,69 +1,24 @@
 # Product Backlog
 
-## 2026-12-30 · Sprint 14 local review · Portfolio hardening
+## Open audit follow-ups
 
-Use the [Sprint 14 plan](Portfolio_Hardening.md) for task criteria and the [64-story register](../07-quality-assurance/Portfolio_Review.md) for evidence. Checked tasks cover the local scope in the [dated QA log](../07-quality-assurance/QA_Audit_Log.md). Keep the original follow-ups below open until their own criteria pass.
+The [Sprint 14 register](../07-quality-assurance/Portfolio_Review.md) records 41 verified and 23 limited scenarios. Use the story IDs below to find outstanding checks. Close an item only when its own acceptance criteria have dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md).
 
-- [x] A1–A2 · Reproduce setup and classify the existing 64 R1–R3 stories, including partial MVP evidence.
-- [x] B1 · Verify authorization, private history, retention and access revocation across all local channels.
-- [x] B2 · Test offline recovery, sync convergence, ledger accuracy and restore integrity.
-- [x] B3 · Repeat the deterministic AI safety and quality gates.
-- [x] C1–C2 · Verify accessible critical journeys, local reliability and performance. Identify device evidence gaps.
-- [x] E1–E2 · Create the local demonstration, recording, case study, diagrams, CV evidence and interview notes.
-- [x] G1 · Rerun regressions and record the portfolio verdict and residual risks.
-- [x] D · Implemented one-shot Gemini evaluation and tested with mocked transport. Deterministic providers remain available without a key.
-- [ ] D · Live test only after local readiness confirmation and a current free-tier and billing check. See [setup](../08-delivery/Setup_Guide.md).
+### Portfolio checks
 
-### Findings · 30 December · [QA evidence](../07-quality-assurance/QA_Audit_Log.md)
+- [ ] Sprint 14D · Run the optional synthetic Gemini check only after owner confirmation and a fresh check of free-tier availability and billing. Keep the deterministic provider as the default. See [setup](../08-delivery/Setup_Guide.md).
 
-- [x] High · AI-002 / ITN-004 · Append to a day with an 08:45–10:00 PostgreSQL time range. A conflicting 09:00 draft now starts at noon. b01a30e
-- [x] Medium · AUTH-001 / INV-001 · Delay SMTP completion during shutdown. The worker drains before pool closure. 952b454
-- [x] Medium · OPS-001 / AUTH-002 · Run the additional journey in a shared browser IP window. Separate test databases avoid quota interference without weakening throttling. d590638
-- [x] Medium · AI-011 · Simulate HTTP 429 inside the circuit. Preserve a safe error classification and discard raw provider details. d45e1b6
-- [x] Medium · A11Y-001 · Doubled-text keyboard test assumed identical button tab stops. Verified form-field navigation and Enter activation separately on all three engines. 4d92578
-- [ ] Local review limits · Keep the [23 limited rows](../07-quality-assurance/Portfolio_Review.md) linked to the original follow-ups below. Repeat the emulator journey with a standalone build and verify real device storage and accessibility.
+The iPhone 16 captures used an in-memory fixture with simulated offline state. Storage, restart and accessibility checks remain under OFF-001/007, OFF-008 and A11Y-001 below.
 
-**Optional and unscheduled.** Local model experiments are deferred. F covers an interactive showcase. Neither requires a purchase. Keep paid infrastructure, real provider registration, production operations and distribution outside this milestone.
-
-## 2026-12-30 · Sprint 13 local review
-
-AI-002 passed its principal local fixture scenario. S12 audit c35033b preceded plan 458c1d7, API and migration 57a9c6c, clients 56d51b0, queue and privacy fixes 6eefdf3, focus correction b23bc0e, evaluation bec4368 and consent clarification cf9f4bf. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) and [fixture baseline](../../evals/results/s13.md). The earlier plans and reviews below are historical. R3 release gates remain open.
-
-**Proposed final hardening sprint, unstarted.** Reconcile outstanding acceptance evidence across S0–13. Prioritise authorization, privacy and retention, offline recovery and money convergence, then accessible device journeys, reliability under load and restore drills. Exit with a reviewed story matrix, repeatable evidence and explicit release decisions. Keep R4+ separate.
-
-## 2026-12-30 · Sprint 13 plan
-
-Following the S12 audit c35033b, deliver AI-002 (UC-19) on disposable local fixtures. First extend the contract and PostgreSQL for private, retryable generation. Validate prompt, selected days, pace, mode and saved places. Use bounded local adapters, recheck access and grounding, notify only the requester and route selected creates through existing approval. Then add shared recovery and Alpine White web and mobile controls. No offline AI queue or financial writes.
-
-Acceptance requires TC-AI-002.1–3, including malformed output and repair, role changes, stale references, quota, non-mutation before review, 30 generation cases and the R3 safety, assistant and edit suites. Audit and rerun regressions. Keep live and human gates open. No hardening or R4+ work.
-
-## 2026-12-30 · Sprint 12 local review
-
-AI-003, AI-004 and AI-005 passed their principal scenarios with local fixtures. Planning e0f6f1d preceded the API and database in ae4ddd0, web and mobile in 4a1289d and audit fixes in 9c0232e. Viewers can ask questions. Only active editors and owners can propose or approve changes on writable trips. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for the test scope. S13 is ready for planning and has not started. Pilot and public release gates remain open.
-
-## 2026-12-29 · Sprint 11 local review
-
-AI-001, AI-011 and AI-012 passed the local fixture scenarios. Planning 1762b92 preceded the API and database work in 891da68 and client work in 19a7248. AI remains off by default. S10 repairs d0f3691 and 0948e0f cover tied checklist positions and notes routing. Native picker integration 03766da still needs a platform implementation and registration. Direct route estimates and manually confirmed exchange rates remain the supported paths. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and open release gates. This review preceded S12.
-
-## Open follow-ups after Sprint 13
-
-### Sprint 13 follow-ups
+### Assistant quality, privacy and recovery
 
 - [ ] AI-002 · The local template uses limited English themes, one-hour slots, six stops, one to three total stops per day and rough budget categories. Evaluate longer and more varied trips, repeated places, transit, timezone changes, accessibility needs, prices and opening hours. No live verification or personalization is implied. Decide whether to retire the replace_ideas compatibility value, which currently preserves Ideas.
-- [ ] AI-002/003/004 · Obtain three independent usefulness ratings per prompt and held-out semantic, citation and ambiguity evaluation. Expand scenario diversity beyond the synthetic calendar and supported edit grammar. Complete the human red-team and authorised provider gates already tracked below.
+- [ ] AI-002/003/004 · Obtain three independent usefulness ratings per prompt and held-out semantic, citation and ambiguity evaluation. Expand scenario diversity beyond the synthetic calendar and supported edit grammar. Include independent paraphrases, multilingual and multi-turn prompts, ambiguous titles and dates. Measure first-token latency and accuracy separately from fixture replay. Complete human red-team review.
 - [ ] AI-002/005/011/012 · Stress sustained concurrent work across processes, account and permission changes, stop-switch races, crash recovery, muted and missed notifications, terminal failure recovery by polling, quota rollover, queue latency and retention of hashes and restored data. The local worker polls one job at a time. Retry keys held in client memory do not survive app death. Check private history before resubmission.
 - [ ] AI-002/A11Y-001/OFF-009 · Verify on signed physical devices with assistive technology, large text, long place lists, stale tabs, expired sessions, interruptions and native reconnect. Exercise the manual mobile alternative offline, approval racing queued work and the Maestro offline flow. Maestro was unavailable locally. Confirm draft review announcements, focus and navigation with representative users.
-- [ ] OPS-001 · Repeat the numbered migration workflow on hosted CI and target PostgreSQL, with pinned Node and Playwright revisions, only when authorised. Recheck browser timing, mail queue warnings, authenticated SMTP and backup expiry. Preserve earlier operations and pilot checks.
-
-### Earlier follow-ups
-
-These tasks retain their parent stories and release gates. Sprint 14 covers only the local checks identified above. Remaining release work is unscheduled. The S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
-
-### Sprint 12 follow-ups
 
 - [ ] AI-003 · Verify streaming, cancellation, session renewal, private history deletion, focus and sentence announcements on physical Android and iOS with large text and screen readers. Verify that interrupted requests recover without duplicate charges.
 - [ ] AI-003/012 · Test scheduled chat and proposal retention at the 90-day and 30-day boundaries, including restored backups, revoked membership, account deletion and stale open tabs. Review how users can erase history with AI disabled.
-- [ ] AI-003/004 · Evaluate independent paraphrases, multilingual and multi-turn questions, ambiguous titles and dates, and citations against a held-out dataset. Measure first-token latency and accuracy separately from deterministic fixture replay.
 - [ ] AI-004/005 · Review overlapping times, date changes, conflicting moves and large proposal diffs on reference devices. Extend supported edit vocabulary only with validated schemas, grounding, explicit review and denial tests.
 - [ ] AI-005 · Stress simultaneous decisions, session loss, lost approval replies and offline mobile edits racing approval. Verify server versions, skipped rows, device convergence and audit records after reconnect.
 - [ ] AI-011/012 · Verify provider error handling and redaction under load, including failures after stream start. Review real usage metering, tool anomaly alerts and provider terms before enabling external inference.
@@ -90,7 +45,7 @@ These tasks retain their parent stories and release gates. Sprint 14 covers only
 - [ ] MEM-006/SET-003 · Check distinct former-member labels and suffix collisions, historical balances, late role changes, viewer payee decisions and durable offline notification delivery.
 - [ ] ITN-002/003 and trip flows · Verify native field parity, offline wizard and summary, one-owner replay, invitation deep links through verification, legacy and tied positions, drag and alternative controls on both platforms.
 - [ ] MAP-001/002/005 · Measure 300-marker pan and zoom on reference devices, rapid-input search request counts, map selection, details sheet focus and accessible non-map navigation.
-- [ ] OFF-001/007 · Record reference devices. Run standalone signed builds without Metro, inspect bundled fonts and icons, measure 500-item screens and verify every cached screen, sync state and account boundary after restart.
+- [ ] OFF-001/007 · Record reference devices. Repeat the emulator recovery journey and test on physical Android and iOS devices using standalone signed builds without Metro, inspect bundled fonts and icons, measure 500-item screens and verify every cached screen, sync state and account boundary after restart.
 - [ ] OFF-005/006 · Expand the convergence simulator beyond title and notes. Interrupt push, pull and acknowledgement stages, exercise long reconnects, multi-page pulls, tombstone expiry, restore races, conflict decisions and expired conflict audit/export.
 - [ ] OFF-008 · Test upgrade, real storage corruption, backup failure, interrupted recovery cleanup and queue preservation. Verify Keychain/Keystore failures, backup exclusion, account switching, logout and revocation on physical iOS and Android.
 - [ ] EXP/SET · Repeat golden vectors across client engines and devices. Exercise offline trip and expense dependencies, split conflicts, rebase, process death, restore near capacity, former payers and large-ledger usability.
@@ -98,14 +53,56 @@ These tasks retain their parent stories and release gates. Sprint 14 covers only
 
 ### Engineering and operational release gates
 
-- [ ] TE-02/04/10 · Verify clean frozen builds, migration drift, coverage thresholds, contract and security checks, repeatable Maestro fixtures and an intentional hosted CI failure that blocks delivery.
+- [ ] OPS-001 · Repeat numbered migrations and frozen builds on authorised hosted CI and target PostgreSQL with pinned Node and Playwright versions. Recheck browser timing.
+- [ ] TE-02/04/10 · Verify migration drift, coverage thresholds, contract and security checks, repeatable Maestro fixtures and an intentional hosted CI failure that blocks delivery.
 - [ ] TE-05 · Verify request correlation, PII-safe logs and traces, key storage, provider failures, conflict telemetry and alert delivery across proxy, API, mail and monitoring boundaries.
 - [ ] Performance and reliability · Run sustained mixed writes, large-ledger reads, replay and reconnect load on the reference container. Measure latency, convergence and realtime reliability. Resolve single-process relay scaling before multi-instance deployment.
-- [ ] TE-11 · Schedule encrypted backups, rehearse isolated restores, measure recovery objectives and verify ownership, ledger invariants, sync cursors and retention after restore.
-- [ ] OPS-001 · Before separately authorized deployment, rotate previously disclosed credentials, verify hosting and signing prerequisites, run readiness and deployment smoke checks and confirm transactional email delivery. Investigate mail queue warnings under controlled shutdown.
-- [ ] Release review · Reconcile all 16 partial MVP stories and AC-G1–G7 against recorded evidence. Obtain explicit pilot and public release decisions separately.
+- [ ] TE-11 · Schedule encrypted backups, test expiry, rehearse isolated restores, measure recovery objectives and verify ownership, ledger invariants, sync cursors and retention after restore.
+- [ ] OPS-001 · Before separately authorized deployment, rotate previously disclosed credentials, verify hosting and signing prerequisites, run readiness and deployment smoke checks and confirm authenticated SMTP delivery. Investigate mail queue warnings under controlled shutdown.
+- [ ] Release review · Use the Sprint 14 reassessment of the 16 partial MVP stories to resolve remaining pilot gaps against AC-G1–G7. Obtain explicit pilot and public release decisions separately.
 
 External accounts, devices, hosted CI, live providers and deployment remain dependencies. This list grants no authorization to access them.
+
+## 2026-12-30 · Sprint 14 local review · Portfolio hardening
+
+Use the [Sprint 14 plan](Portfolio_Hardening.md) for task criteria and the [64-story register](../07-quality-assurance/Portfolio_Review.md) for evidence. Checked tasks cover the local scope in the [dated QA log](../07-quality-assurance/QA_Audit_Log.md).
+
+- [x] A1–A2 · Reproduce setup and classify the existing 64 R1–R3 stories, including partial MVP evidence.
+- [x] B1 · Verify authorization, private history, retention and access revocation across all local channels.
+- [x] B2 · Test offline recovery, sync convergence, ledger accuracy and restore integrity.
+- [x] B3 · Repeat the deterministic AI safety and quality gates.
+- [x] C1–C2 · Verify accessible critical journeys, local reliability and performance. Identify device evidence gaps.
+- [x] E1–E2 · Create the local demonstration, recording, case study, diagrams, CV evidence and interview notes.
+- [x] G1 · Rerun regressions and record the portfolio verdict and residual risks.
+- [x] D · Implemented one-shot Gemini evaluation and tested with mocked transport. Deterministic providers remain available without a key.
+
+### Findings · 30 December · [QA evidence](../07-quality-assurance/QA_Audit_Log.md)
+
+- [x] High · AI-002 / ITN-004 · Append to a day with an 08:45–10:00 PostgreSQL time range. A conflicting 09:00 draft now starts at noon. b01a30e
+- [x] Medium · AUTH-001 / INV-001 · Delay SMTP completion during shutdown. The worker drains before pool closure. 952b454
+- [x] Medium · OPS-001 / AUTH-002 · Run the additional journey in a shared browser IP window. Separate test databases avoid quota interference without weakening throttling. d590638
+- [x] Medium · AI-011 · Simulate HTTP 429 inside the circuit. Preserve a safe error classification and discard raw provider details. d45e1b6
+- [x] Medium · A11Y-001 · Doubled-text keyboard test assumed identical button tab stops. Verified form-field navigation and Enter activation separately on all three engines. 4d92578
+
+**Optional and unscheduled.** Local model experiments are deferred. F covers an interactive showcase. Neither requires a purchase. Keep paid infrastructure, real provider registration, production operations and distribution outside this milestone.
+
+## 2026-12-30 · Sprint 13 local review
+
+AI-002 passed its principal local fixture scenario. S12 audit c35033b preceded plan 458c1d7, API and migration 57a9c6c, clients 56d51b0, queue and privacy fixes 6eefdf3, focus correction b23bc0e, evaluation bec4368 and consent clarification cf9f4bf. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) and [fixture baseline](../../evals/results/s13.md). The earlier plans and reviews below are historical. R3 release gates remain open.
+
+## 2026-12-30 · Sprint 13 plan
+
+Following the S12 audit c35033b, deliver AI-002 (UC-19) on disposable local fixtures. First extend the contract and PostgreSQL for private, retryable generation. Validate prompt, selected days, pace, mode and saved places. Use bounded local adapters, recheck access and grounding, notify only the requester and route selected creates through existing approval. Then add shared recovery and Alpine White web and mobile controls. No offline AI queue or financial writes.
+
+Acceptance requires TC-AI-002.1–3, including malformed output and repair, role changes, stale references, quota, non-mutation before review, 30 generation cases and the R3 safety, assistant and edit suites. Audit and rerun regressions. Keep live and human gates open. No hardening or R4+ work.
+
+## 2026-12-30 · Sprint 12 local review
+
+AI-003, AI-004 and AI-005 passed their principal scenarios with local fixtures. Planning e0f6f1d preceded the API and database in ae4ddd0, web and mobile in 4a1289d and audit fixes in 9c0232e. Viewers can ask questions. Only active editors and owners can propose or approve changes on writable trips. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for the test scope. S13 is ready for planning and has not started. Pilot and public release gates remain open.
+
+## 2026-12-29 · Sprint 11 local review
+
+AI-001, AI-011 and AI-012 passed the local fixture scenarios. Planning 1762b92 preceded the API and database work in 891da68 and client work in 19a7248. AI remains off by default. S10 repairs d0f3691 and 0948e0f cover tied checklist positions and notes routing. Native picker integration 03766da still needs a platform implementation and registration. Direct route estimates and manually confirmed exchange rates remain the supported paths. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and open release gates. This review preceded S12.
 
 ## 2026-12-29 · Sprint 10 local review
 
