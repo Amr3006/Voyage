@@ -1,12 +1,25 @@
 # Product Backlog
 
+## 2026-12-30 · Sprint 12 local review
+
+AI-003, AI-004 and AI-005 passed their principal scenarios with local fixtures. Planning e0f6f1d preceded the API and database in ae4ddd0, web and mobile in 4a1289d and audit fixes in 9c0232e. Viewers can ask questions. Only active editors and owners can propose or approve changes on writable trips. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for the test scope. S13 is ready for planning and has not started. Pilot and public release gates remain open.
+
 ## 2026-12-29 · Sprint 11 local review
 
-AI-001, AI-011 and AI-012 passed the local fixture scenarios. Planning 1762b92 preceded the API and database work in 891da68 and client work in 19a7248. AI remains off by default. S10 repairs d0f3691 and 0948e0f cover tied checklist positions and notes routing. Native picker integration 03766da still needs a platform implementation and registration. Direct route estimates and manually confirmed exchange rates remain the supported paths. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and open release gates. S12 is ready for planning and has not started.
+AI-001, AI-011 and AI-012 passed the local fixture scenarios. Planning 1762b92 preceded the API and database work in 891da68 and client work in 19a7248. AI remains off by default. S10 repairs d0f3691 and 0948e0f cover tied checklist positions and notes routing. Native picker integration 03766da still needs a platform implementation and registration. Direct route estimates and manually confirmed exchange rates remain the supported paths. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and open release gates. This review preceded S12.
 
-## Open follow-ups after Sprint 11
+## Open follow-ups after Sprint 12
 
-These tasks retain their parent stories and release gates. No sprint has been assigned to the follow-ups. S12, S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
+These tasks retain their parent stories and release gates. No sprint has been assigned to the follow-ups. S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
+
+### Sprint 12 follow-ups
+
+- [ ] AI-003 · Verify streaming, cancellation, session renewal, private history deletion, focus and sentence announcements on physical Android and iOS with large text and screen readers. Verify that interrupted requests recover without duplicate charges.
+- [ ] AI-003/012 · Test scheduled chat and proposal retention at the 90-day and 30-day boundaries, including restored backups, revoked membership, account deletion and stale open tabs. Review how users can erase history with AI disabled.
+- [ ] AI-003/004 · Evaluate independent paraphrases, multilingual and multi-turn questions, ambiguous titles and dates, and citations against a held-out dataset. Measure first-token latency and accuracy separately from deterministic fixture replay.
+- [ ] AI-004/005 · Review overlapping times, date changes, conflicting moves and large proposal diffs on reference devices. Extend supported edit vocabulary only with validated schemas, grounding, explicit review and denial tests.
+- [ ] AI-005 · Stress simultaneous decisions, session loss, lost approval replies and offline mobile edits racing approval. Verify server versions, skipped rows, device convergence and audit records after reconnect.
+- [ ] AI-011/012 · Verify provider error handling and redaction under load, including failures after stream start. Review real usage metering, tool anomaly alerts and provider terms before enabling external inference.
 
 ### R3 implementation and provider dependencies
 

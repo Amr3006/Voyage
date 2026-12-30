@@ -350,3 +350,28 @@ Started from f48f815 with only the unrelated untracked deletion utility. Baselin
 - Chromium, Firefox and WebKit passed 9/9 each with separate disposable databases. Repeated both security journeys on each engine against the final API and migration. Browser checks cover selected accessibility states only.
 - Android arm64 Debug and unsigned generic iOS Debug built. Expo all-platform export tried an unsupported React Native web target. Explicit Android and iOS exports passed, including after the last SQLite ordering change. Native builds preceded that JS-only change. The web client uses Next. No physical-device, signed distribution or screen-reader claim.
 - OpenAPI validated, 150 JSON examples passed. Added checkAiSafety and updated the documentation invariant to 129 operations, still matching the matrix and contract indexes. Earlier pilot, hosted CI, retention, load and accessibility gates remain open. Ready for local S12 planning only. No S12 implementation.
+
+## 2026-12-30 · Sprint 12 local implementation and audit
+
+The initial baseline at ce5d6ac passed 29 API tests. The owner pushed through planning e0f6f1d during implementation. API ae4ddd0, clients 4a1289d and hardening 9c0232e were committed locally. UC-20 and the authorization matrix allow members to ask questions, so conversation creation now permits viewers. Edit and approval paths retain editor and owner checks.
+
+| Story | Local evidence | Limits |
+|---|---|---|
+| AI-003 | Private history, membership removal, scoped answers, day and title search, cited stops, SSE replay and fragmented UTF-8. All 100 generated day queries cited the expected fixture. | Grammar-based simulation. Responses are assembled before streaming. Live latency, language quality and device announcements remain open. |
+| AI-004 | 100 supported edit examples and 20 ambiguous cases passed. The Tuesday morning move produced one proposal. Verified no version change before approval, strict tool schemas, six-step limit, inert note content, unknown references and viewer denial. | No live inference, generation, document access or financial tools. |
+| AI-005 | Verified partial selection, mixed and entirely stale targets, empty approval, rejection, 24-hour expiry, role changes, concurrent retries and unchanged unselected items. Normal mutations publish sync changes. | Physical-device races and extended load remain open. |
+
+### Findings and repairs
+
+- A shared-client regression reproduced an old proposal remaining visible after switching conversations. Explicitly cleared the proposal, selection, cursor and conversation ID. Added browser verification after deletion and a host regression for switching chats.
+- Added message replay through both client IDs and HTTP keys and stable approval retry keys. The parser rejects competing first-position moves. The adapter receives only counts and a clarification flag. Invalid references are rejected. Quota exhaustion and outages pause sending while history remains accessible.
+- The local upgrade from populated 011 to 012 and custom dump/restore preserved JPY, consent and 64 usage units. Removing the restored preferences cleared the synthetic conversation, message and proposal. The production retention schedule and backup expiry remain unverified.
+
+### Regression evidence
+
+- API 34/34, mobile host 43/43, web unit 3/3. Lint, dependency boundaries, all application type checks, API and Next production builds passed. Money verification passed 20,000 allocation, 20,000 settlement and 2,000 pipeline cases with matching vectors.
+- Chromium, Firefox and WebKit passed 10/10 each on separate fresh databases. After final hardening and a session interruption, rebuilt the API and web client, repeated API and web unit tests, and reran the assistant and security journeys on all three engines. Each passed 3/3. The browser journey includes a 375px proposal check and selected axe rules. Local mail queue warnings recurred.
+- Offline Android arm64 Debug, unsigned generic iOS Debug and both native exports passed. Mobile chat has host and build evidence. Physical devices, signed distribution and assistive technology remain unverified.
+- See Product_Backlog for remaining follow-ups. S13 planning can proceed separately. No S13 implementation or release approval.
+
+- Final documentation checks matched 130 OpenAPI operations to the matrix, found no broken local links and validated the specification and all 150 JSON examples.

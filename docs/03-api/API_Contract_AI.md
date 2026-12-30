@@ -1,5 +1,11 @@
 # API Contract — AI
 
+### Sprint 12 local contract
+
+Conversation creation follows UC-20 and permits viewers. Chats and proposals are private to the caller and require current trip membership. Edits and approvals require an editor or owner on a writable trip. Assistant messages stream after the transaction commits. The done event includes citations with item IDs and display labels. A repeated clientMessageId or Idempotency-Key replays the saved events. Reusing a key with different content fails validation.
+
+Approval closes the proposal. The response reports each selected operation, including skipped stale targets. An empty selection rejects all. A repeated decision with the same key and selection returns the stored response. New decisions on closed proposals return 409 and expired proposals return 410. Generation remains future scope.
+
 > **Status:** Proposed (Phase 1) · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
 
 Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless marked *public*. Errors are `application/problem+json` ([Problem](API_Standards.md#9-error-catalogue)). Minimum access levels: **public** (no token), **user** (authenticated), **viewer / editor / owner** (active trip membership with at least that role).
@@ -29,7 +35,7 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 
 Access: **user** · Success: **200** · Release: R3
 
-Send an empty object or a tripId for an accessible trip. A successful response names the primary or secondary fixture. No assistant capability is advertised. Both this operation and status return AI_DISABLED when either consent or the global flag is off. Each admitted attempt reserves 64 fixture tokens even on failure. Exhaustion returns 429 and provider outage returns 503.
+Send an empty object or a tripId for an accessible trip. A successful response names the primary or secondary fixture. Status advertises assistant and edit support. Roles and trip state determine access. Both this operation and status return AI_DISABLED when either consent or the global flag is off. Each admitted attempt reserves 64 fixture tokens even on failure. Exhaustion returns 429 and provider outage returns 503.
 
 ## getAiStatus
 
@@ -45,7 +51,7 @@ Access: **user** · Success: **200** · Release: R3
   "providerHealthy": true,
   "quotaRemainingTokens": 9936,
   "quotaResetsAt": "2027-04-14T00:00:00Z",
-  "capabilities": []
+  "capabilities": ["assistant", "edit"]
 }
 ```
 

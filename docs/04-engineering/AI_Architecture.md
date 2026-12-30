@@ -1,8 +1,14 @@
 # AI Architecture
 
+### Sprint 12 · Deterministic assistant
+
+Consent, runtime availability and membership checks precede trip access. The local parser uses the trip calendar and a projection of active itinerary rows for overview, day, Ideas and title search. It resolves unique titles and dates, caps requests at six edits and asks for clarification on ambiguous matches. The fixture adapter sees only counts and a clarification flag. The server validates the returned index lists and renders text and citations from scoped records. Notes, documents and financial records stay outside the assistant.
+
+Commands create private proposals. Approval locks the trip and proposal, rechecks the actor, validates selected operations and compares versions. MutationService applies the selected changes in one transaction, including any separate time edit accompanying a move. The server persists the decision and audit event. A stale row is skipped independently. Daily cleanup removes messages and inactive chats after 90 days and proposals 30 days after decision or expiry. The remaining architecture describes future capabilities.
+
 ### S11 running implementation
 
-The authenticated check endpoint exposes a read-only fixture port. The global environment flag, runtime database stop and per-user consent precede admission. A locked preference row serializes daily reservations, including failures. The first provider input is empty. Strict validation of get_trip_overview with empty arguments unlocks only the number of active notes capped at 100 for an authorized trip, or zero without a trip. No raw content, member identifiers, documents, URLs or model-generated text cross this boundary. No write tools exist.
+The authenticated check endpoint exposes a read-only fixture port. The global environment flag, runtime database stop and per-user consent precede admission. A locked preference row serializes daily reservations, including failures. The first provider input is empty. Strict validation of get_trip_overview with empty arguments unlocks only the number of active notes capped at 100 for an authorized trip, or zero without a trip. No raw content, member identifiers, documents, URLs or model-generated text cross this boundary. The diagnostic exposes no write tools.
 
 The six-attempt limit includes failover. Each attempt has an abortable 60-second timeout. Each process tracks provider failures locally. Five failures in a minute open the circuit for 30 seconds. The account audit stores a fixed tool label, digest, duration, outcome and optional trip reference. Requests use 48 input and 16 output fixture units. Future capabilities must define their own metering and context policy before enabling any additional data.
 
