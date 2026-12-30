@@ -1,6 +1,6 @@
 # Documentation Index
 
-[Portfolio walkthrough](portfolio/README.md) · [Case study and diagrams](portfolio/Case_Study.md) · [CV and interview notes](portfolio/Interview.md) · [64-story register](07-quality-assurance/Portfolio_Review.md)
+[Screens](portfolio/screens/README.md) · [Feature guide](08-delivery/Feature_Guide.md) · [Portfolio walkthrough](portfolio/README.md) · [Case study and diagrams](portfolio/Case_Study.md) · [CV and interview notes](portfolio/Interview.md) · [64-story register](07-quality-assurance/Portfolio_Review.md)
 
 > [MVP closure review · S0–8.6](07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.
 

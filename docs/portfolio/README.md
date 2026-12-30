@@ -1,6 +1,6 @@
 # Voyage · One trip, three travellers
 
-[Watch the captioned walkthrough, 66 seconds](walkthrough.webm) · [Technical case study](Case_Study.md) · [CV and interview notes](Interview.md) · [Evidence register](../07-quality-assurance/Portfolio_Review.md)
+[Watch the captioned walkthrough, 66 seconds](walkthrough.webm) · [Original screens](screens/README.md) · [Technical case study](Case_Study.md) · [CV and interview notes](Interview.md) · [Evidence register](../07-quality-assurance/Portfolio_Review.md)
 
 A ferry changes, someone loses signal and three travellers share a bill in a different currency. Voyage keeps the itinerary editable on mobile, shows who owes what and lets the group review proposed stops before anyone adds them.
 
