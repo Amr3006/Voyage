@@ -35,16 +35,9 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:voyage_ci@127.0.0.1:5432/postgres
         run: |
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/001_identity.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/002_trips.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/003_collaboration.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/004_planner.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/005_sync.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/006_ledger.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/007_settlements.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/008_fx.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/009_planning.sql
-          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/sql/010_expense_base.sql
+          for migration in apps/api/sql/[0-9][0-9][0-9]_*.sql; do
+            psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
           cd apps/web
           pnpm exec playwright install --with-deps chromium
           pnpm exec playwright test

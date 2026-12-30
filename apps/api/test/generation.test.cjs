@@ -61,14 +61,19 @@ test("TC-AI-002.1 invalid candidates, dates, over-capacity, injected output and 
   }
 });
 test("TC-AI-002.3 generation-v1 schema, dates, pace, grounding and overlap", () => {
-  for (let i = 0; i < 30; i++) {
-    const pace = ["relaxed", "balanced", "fast"][i % 3];
-    const prompt =
-      ["nature", "local art", "food markets", "walk", "Botanic garden"][i % 5] +
-      " route " +
-      i;
-    const mode = i % 2 ? "append" : "fill_empty";
-    const dayDates = [trip.startDate, "2028-02-29", trip.endDate];
+  const cases = require("node:fs")
+    .readFileSync(
+      require("node:path").resolve(
+        __dirname,
+        "../../../evals/generation-v1.jsonl",
+      ),
+      "utf8",
+    )
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  assert.equal(cases.length, 30);
+  for (const { prompt, mode, dayDates, pace, budgetLevel, limit } of cases) {
     const existing = [
       {
         day: trip.startDate,
@@ -84,7 +89,11 @@ test("TC-AI-002.3 generation-v1 schema, dates, pace, grounding and overlap", () 
         mode,
         prompt,
         dayDates,
-        constraints: { pace, mustIncludeSavedPlaceIds: [place.id] },
+        constraints: {
+          pace,
+          budgetLevel,
+          mustIncludeSavedPlaceIds: [place.id],
+        },
       }),
       existing,
       [place],
@@ -100,6 +109,18 @@ test("TC-AI-002.3 generation-v1 schema, dates, pace, grounding and overlap", () 
       };
     });
     assert.equal(attempts, 1);
+    const actual = generate(slots);
+    assert.deepEqual(
+      actual.map((x) => x.args),
+      ops.map((x) => x.args),
+    );
+    const capacity = dayDates.reduce(
+      (total, d) =>
+        total +
+        (d !== trip.startDate ? limit : mode === "append" ? limit - 1 : 0),
+      0,
+    );
+    assert.equal(ops.length, Math.min(capacity, 6));
     assert.equal(ops[0].args.savedPlaceId, place.id);
     const seen = new Set();
     for (const op of ops) {
@@ -117,7 +138,7 @@ test("TC-AI-002.3 generation-v1 schema, dates, pace, grounding and overlap", () 
       assert.ok(
         ops.filter((o) => o.args.dayDate === dayDate).length +
           Number(dayDate === trip.startDate) <=
-          (i % 3) + 1,
+          limit,
       );
     }
   }

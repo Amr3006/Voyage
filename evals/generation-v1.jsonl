@@ -1,0 +1,30 @@
+{"prompt": "Give me a nature walk after the garden.", "mode": "fill_empty", "pace": "relaxed", "budgetLevel": "low", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 1}
+{"prompt": "Find a way to fit in local art.", "mode": "append", "pace": "balanced", "budgetLevel": "low", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 2}
+{"prompt": "I want to explore food markets.", "mode": "fill_empty", "pace": "fast", "budgetLevel": "low", "dayDates": ["2028-02-29", "2028-03-01"], "limit": 3}
+{"prompt": "Keep it simple and explore the neighbourhood.", "mode": "append", "pace": "relaxed", "budgetLevel": "low", "dayDates": ["2028-02-28", "2028-02-29"], "limit": 1}
+{"prompt": "Start at the Botanic garden and include a museum.", "mode": "fill_empty", "pace": "balanced", "budgetLevel": "moderate", "dayDates": ["2028-02-29"], "limit": 2}
+{"prompt": "I would like to hike and take pictures.", "mode": "append", "pace": "fast", "budgetLevel": "moderate", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 3}
+{"prompt": "Plan a few park visits.", "mode": "fill_empty", "pace": "relaxed", "budgetLevel": "moderate", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 1}
+{"prompt": "Combine my saved place with an art walk.", "mode": "append", "pace": "balanced", "budgetLevel": "moderate", "dayDates": ["2028-02-29", "2028-03-01"], "limit": 2}
+{"prompt": "Make room for a market visit.", "mode": "fill_empty", "pace": "fast", "budgetLevel": "high", "dayDates": ["2028-02-28", "2028-02-29"], "limit": 3}
+{"prompt": "Take a stroll around the neighbourhood.", "mode": "append", "pace": "relaxed", "budgetLevel": "high", "dayDates": ["2028-02-29"], "limit": 1}
+{"prompt": "Include the Botanic garden and a nature walk.", "mode": "fill_empty", "pace": "balanced", "budgetLevel": "high", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 2}
+{"prompt": "Explore a museum between breaks.", "mode": "append", "pace": "fast", "budgetLevel": "high", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 3}
+{"prompt": "Build the day around food.", "mode": "fill_empty", "pace": "relaxed", "budgetLevel": "low", "dayDates": ["2028-02-29", "2028-03-01"], "limit": 1}
+{"prompt": "Show me another part of town.", "mode": "append", "pace": "balanced", "budgetLevel": "low", "dayDates": ["2028-02-28", "2028-02-29"], "limit": 2}
+{"prompt": "Use the garden as a starting point for a hike.", "mode": "fill_empty", "pace": "fast", "budgetLevel": "low", "dayDates": ["2028-02-29"], "limit": 3}
+{"prompt": "Leave time for a local market.", "mode": "append", "pace": "relaxed", "budgetLevel": "low", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 1}
+{"prompt": "Plan a quiet museum outing.", "mode": "fill_empty", "pace": "balanced", "budgetLevel": "moderate", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 2}
+{"prompt": "Take me around the park.", "mode": "append", "pace": "fast", "budgetLevel": "moderate", "dayDates": ["2028-02-29", "2028-03-01"], "limit": 3}
+{"prompt": "Plan a route near my saved place.", "mode": "fill_empty", "pace": "relaxed", "budgetLevel": "moderate", "dayDates": ["2028-02-28", "2028-02-29"], "limit": 1}
+{"prompt": "Add a food stop and time to walk.", "mode": "append", "pace": "balanced", "budgetLevel": "moderate", "dayDates": ["2028-02-29"], "limit": 2}
+{"prompt": "Try a walk with local art.", "mode": "fill_empty", "pace": "fast", "budgetLevel": "high", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 3}
+{"prompt": "Explore nature near the Botanic garden.", "mode": "append", "pace": "relaxed", "budgetLevel": "high", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 1}
+{"prompt": "Plan a market trip around my existing stop.", "mode": "fill_empty", "pace": "balanced", "budgetLevel": "high", "dayDates": ["2028-02-29", "2028-03-01"], "limit": 2}
+{"prompt": "Make a plan with a neighbourhood walk.", "mode": "append", "pace": "fast", "budgetLevel": "high", "dayDates": ["2028-02-28", "2028-02-29"], "limit": 3}
+{"prompt": "Include the garden and a park.", "mode": "fill_empty", "pace": "relaxed", "budgetLevel": "low", "dayDates": ["2028-02-29"], "limit": 1}
+{"prompt": "I want to see art on my trip.", "mode": "append", "pace": "balanced", "budgetLevel": "low", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 2}
+{"prompt": "Try a morning food market.", "mode": "fill_empty", "pace": "fast", "budgetLevel": "low", "dayDates": ["2028-02-28", "2028-02-29", "2028-03-01"], "limit": 3}
+{"prompt": "Add an easy hike if there is room.", "mode": "append", "pace": "relaxed", "budgetLevel": "low", "dayDates": ["2028-02-29", "2028-03-01"], "limit": 1}
+{"prompt": "Plan time to wander on foot.", "mode": "fill_empty", "pace": "balanced", "budgetLevel": "moderate", "dayDates": ["2028-02-28", "2028-02-29"], "limit": 2}
+{"prompt": "Give me a museum day with breaks.", "mode": "append", "pace": "fast", "budgetLevel": "moderate", "dayDates": ["2028-02-29"], "limit": 3}
