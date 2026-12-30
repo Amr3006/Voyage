@@ -264,6 +264,48 @@ module.exports = async ({
     socket.on("ai.proposal.ready", (payload) => events.push(payload));
     const header = { "Idempotency-Key": v7() };
     const start = () => request(editor, endpoint, 202, "POST", input, header);
+    const live =
+      process.env.VOYAGE_SYNTHETIC_GEMINI === "explicit-free-test" &&
+      /^postgresql:\/\/voyage@127\.0\.0\.1:56414\/portfolio_\d+_gemini$/.test(
+        process.env.TEST_DATABASE_URL,
+      );
+    if (live) {
+      const file = require("node:path").resolve(__dirname, "../.env");
+      const key = require("node:fs")
+        .readFileSync(file, "utf8")
+        .match(/^GEMINI_API_KEY=([A-Za-z0-9_-]+)\s*$/m)?.[1];
+      if (!key)
+        throw Error("Missing local Gemini key. Use the offline suite instead.");
+      worker.evaluationProvider =
+        require("../dist/modules/ai/gemini").geminiFixture(key);
+    }
+    if (!live) {
+      // Exercise the identical transport/worker seam without any network access.
+      worker.evaluationProvider =
+        require("../dist/modules/ai/gemini").geminiFixture(
+          "fixture",
+          async () =>
+            Response.json({
+              candidates: [
+                {
+                  finishReason: "STOP",
+                  content: {
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          visits: [0, 1].map((slot) => ({
+                            slot,
+                            durationMinutes: 60,
+                          })),
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+        );
+    }
     const pending = await start();
     assert.equal(pending.status, "generating");
     assert.equal((await start()).id, pending.id);
@@ -278,7 +320,7 @@ module.exports = async ({
     const route = "ai/proposals/" + pending.id;
     await request(viewer, route, 404);
     async function ready(path, status = "pending") {
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < (worker.evaluationProvider ? 200 : 60); i++) {
         const p = await request(editor, path, 200);
         if (p.status !== "generating") {
           assert.equal(p.status, status, p.summary);
@@ -289,6 +331,11 @@ module.exports = async ({
       assert.fail("worker timeout");
     }
     const generated = await ready(route);
+    worker.evaluationProvider = undefined;
+    if (live)
+      console.log(
+        "Gemini synthetic draft received. Remaining cases use simulation.",
+      );
     assert.equal(generated.operations.length, 2);
     assert.doesNotMatch(JSON.stringify(generated), /secret@example/);
     for (let i = 0; i < 60 && !events.length; i++)
@@ -373,6 +420,7 @@ module.exports = async ({
     await request(editor, path, 404);
     await request(editor, url, 404);
   } finally {
+    worker.evaluationProvider = undefined;
     socket?.close();
     for (const key of Object.keys(process.env))
       if (key.startsWith("AI_")) delete process.env[key];

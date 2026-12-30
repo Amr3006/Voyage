@@ -40,7 +40,8 @@ type Existing = {
   duration: number | null;
   end: string | null;
 };
-const minutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+const minutes = (s: string) =>
+  Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 export function plan(
   trip: Trip,
   r: Request,
@@ -262,6 +263,8 @@ export class GenerationWorker {
   constructor(private db: Database) {}
   private timer?: ReturnType<typeof setInterval>;
   private running = false;
+  // Only injected by the isolated evaluation runner. No environment switch in the app.
+  evaluationProvider?: (count: number) => Promise<unknown>;
   onModuleInit() {
     this.timer = setInterval(() => {
       if (this.running || process.env.AI_ENABLED !== "true") return;
@@ -330,9 +333,11 @@ export class GenerationWorker {
                 ? "secondary"
                 : null;
             if (!provider) throw new Problem("AI_UNAVAILABLE");
-            const ops = await circuits[provider].invoke(async () =>
-              generate(slots),
-            );
+            const ops = await circuits[provider].invoke(async () => {
+              if (!this.evaluationProvider) return generate(slots);
+              const reply = await this.evaluationProvider(slots.length);
+              return generate(slots, () => reply);
+            });
             await db.query(
               "UPDATE ai_proposals SET status='pending',operations=$2,job=NULL WHERE id=$1",
               [id, JSON.stringify(ops)],
