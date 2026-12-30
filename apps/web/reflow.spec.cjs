@@ -120,12 +120,15 @@ test("TC-A11Y-001.3 doubled text and keyboard navigation on sign-in", async ({
   const email = page.getByLabel("Email address");
   await email.focus();
   await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("button", { name: "Forgot password?" }),
-  ).toBeFocused();
-  await page.keyboard.press("Tab");
+  // WebKit on macOS can tab between form fields without stopping on buttons.
+  const forgot = page.getByRole("button", { name: "Forgot password?" });
+  if (await forgot.evaluate((el) => document.activeElement === el))
+    await page.keyboard.press("Tab");
   await expect(page.getByLabel("Password", { exact: true })).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
   );
+  await forgot.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/forgot/);
 });

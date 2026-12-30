@@ -151,4 +151,16 @@ for sprint, story, status in reviews:
     assert requirement[9] == ('Local pass' if status == 'Pass' else status), story
 print('MVP', collections.Counter(r[2] for r in reviews),
       sum(len(ac[key][4].split(', ')) for key in mvp), 'linked cases')
+portfolio = re.findall(
+    r'^\| (S\d+) \| (US-\S+) \| [^|]+ \| ([^|]+) \| (Verified|Limited|Blocked|Deferred) \| (.+) \|$',
+    read('07*/Portfolio_Review.md'), re.M)
+scope = {key for key, row in ac.items() if row[2] in ('R1', 'R2', 'R3')}
+assert len(portfolio) == len(scope) == 64 and {row[1] for row in portfolio} == scope
+for sprint, story, baseline, result, evidence in portfolio:
+    requirement = fr['FR' + story[2:]]
+    assert criteria[story] == ac[story][3], story
+    assert (sprint, baseline) == tuple(requirement[8:10]), story
+    assert '(QA_Audit_Log.md)' in evidence or 'Product_Backlog.md' in evidence, story
+print('Portfolio', collections.Counter(row[3] for row in portfolio),
+      sum(len(ac[key][4].split(', ')) for key in scope), 'linked cases')
 print('OK')
