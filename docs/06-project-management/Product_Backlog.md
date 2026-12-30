@@ -1,5 +1,11 @@
 # Product Backlog
 
+## 2026-12-30 · Sprint 13 local review
+
+AI-002 passed its principal local fixture scenario. S12 audit c35033b preceded plan 458c1d7, API and migration 57a9c6c, clients 56d51b0, queue and privacy fixes 6eefdf3, focus correction b23bc0e, evaluation bec4368 and consent clarification cf9f4bf. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) and [fixture baseline](../../evals/results/s13.md). The earlier plans and reviews below are historical. R3 release gates remain open.
+
+**Proposed final hardening sprint, unstarted.** Reconcile outstanding acceptance evidence across S0–13. Prioritise authorization, privacy and retention, offline recovery and money convergence, then accessible device journeys, reliability under load and restore drills. Exit with a reviewed story matrix, repeatable evidence and explicit release decisions. Keep R4+ separate.
+
 ## 2026-12-30 · Sprint 13 plan
 
 Following the S12 audit c35033b, deliver AI-002 (UC-19) on disposable local fixtures. First extend the contract and PostgreSQL for private, retryable generation. Validate prompt, selected days, pace, mode and saved places. Use bounded local adapters, recheck access and grounding, notify only the requester and route selected creates through existing approval. Then add shared recovery and Alpine White web and mobile controls. No offline AI queue or financial writes.
@@ -14,9 +20,19 @@ AI-003, AI-004 and AI-005 passed their principal scenarios with local fixtures. 
 
 AI-001, AI-011 and AI-012 passed the local fixture scenarios. Planning 1762b92 preceded the API and database work in 891da68 and client work in 19a7248. AI remains off by default. S10 repairs d0f3691 and 0948e0f cover tied checklist positions and notes routing. Native picker integration 03766da still needs a platform implementation and registration. Direct route estimates and manually confirmed exchange rates remain the supported paths. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for evidence and open release gates. This review preceded S12.
 
-## Open follow-ups after Sprint 12
+## Open follow-ups after Sprint 13
 
-These tasks retain their parent stories and release gates. No sprint has been assigned to the follow-ups. S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
+### Sprint 13 follow-ups
+
+- [ ] AI-002 · The local template uses limited English themes, one-hour slots, six stops, one to three total stops per day and rough budget categories. Evaluate longer and more varied trips, repeated places, transit, timezone changes, accessibility needs, prices and opening hours. No live verification or personalization is implied. Decide whether to retire the replace_ideas compatibility value, which currently preserves Ideas.
+- [ ] AI-002/003/004 · Obtain three independent usefulness ratings per prompt and held-out semantic, citation and ambiguity evaluation. Expand scenario diversity beyond the synthetic calendar and supported edit grammar. Complete the human red-team and authorised provider gates already tracked below.
+- [ ] AI-002/005/011/012 · Stress sustained concurrent work across processes, account and permission changes, stop-switch races, crash recovery, muted and missed notifications, terminal failure recovery by polling, quota rollover, queue latency and retention of hashes and restored data. The local worker polls one job at a time. Retry keys held in client memory do not survive app death. Check private history before resubmission.
+- [ ] AI-002/A11Y-001/OFF-009 · Verify on signed physical devices with assistive technology, large text, long place lists, stale tabs, expired sessions, interruptions and native reconnect. Exercise the manual mobile alternative offline, approval racing queued work and the Maestro offline flow. Maestro was unavailable locally. Confirm draft review announcements, focus and navigation with representative users.
+- [ ] OPS-001 · Repeat the numbered migration workflow on hosted CI and target PostgreSQL, with pinned Node and Playwright revisions, only when authorised. Recheck browser timing, mail queue warnings, authenticated SMTP and backup expiry. Preserve earlier operations and pilot checks.
+
+### Earlier follow-ups
+
+These tasks retain their parent stories and release gates. No sprint has been assigned to the follow-ups. The S13 and R4+ stories remain in their existing sections. Close each checkbox with dated evidence in the [QA log](../07-quality-assurance/QA_Audit_Log.md) and update the [traceability matrix](../01-requirements/Requirements_Traceability_Matrix.md) where applicable. Use the [acceptance criteria](../07-quality-assurance/Acceptance_Criteria.md), [test cases](../07-quality-assurance/Test_Cases.md) and [MVP closure review](../07-quality-assurance/MVP_Closure.md) for verification.
 
 ### Sprint 12 follow-ups
 

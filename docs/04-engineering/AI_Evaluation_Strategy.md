@@ -1,5 +1,9 @@
 # AI Evaluation Strategy
 
+### S13 fixture baseline
+
+See the [local report](../../evals/results/s13.md). The versioned synthetic prompt set lives in evals/generation-v1.jsonl. Run the API test suite after compilation against a disposable PostgreSQL database. The test runner checks each case against schema, selected days, expected capacity, pace, grounding and overlap predicates. Assistant, edit, injection and privacy cases remain in their respective test files. Keep the independent human and live gates below open.
+
 > R3 gates apply to generation, assistant answers, proposal approval and safety. Keep OCR, semantic retrieval, recommendation and optimisation datasets for their R4+ feature gates.
 
 > **S11–12 local fixture checks.** The assistant-evaluation test generates 100 day queries and 120 edit cases, including 20 ambiguities. These measure the supported grammar. See QA_Audit_Log for the generated safety cases. Live quality remains unmeasured. All numbers below are *targets and gates*, defined before implementation so results can be judged honestly. Results will be recorded (with dataset version, model, date, cost) in the QA audit log and `evals/results/` when they exist.

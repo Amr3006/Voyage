@@ -1,5 +1,9 @@
 # Project Roadmap
 
+## 2026-12-30 · Sprint 13 local review
+
+AI-002 completes the last scheduled R3 implementation slice with local fixtures. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the evaluation and evidence limits. R3 acceptance remains open. A final hardening sprint is proposed in [Sprint Planning](Sprint_Planning.md). Neither that sprint nor R4+ has started.
+
 ## 2026-12-30 · Sprint 12 local review
 
 AI-003, AI-004 and AI-005 passed their principal scenarios with local fixtures. Planning e0f6f1d preceded the API and database in ae4ddd0, web and mobile in 4a1289d and audit fixes in 9c0232e. Viewers can ask questions. Only active editors and owners can propose or approve changes on writable trips. See the [QA log](../07-quality-assurance/QA_Audit_Log.md) for the test scope. S13 is ready for planning and has not started. Pilot and public release gates remain open.

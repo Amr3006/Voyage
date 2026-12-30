@@ -1,5 +1,9 @@
 # Data Privacy and Retention
 
+### S13 local simulation
+
+Generation reads the prompt, schedule and active saved place names within the authorised trip. A digest supports idempotency. Only slot count reaches the local fixture. Private proposals store selected place references and titles. Queued slots are cleared on completion or failure. No raw generation prompt enters the transcript, audit log or offline store. Deleting the chat cascades to proposals and removes related inbox notices. Approved stops remain shared itinerary records. Existing proposal and chat cleanup periods apply.
+
 > Privacy-by-design controls for GDPR-style obligations (NFR-PRV-001..003). This is an engineering plan, not legal advice; a lawyer should review the final privacy policy before public launch.
 
 ## 1. Data inventory

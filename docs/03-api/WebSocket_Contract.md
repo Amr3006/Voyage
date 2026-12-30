@@ -1,5 +1,9 @@
 # WebSocket Contract (Socket.IO)
 
+### S13 local delivery
+
+A successful, unmuted generation publishes ai.proposal.ready through the requester’s notification relay. The payload includes only tripId, proposalId and pending status. Clients also poll the private proposal for completion and errors. Failed jobs use polling in this implementation. The broader event catalogue below is the release target.
+
 > Sprint 10 local behavior · notification.new targets the recipient after commit through the outbox. Refresh the inbox on reconnect.
 
 > R1 delivers authorised change hints and room revocation. Refetch the relevant REST resources until sync pull ships in R2. In-app notifications and proposal hints enter R3. Presence and editing indicators are R4+ improvements.

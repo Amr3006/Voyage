@@ -1,5 +1,9 @@
 # Concurrency and Idempotency
 
+### S12–13 local implementation
+
+The preference and trip locks serialise admission. A generation key is scoped to user and trip. A matching request recovers the original proposal while retained. A different body returns 422. The worker locks and rechecks the generating row before publishing. Approval locks the proposal, validates pending status, checks current access and applies selected operations and the decision in one transaction. The same decision key and selection replay the recorded response. A different decision after closure returns 409. These are the implemented semantics for the proposal rows below.
+
 > Implements BR-SYNC-02..04 and ADR-010. Applies to REST, sync, jobs and AI approvals alike.
 
 ## 1. Concurrency control layers

@@ -1,5 +1,11 @@
 # AI Architecture
 
+### Sprint 13 · Local itinerary drafts
+
+The API checks consent, the global switch, membership and write access under locks. It validates requested dates, available capacity, required saved places and pace. It reserves 48 plus one unit per four prompt bytes rounded up and 96 output units once per admitted job. Two generating jobs per trip are allowed. A local worker polls PostgreSQL every 250 ms while enabled. It rechecks account, permissions, consent, dates, day fingerprints and place versions before publication. Jobs survive process restart. A changed dependency fails closed.
+
+The synchronous fixture receives only a slot count. The server verifies the exact ordered indexes, retries invalid output once, constructs create operations and publishes privately. No tool can book, charge or apply. Approval compares all selected days against the same pre-approval snapshot, so accepting one stop cannot invalidate its siblings. Creation goes through MutationService. Normal sync distributes approved rows. No AI messages or commands enter the mobile outbox.
+
 ### Sprint 12 · Deterministic assistant
 
 Consent, runtime availability and membership checks precede trip access. The local parser uses the trip calendar and a projection of active itinerary rows for overview, day, Ideas and title search. It resolves unique titles and dates, caps requests at six edits and asks for clarification on ambiguous matches. The fixture adapter sees only counts and a clarification flag. The server validates the returned index lists and renders text and citations from scoped records. Notes, documents and financial records stay outside the assistant.

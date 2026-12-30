@@ -1,5 +1,7 @@
 # Acceptance Criteria
 
+> S13 review · US-AI-002 met the local create-only review criterion with synthetic inputs. TC-AI-002.1–3 cover schema, grounding, quota, permissions, explicit selection, expiry through the shared decision path and stale dependencies. The [QA log](QA_Audit_Log.md) separates local evidence from release gates.
+
 > S9–10 review · Local pass covers the exercised synthetic scenarios. Partial indicates outstanding implementation or verification. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the scope, including route estimates and native sign-in limits.
 
 > [MVP closure review · S0–8.6](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.

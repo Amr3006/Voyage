@@ -1,5 +1,9 @@
 # Local development
 
+## S13 local verification
+
+For tests, isolate PostgreSQL and use numbered migrations 001 through 013 in order for each browser database. Do not run the unnumbered role script. The API suite creates and migrates its own temporary schemas in a separate disposable database. Set TEST_DATABASE_URL explicitly. Build the API before its tests. AI remains disabled until server and account opt in. See the [local walkthrough](../../README.md) and [evaluation](../../evals/results/s13.md).
+
 On macOS install Node 24+ and Homebrew, then run the following from the repository root. Dependencies need network access once. Skip the first two commands on the existing development Mac when dependencies are already installed.
 
 ```sh

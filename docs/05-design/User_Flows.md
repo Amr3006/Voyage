@@ -1,5 +1,9 @@
 # User Flows
 
+## S13 · UF-08 local path
+
+Opt in through AI preferences → open a synced trip → Assistant → Plan with AI → enter prompt and constraints → Generate draft → inspect the private proposal → choose stops → Approve selected or Reject proposal. An interrupted request can be checked through Refresh chat and Review proposal. Offline mobile edits still use the manual planner. A stale response identifies skipped operations.
+
 ## S8.5 · Alpine White
 
 Existing journeys retain their mutation, role and replay rules. Use the trip view switcher to reach planning and expenses. In the mobile journal, open Details from the sync strip to inspect pending work, compare device and server values or retry. Keep feature-specific future flows in their assigned sprints.

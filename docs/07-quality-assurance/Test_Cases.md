@@ -1,5 +1,9 @@
 # Test Cases
 
+## 2026-12-30 · S12–13 execution
+
+TC-AI-002.1 and .3 run in generation.test.cjs with [generation-v1](../../evals/results/s13.md). TC-AI-002.2 runs in assistant.cjs via trips.test.cjs, assistant.spec.cjs and the mobile chat.test.mjs host suite. TC-AI-003–005 also use assistant-evaluation.test.cjs. See the [audit](QA_Audit_Log.md) for scope and gaps.
+
 > S9–10 review · Local pass covers the exercised synthetic scenarios. Partial indicates outstanding implementation or verification. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the scope, including route estimates and native sign-in limits.
 
 > [MVP closure review · S0–8.6](../07-quality-assurance/MVP_Closure.md) — Local verification complete for selected flows. Pilot acceptance remains open.

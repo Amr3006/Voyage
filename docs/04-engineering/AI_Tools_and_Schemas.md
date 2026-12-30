@@ -1,5 +1,9 @@
 # AI Tools and Schemas
 
+### S13 local schema
+
+The recorded adapter in apps/api/src/modules/ai/generation.ts uses a strict subset of the design below. It returns visits with unique ordered slot indexes 0–5 and durationMinutes equal to 60. The server maps each slot to a validated date, time, title and optional scoped saved place. Missing, extra, duplicate, reordered and invented indexes fail validation. Only item.create is admitted for generation. Unlocated suggestions are generic activities with no invented coordinates.
+
 ### Sprint 12 implementation boundary
 
 The local assistant supports itinerary overview, day, unscheduled and title reads. Its proposal commands are item.create, item.move, item.update for title changes, and item.delete. Only the authenticated approval endpoint invokes mutations. The mock adapter receives counts and returns zero-based references. Server-side operation IDs and target versions never come from the adapter. The broader schemas below describe the target architecture.

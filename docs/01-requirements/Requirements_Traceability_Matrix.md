@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-> S9–12 review · Local pass covers the exercised synthetic scenarios. Partial indicates outstanding implementation or verification. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the scope, including route estimates and native sign-in limits.
+> S9–13 review · Local pass covers the exercised synthetic scenarios. Partial indicates outstanding implementation or verification. The [QA log](../07-quality-assurance/QA_Audit_Log.md) records the scope, including route estimates and native sign-in limits.
 
 S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assurance/MVP_Closure.md) for the dated evidence and limits of every R1 and R2 result.
 
@@ -104,7 +104,7 @@ S8.5 and S8.6 add no story IDs. See the [MVP closure audit](../07-quality-assura
 | FR-OFF-009 | Access revocation propagates | M/R2 | UC-15 | US-OFF-009 | `syncPull` | sync | TC-OFF-009.1, TC-OFF-009.2, TC-OFF-009.3 | S6 | Partial |
 | FR-OFF-010 | Web read cache | I/R4+ | UC-15 | US-OFF-010 | — | sync | TC-OFF-010.1 | — | Not started |
 | FR-AI-001 | AI opt-in and graceful absence | A/R3 | UC-19 | US-AI-001 | `getAiStatus`, `updateMyPreferences`, `getMyPreferences`, `checkAiSafety` | ai | TC-AI-001.1, TC-AI-001.2, TC-AI-001.3 | S11 | Local pass |
-| FR-AI-002 | AI itinerary generation | A/R3 | UC-19 | US-AI-002 | `generateItinerary`, `getProposal` | ai | TC-AI-002.1, TC-AI-002.2, TC-AI-002.3 | S13 | In progress |
+| FR-AI-002 | AI itinerary generation | A/R3 | UC-19 | US-AI-002 | `generateItinerary`, `getProposal` | ai | TC-AI-002.1, TC-AI-002.2, TC-AI-002.3 | S13 | Local pass |
 | FR-AI-003 | Trip-aware assistant | A/R3 | UC-20 | US-AI-003 | `createConversation`, `sendAiMessage`, `listConversationMessages`, `listConversations`, `deleteConversation` | ai | TC-AI-003.1, TC-AI-003.2, TC-AI-003.3 | S12 | Local pass |
 | FR-AI-004 | Natural-language editing | A/R3 | UC-21 | US-AI-004 | `sendAiMessage`, `getProposal` | ai | TC-AI-004.1, TC-AI-004.2, TC-AI-004.3 | S12 | Local pass |
 | FR-AI-005 | Proposal approval and staleness | A/R3 | UC-21 | US-AI-005 | `approveProposal`, `rejectProposal`, `listProposals` | ai | TC-AI-005.1, TC-AI-005.2, TC-AI-005.3 | S12 | Local pass |
@@ -230,11 +230,11 @@ The [SRS](Software_Requirements_Specification.md) defines each rule. Read the as
 | BR-SYNC-04 | Replay the stored result within 30 days | FR-OFF-004 | UC-15 | TC-OFF-004.1, TC-OFF-004.2 | S6 |
 | BR-SYNC-05 | Merge disjoint fields and surface conflicting text or money | FR-OFF-005, FR-EXP-004 | UC-10, UC-16 | TC-OFF-005.1, TC-OFF-005.2, TC-EXP-004.2 | S6, S7 |
 | BR-SYNC-06 | Rebuild after compaction with outbox intact or purge on revocation | FR-OFF-008, FR-OFF-009 | UC-15 | TC-OFF-008.1, TC-OFF-009.2 | S6 |
-| BR-AI-01 | Complete core flows without provider calls | FR-AI-001 | UC-19 | TC-AI-001.2, TC-AI-001.3 | S11 |
-| BR-AI-02 | Require approval and recheck permissions | FR-AI-004, FR-AI-005, FR-AI-002 | UC-19, UC-21 | TC-AI-004.3, TC-AI-005.2 | S12, S13 |
-| BR-AI-03 | Remove sensitive documents and personal identifiers before inference | FR-AI-012, FR-DOC-002, FR-AI-006 | UC-13, UC-20, UC-22 | TC-AI-012.2, TC-AI-006.3, TC-XC-017 | S11, — |
-| BR-AI-04 | Reject unknown IDs, skip stale targets and expire after 24 hours | FR-AI-004, FR-AI-005 | UC-21 | TC-AI-004.2, TC-AI-005.1 | S12 |
-| BR-AI-05 | Enforce daily budget, six steps and 60-second timeout | FR-AI-011, FR-AI-003 | UC-19, UC-20 | TC-AI-011.1, TC-AI-011.3, TC-AI-003.1 | S11, S12 |
+| BR-AI-01 | Complete core flows without provider calls | FR-AI-001, FR-AI-002 | UC-19 | TC-AI-001.2, TC-AI-001.3, TC-AI-002.2 | S11, S13 |
+| BR-AI-02 | Require approval and recheck permissions | FR-AI-004, FR-AI-005, FR-AI-002 | UC-19, UC-21 | TC-AI-004.3, TC-AI-005.2, TC-AI-002.2 | S12, S13 |
+| BR-AI-03 | Remove sensitive documents and personal identifiers before inference | FR-AI-012, FR-DOC-002, FR-AI-006, FR-AI-002 | UC-13, UC-19, UC-20, UC-22 | TC-AI-012.2, TC-AI-006.3, TC-XC-017, TC-AI-002.2 | S11, S13, — |
+| BR-AI-04 | Reject unknown IDs, skip stale targets and expire after 24 hours | FR-AI-004, FR-AI-005, FR-AI-002 | UC-19, UC-21 | TC-AI-004.2, TC-AI-005.1, TC-AI-002.2 | S12, S13 |
+| BR-AI-05 | Enforce daily budget, six steps and 60-second timeout | FR-AI-011, FR-AI-003, FR-AI-002 | UC-19, UC-20 | TC-AI-011.1, TC-AI-011.3, TC-AI-003.1, TC-AI-002.2 | S11, S12, S13 |
 | BR-USR-01 | Block shared ownership and honour the 14-day grace period | FR-USR-004, FR-MEM-004 | UC-06, UC-24 | TC-USR-004.1, TC-XC-018 | S3, S9 |
 | BR-NTF-01 | Keep in-app records unless muted and route by channel preference | FR-USR-003, FR-NTF-001, FR-NTF-002, FR-NTF-003 | UC-18 | TC-USR-003.1, TC-USR-003.2 | S10, — |
 | BR-LIM-01 | At each trip cap race two creates for the last slot, accept one and reject overflow without side effects | FR-INV-003, FR-MEM-005, FR-ITN-002, FR-EXP-001, FR-PLC-001, FR-DOC-001 | UC-05, UC-06, UC-07, UC-08, UC-10, UC-13 | TC-XC-019, TC-EXP-001.1, TC-DOC-001.1 | S3, S4, S7, — |

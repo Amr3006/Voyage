@@ -1,5 +1,9 @@
 # Web Page Specifications
 
+## S13 · Plan with AI
+
+Inside Assistant, show Plan with AI to connected editors and owners after the consent check. Use the Alpine White form and existing private review list. Include prompt, optional dates, pace, budget level, fill or append mode and required saved places. Explain limits, show progress and retry guidance, and keep review selection empty initially. Only approved stops enter the shared planner. Keep the manual planner available offline on mobile.
+
 ## S8.5 · Alpine White
 
 Login, registration and recovery share the split cover and single-column form. The signed-in profile has its own workspace header and return to My trips. A panoramic ridge cover frames the avatar, full name, email and verification state. Personal details and Regional preferences separate the four editable fields. Use paired fields on tablets and desktops, stacking below 621px. Keep Sign out separate from Save changes. Trip home uses a featured journey, search, filters and grid/list controls. Empty searches offer reset and return keyboard focus to the search field. Long names shorten in the header and remain available in profile. A traveller’s own membership event must not replace trip creation feedback. Trip pages expose Overview, Day planner and Expenses alongside persistent read-only guidance. Overview pairs facts with members and invitation actions. Planner pairs a day rail and selectable timeline with a regional map and place list. Ledger groups signed balances and settlement actions, with scrollable comparison and payment sheets. Narrow sheets open against the bottom edge.

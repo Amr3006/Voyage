@@ -1,10 +1,16 @@
 # API Contract — AI
 
+### Sprint 13 local contract
+
+An active editor or owner posts a prompt (1–2,000 trimmed characters) to generate-itinerary. Optional dayDates must be unique and in range. Constraints accept pace (relaxed, balanced, fast), budgetLevel (low, moderate, high) and up to six distinct mustIncludeSavedPlaceIds from the trip. The default fill_empty skips occupied days. Append and the compatibility value replace_ideas add suggestions without deleting Ideas or scheduled stops. A request with no room or missing required places fails validation.
+
+A new request returns 202 with a private generating proposal and conversationId. Retry the same body and Idempotency-Key to recover its current state. Read getProposal until pending or failed. Failure summary carries a safe error code. Successful publication creates a private inbox entry and ai.proposal.ready hint unless muted. Polling works without a socket. A generated create can include dayHash, placeVersion and args.savedPlaceId for stale checks. Only approved creates become shared. No prompt is stored in chat or passed to the adapter.
+
 ### Sprint 12 local contract
 
 Conversation creation follows UC-20 and permits viewers. Chats and proposals are private to the caller and require current trip membership. Edits and approvals require an editor or owner on a writable trip. Assistant messages stream after the transaction commits. The done event includes citations with item IDs and display labels. A repeated clientMessageId or Idempotency-Key replays the saved events. Reusing a key with different content fails validation.
 
-Approval closes the proposal. The response reports each selected operation, including skipped stale targets. An empty selection rejects all. A repeated decision with the same key and selection returns the stored response. New decisions on closed proposals return 409 and expired proposals return 410. Generation remains future scope.
+Approval closes the proposal. The response reports each selected operation, including skipped stale targets. An empty selection rejects all. A repeated decision with the same key and selection returns the stored response. New decisions on closed proposals return 409 and expired proposals return 410.
 
 > **Status:** Proposed (Phase 1) · **Contract:** `openapi.yaml` · Release indicates earliest use. Apply the SRS §1.4 feature limits on shared operations · **Conventions:** see [API_Standards.md](API_Standards.md).
 
@@ -35,7 +41,7 @@ Base URL: `/v1`. Authentication: `Authorization: Bearer <access token>` unless m
 
 Access: **user** · Success: **200** · Release: R3
 
-Send an empty object or a tripId for an accessible trip. A successful response names the primary or secondary fixture. Status advertises assistant and edit support. Roles and trip state determine access. Both this operation and status return AI_DISABLED when either consent or the global flag is off. Each admitted attempt reserves 64 fixture tokens even on failure. Exhaustion returns 429 and provider outage returns 503.
+Send an empty object or a tripId for an accessible trip. A successful response names the primary or secondary fixture. Status advertises assistant, edit and generate support. Roles and trip state determine access. Both this operation and status return AI_DISABLED when either consent or the global flag is off. Each admitted attempt reserves 64 fixture tokens even on failure. Exhaustion returns 429 and provider outage returns 503.
 
 ## getAiStatus
 

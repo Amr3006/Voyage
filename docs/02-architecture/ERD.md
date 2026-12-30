@@ -1,5 +1,9 @@
 # Entity-Relationship Diagrams
 
+### Local migration 013
+
+Each generator request owns one private conversation with one draft message and a linked ai_proposals row. Legacy proposals default to assistant. A unique scoped generation key and request digest protect retries. A partial index orders generating jobs. The job holds candidate slots until success or failure. Generating and failed rows have zero operations. Reviewable proposals retain one to six operations. Deleting a generated proposal clears the corresponding private notification via its payload reference. The approved itinerary rows have independent lifetimes. Mobile SQLite remains v6.
+
 ### Local migration 012
 
 Each private ai_conversations row belongs to a trip and a user_preferences row. It owns ai_messages and ai_proposals through cascading foreign keys. Message replay uses conversation, role and client ID or request key. Proposal rows store the operations, deadline and decision result. Removing membership deletes that member’s private chats for the trip. Deleting a conversation leaves approved itinerary mutations intact.

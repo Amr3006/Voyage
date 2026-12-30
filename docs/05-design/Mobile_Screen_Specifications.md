@@ -1,5 +1,9 @@
 # Mobile Screen Specifications
 
+## S13 · Plan with AI
+
+Inside Assistant, show Plan with AI to connected editors and owners after the consent check. Use the Alpine White form and existing private review list. Include prompt, optional dates, pace, budget level, fill or append mode and required saved places. Explain limits, show progress and retry guidance, and keep review selection empty initially. Only approved stops enter the shared planner. Keep the manual planner available offline on mobile.
+
 ## S8.5 · Alpine White
 
 The implemented Expo companion shares one screen tree on Android and iOS. Sign-in and registration have a short summit cover. The journal keeps sync details above trips and shows the ridge on the first journey or empty state. New journey includes date and zone guidance. Trip details expand above Itinerary, Places and Expenses. Keep local changes visible while offline. Sync details separate device and server values before choosing or combining them. Account administration and invitation management remain web workflows.
