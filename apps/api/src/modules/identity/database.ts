@@ -12,7 +12,7 @@ export class Database {
   constructor() {
     this.pool.on("error", () => console.error("Database connection lost"));
   }
-  async onModuleDestroy() {
+  async beforeApplicationShutdown() {
     await this.pool.end();
   }
   async transaction<T>(work: (db: PoolClient) => Promise<T>) {

@@ -64,15 +64,15 @@ export class Delivery {
     private db: Database,
     private mail: MailPort,
   ) {}
+  private inFlight?: Promise<void>;
   private timer?: NodeJS.Timeout;
   onModuleInit() {
     if (!process.env.DATABASE_URL) return;
     const tick = async () => {
-      try {
-        await this.deliver();
-      } catch {
+      this.inFlight = this.deliver().catch(() => {
         console.error("Mail queue unavailable");
-      }
+      });
+      await this.inFlight;
       if (this.timer) this.timer = setTimeout(tick, 2000).unref();
     };
     this.timer = setTimeout(tick, 2000).unref();
@@ -80,6 +80,7 @@ export class Delivery {
   onModuleDestroy() {
     clearTimeout(this.timer);
     this.timer = undefined;
+    return this.inFlight;
   }
   async deliver() {
     await this.db.pool.query(

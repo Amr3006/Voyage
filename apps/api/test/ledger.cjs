@@ -225,7 +225,18 @@ module.exports = async function ledger({
     race.find((r) => r.code === "VALIDATION_FAILED").title,
     /5,000 expenses/,
   );
-  const totals = await request(owner, base + "/balances", 200);
+  const timings = [];
+  let totals;
+  for (let i = 0; i < 5; i++) {
+    const start = performance.now();
+    totals = await request(owner, base + "/balances", 200);
+    timings.push(Math.round(performance.now() - start));
+    assert.equal(
+      totals.balances.reduce((n, b) => n + b.net.amountMinor, 0),
+      0,
+    );
+  }
+  console.log("5000 expense balance reads ms", timings);
   assert.equal(
     totals.balances.find((r) => r.memberId === payer.id).paid.amountMinor,
     14999,
