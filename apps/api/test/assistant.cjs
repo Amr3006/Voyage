@@ -116,6 +116,7 @@ module.exports = async ({
     await pool.query("UPDATE trip_members SET role='viewer' WHERE id=$1", [
       member,
     ]);
+    await request(editor, url, 403, "POST", { content: msg, clientMessageId });
     await request(editor, path + "/approve", 403, "POST", body);
     await pool.query("UPDATE trip_members SET role='editor' WHERE id=$1", [
       member,

@@ -172,7 +172,7 @@ export class Chat {
         if (clientMessageId || requestKey) {
           const prior = (
             await db.query(
-              "SELECT u.content,u.client_id,u.request_key,a.events FROM ai_messages u JOIN ai_messages a USING(conversation_id,client_id) WHERE u.conversation_id=$1 AND (u.client_id=$2 OR u.request_key=$3) AND u.role='user' AND a.role='assistant'",
+              "SELECT u.content,u.client_id,u.request_key,a.events,a.proposal_id FROM ai_messages u JOIN ai_messages a USING(conversation_id,client_id) WHERE u.conversation_id=$1 AND (u.client_id=$2 OR u.request_key=$3) AND u.role='user' AND a.role='assistant'",
               [cid, clientMessageId, requestKey],
             )
           ).rows[0];
@@ -183,6 +183,11 @@ export class Chat {
               (requestKey && prior.request_key !== requestKey)
             )
               throw new Problem("IDEMPOTENCY_KEY_REUSED");
+            if (prior.proposal_id) {
+              if (trip.myRole === "viewer") throw new Problem("FORBIDDEN");
+              if (trip.archivedAt) throw new Problem("TRIP_ARCHIVED");
+            } else if (prior.events.some((e: Event) => e.event === "proposal"))
+              throw new Problem("PROPOSAL_EXPIRED");
             return prior.events;
           }
         }

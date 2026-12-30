@@ -139,3 +139,8 @@ test("TC-AI-003.1 local adapter gets counts only and cannot invent citations or 
   );
   assert.equal(edits.operations.length, 0);
 });
+test("TC-AI-003.2 multi-day questions must not silently drop dates", () => {
+  const result = summarize(trip, items, "Show day 1 and day 2");
+  assert.equal(result.citations.length, 0);
+  assert.match(result.answer, /single date/);
+});

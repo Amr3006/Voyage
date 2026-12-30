@@ -288,12 +288,12 @@ export function summarize(trip: Trip, items: Stop[], content: string) {
       found.map((i, n) => label(i) + " [" + (n + 1) + "]").join("\n") ||
       "No matching itinerary stops.";
   } else {
-    const day =
-      /\b(day\s*\d{1,3}|\d{4}-\d\d-\d\d|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.exec(
-        text,
-      );
-    const slot = day && destination(trip, day[0]);
-    if (day && !slot)
+    const dates = text.match(
+      /\b(day\s*\d{1,3}|\d{4}-\d\d-\d\d|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi,
+    );
+    const day = dates?.[0];
+    const slot = day ? destination(trip, day) : undefined;
+    if (day && (!slot || dates!.length !== 1))
       answer = "Choose a single date within this trip or use a day number.";
     else if (slot || /\b(ideas|unscheduled)\b/i.test(text)) {
       const target = slot?.dayDate ?? null;
