@@ -178,3 +178,23 @@ test("TC-AI-002.1 prompt themes, occupancy and inert private labels", () => {
   assert.ok(ops.every((o) => o.command === "item.create"));
   assert.doesNotMatch(JSON.stringify(ops), /email@example/);
 });
+test("TC-AI-002.3 append respects PostgreSQL time text including seconds", () => {
+  for (const end of [null, "10:00:00"]) {
+    const [first] = plan(
+      trip,
+      input.parse({ prompt: "walk", mode: "append" }),
+      [
+        {
+          id: place.id,
+          version: 1,
+          day: trip.startDate,
+          start: "08:45:00",
+          end,
+          duration: 75,
+        },
+      ],
+      [],
+    );
+    assert.equal(first.startTime, "12:00");
+  }
+});

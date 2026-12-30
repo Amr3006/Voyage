@@ -40,7 +40,7 @@ type Existing = {
   duration: number | null;
   end: string | null;
 };
-const minutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+const minutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 export function plan(
   trip: Trip,
   r: Request,
