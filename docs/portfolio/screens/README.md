@@ -1,6 +1,6 @@
 # Voyage · Original screens
 
-These 19 PNGs are unframed application captures with synthetic accounts. Open a file for its original resolution. The [three presentation mockups](../mockups) use these captures inside decorative device frames.
+These 19 PNGs are unframed application captures with synthetic accounts. Open a file for its original resolution. The [three presentation mockups](../mockups) combine web and Android screens with native iPhone 16 captures from a synthetic offline fixture.
 
 ## Desktop web
 
