@@ -4,7 +4,7 @@
 
 **An offline-first travel planner for groups.** Build an itinerary on the web, change it from your phone without a signal, and split expenses in the currencies you actually paid in.
 
-[Watch the 66-second demo](docs/portfolio/walkthrough.webm) · [Browse original screens](docs/portfolio/screens/README.md) · [Read the case study](docs/portfolio/Case_Study.md) · [Run locally](#run-locally)
+[Browse original screens](docs/portfolio/screens/README.md) · [Read the case study](docs/portfolio/Case_Study.md) · [Run locally](#run-locally)
 
 ## A day on the Ligurian coast
 
